@@ -79,6 +79,17 @@ function boot() {
     });
   };
   events.forEach((e) => window.addEventListener(e, unlock, { capture: true, passive: true }));
+
+  // Silence everything when the page is hidden or left (tab switch, app link opened on a phone,
+  // page kept in the back/forward cache) and pick up again when it is shown
+  const pause = () => {
+    if (ctx && ctx.state === "running") void ctx.suspend();
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pause();
+    else if (ctx && ctx.state === "suspended" && unlocked && enabled) void ctx.resume();
+  });
+  window.addEventListener("pagehide", pause);
 }
 boot();
 

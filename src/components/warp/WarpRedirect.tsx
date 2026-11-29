@@ -77,6 +77,9 @@ export function WarpRedirect({
     if (c.done) return;
     c.done = true;
     if (!preview) {
+      // Cut the engine before leaving: on phones an app link (WhatsApp, Instagram) opens the app
+      // without unloading this page, so anything still playing would keep going in the background
+      engine.current?.stop(0.05);
       window.location.replace(url);
       return;
     }
@@ -136,6 +139,7 @@ export function WarpRedirect({
       c.banked = DURATION - FLASH - 1;
       c.running = false;
       if (flashRef.current) gsap.set(flashRef.current, { clipPath: "inset(50% 50% 50% 50%)" });
+      engine.current?.restart();
       setHeld(true);
     };
     window.addEventListener("keydown", onKey);
@@ -435,7 +439,10 @@ export function WarpRedirect({
               <a
                 href={url}
                 rel="nofollow"
-                onClick={() => (clock.current.done = true)}
+                onClick={() => {
+                  clock.current.done = true;
+                  engine.current?.stop(0.05);
+                }}
                 className="pressable flex h-12 items-center justify-center bg-mint px-4 font-bold whitespace-nowrap text-mint-ink uppercase hover:bg-paper sm:px-5"
               >
                 Jump now
