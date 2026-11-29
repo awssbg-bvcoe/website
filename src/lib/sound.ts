@@ -6,6 +6,8 @@
  * (`sbg-sound`); on by default.
  */
 export const SOUND_EVENT = "sbg:sound";
+/** Fired once the AudioContext is actually running (after the first accepted gesture) */
+export const AUDIO_READY_EVENT = "sbg:audio-ready";
 const STORAGE_KEY = "sbg-sound";
 
 type Tone = {
@@ -74,6 +76,7 @@ function boot() {
     void ac.resume().then(() => {
       if (ac.state !== "running") return;
       events.forEach((e) => window.removeEventListener(e, unlock, true));
+      window.dispatchEvent(new Event(AUDIO_READY_EVENT));
       if (deferred && performance.now() - deferred.at < DEFER_MS) deferred.fn();
       deferred = null;
     });
@@ -149,6 +152,16 @@ export function subscribeSound(cb: () => void) {
   window.addEventListener(SOUND_EVENT, cb);
   return () => window.removeEventListener(SOUND_EVENT, cb);
 }
+
+/** The shared graph for other audio modules (background music); null until audio may play */
+export function audioGraph() {
+  const ac = ready();
+  if (!ac || !master || !noiseBuf) return null;
+  return { ac, master, room, noiseBuf };
+}
+
+/** True once the AudioContext is running */
+export const audioRunning = () => !!ctx && ctx.state === "running";
 
 function ready() {
   boot();
