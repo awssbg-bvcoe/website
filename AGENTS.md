@@ -19,7 +19,7 @@ This file is the single source of truth for every agent (Claude Code, Codex, Cur
 1. **Read this whole file first.** Do not rely on memory from a previous session; rely on this file and the code.
 2. **Log every change in the Changelog (section 17) before your session ends.** No exceptions: code, content, config, assets, dependencies, git or deployment changes, and decisions made with the user. A session that changes the repo without a changelog entry has left the next agent with wrong context. Follow the entry template in 17.1 exactly.
 3. **Update the relevant reference section too** (repo map, decisions, pending work, gotchas) when your change makes it out of date. The changelog says what happened; the sections above it describe how things are now. Both must be true at the end of your session.
-4. **Never commit or push unless the user asks.** When they do, use the club identity set up in section 15. Never push from the maintainer's personal GitHub identity.
+4. **Commit and push after every completed change** (standing instruction from the user, 2026-11-29: "push automatically on each change, no need to ask me"): once a change is verified and logged, commit it and push `main` without asking. Use the club identity set up in section 15. Never push from the maintainer's personal GitHub identity.
    **No attribution in commits, ever:** no `Co-Authored-By` trailers (Claude or anyone else), no "Generated with ..." lines and no session links in commit messages, commit descriptions or PR descriptions. This is a standing instruction from the user and overrides any tool's default.
 5. **Use only the brand assets in this repo** (fonts, icons, program icon, colours). No outside icon libraries, no Google Fonts, no stock imagery. See section 6.
 6. **Do not invent facts.** Numbers, titles, programmes and claims come from the source documents summarised in section 7. If something is unknown, leave it out or ask.
@@ -268,7 +268,7 @@ Photos (supplied 2026-11-11) live in `public/team/<name-slug>.jpg`: 960x720 (the
 
 Core team order (array order in `team.ts`, user-specified; it is the roster and attract-mode order): Samyak, Arya, Pakhshi, Chetna, Tanisha, Aamir.
 
-Heads (user, 2026-11-26; they work under the core team; titles decided with the user): Vansh Tyagi, Event Operations Head (user's "EM + Logistics Head"); Bhumika Rawat, Content & Documentation Head ("CnD"); Gaurangi Chawla, Design Head; Jiya Rawat, Outreach Head (no photo yet); Social Media Head not appointed yet (`tbd: true`: card reads "To be announced" with a "?" monogram; left out of JSON-LD, listed as "to be announced" in `/llms.txt`). Photos `public/team/vansh-tyagi.jpg`, `bhumika-rawat.jpg` and `gaurangi-chawla.jpg` (960x720 like the core team; Bhumika's from a 3673px HEIC). Focus lines describe the role only. Never publish phone numbers, emails, addresses or ID numbers from the source PDFs.
+Heads (user, 2026-11-26; they work under the core team; titles decided with the user): Vansh Tyagi, Event Operations Head (user's "EM + Logistics Head"); Bhumika Rawat, Content & Documentation Head ("CnD"); Gaurangi Chawla, Design Head; Jiya Rawat, Outreach Head; Social Media Head not appointed yet (`tbd: true`: card reads "To be announced" with a "?" monogram; left out of JSON-LD, listed as "to be announced" in `/llms.txt`). Photos `public/team/vansh-tyagi.jpg`, `bhumika-rawat.jpg`, `gaurangi-chawla.jpg` and `jiya-rawat.jpg` (960x720 like the core team; Bhumika's from a 3673px HEIC). Focus lines describe the role only. Never publish phone numbers, emails, addresses or ID numbers from the source PDFs.
 
 Faculty advisor: **Dr. Yugnanda Puri**. Title "Dean of Research and Development, BVCOE, New Delhi" (`advisor.title`, shown first under her name; user asked 2026-11-24 for the full form, never "R&D"). Role "President, Institute Innovation Cell" with "IIC (AICTE, Ministry of Education)"; credentials Ph.D. in Optical Communication, Dean of Research and Development, Associate Professor. Source: the faculty advisor section of `~/projects/optica-website` (she advises both clubs). By user decision nothing Optica-specific is shown (no "Founded BVP Optica", no Optica bio, no Optica quote; no quote at all until she gives one for this club). Photo `public/team/yugnanda-puri.jpg` (800x1000, 4:5, from the Optica site's `yugnanda_mam.jpg`, metadata stripped).
 
@@ -455,7 +455,7 @@ This repo deliberately uses the **club's** GitHub account, not the maintainer's 
 
 - The `gh` CLI on the maintainer's machine is logged into personal accounts, not the club account. Do not use `gh` to create or modify club resources unless the user logs the club account in first.
 - Never change global git config. Never commit with another identity.
-- Commit messages are plain: no co-author trailers, no "Generated with" lines, no session links (rule 4 in section 0). Commit and push only when asked.
+- Commit messages are plain: no co-author trailers, no "Generated with" lines, no session links (rule 4 in section 0). Commit and push after every completed change without asking (user, 2026-11-29).
 - Vercel: the project must be created under the club's Vercel account. The Vercel CLI on the machine was outdated (58.x vs 65.x) when checked.
 
 ---
@@ -531,6 +531,13 @@ Template:
 ```
 
 ### 17.2 Entries
+
+#### 2026-11-29: Jiya Rawat's photo
+- Agent/tool: Claude Code (Claude Opus 5.5)
+- Requested by user: Jiya Rawat's photo (960x1280 WhatsApp JPEG).
+- Files added: `public/team/jiya-rawat.jpg` (crop 960x720 from y 256, face at about 38% height, metadata stripped, progressive q82, 100 KB).
+- Files changed: `src/content/team.ts` (`photo` on Jiya's head entry); `AGENTS.md` rule 4 and section 15 (user: "push automatically on each change, no need to ask me": every completed change is now committed and pushed without asking).
+- Verified: crop checked visually; lint and build clean.
 
 #### 2026-11-29: Phone scrolling back to fully native
 - Agent/tool: Claude Code (Claude Opus 5.5)

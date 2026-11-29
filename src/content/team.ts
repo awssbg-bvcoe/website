@@ -99,6 +99,7 @@ export const heads: Head[] = [
     // Photo to come
     name: "Jiya Rawat",
     role: "Outreach Head",
+    photo: "/team/jiya-rawat.jpg",
     focus: "Takes the group beyond campus. Brings new people and partners in.",
     tone: "purple",
     icon: "teams",
