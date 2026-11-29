@@ -325,7 +325,7 @@ User: "add in some very cool sound effects on the website too"; on 2026-11-29 th
 
 #### Background music (added 2026-11-29)
 
-User: "can we have an ambient audio always playing as well, following the theme of the website, something 8-bit". `src/lib/music.ts` generates a quiet chiptune loop live (no files): 84 BPM in A minor, one bar each of Am, F, C, G; triangle bass on the beat with a fifth pickup, a 25%-duty pulse arpeggio (NES timbre via `createPeriodicWave`) climbing an octave in the second half of each bar, a soft sine kick on 1 and the "and" of 3, a high-passed noise hat on the off-beats, and a sparse A minor pentatonic pulse melody regenerated every two loops (one loop in three has none). Whole bus low-passed at 3.8kHz, a little room, level 0.32 into the master, fading in over a few seconds. A 25ms `setInterval` schedules notes 120ms ahead on the AudioContext clock. It plays on the home page and /links (wherever `MusicToggle` is mounted), not on warp pages (they have the engine), and only while the speaker is on, music is on and audio is running: it starts after Press start (the `sbg:audio-ready` event from `sound.ts`), "Enter without sound" keeps it off, and the tab-hidden suspend pauses it. The "BGM" button next to the speaker turns it off (`sbg-music=off`, struck through; also struck through while the speaker is off).
+User: "can we have an ambient audio always playing as well, following the theme of the website, something 8-bit". `src/lib/music.ts` generates a quiet chiptune loop live (no files): 84 BPM in A minor, one bar each of Am, F, C, G; triangle bass on the beat with a fifth pickup, a 25%-duty pulse arpeggio (NES timbre via `createPeriodicWave`) climbing an octave in the second half of each bar, a soft sine kick on 1 and the "and" of 3, a high-passed noise hat on the off-beats, and a sparse A minor pentatonic pulse melody regenerated every two loops (one loop in three has none). Whole bus low-passed at 3.8kHz, a little room, level 0.16 into the master (halved from 0.32 after "lower volume"), fading in over a few seconds. A 25ms `setInterval` schedules notes 120ms ahead on the AudioContext clock. It plays on the home page and /links (wherever `MusicToggle` is mounted), not on warp pages (they have the engine), and only while the speaker is on, music is on and audio is running: it starts after Press start (the `sbg:audio-ready` event from `sound.ts`), "Enter without sound" keeps it off, and the tab-hidden suspend pauses it. The "BGM" button next to the speaker turns it off (`sbg-music=off`, struck through; also struck through while the speaker is off).
 
 ### 9.4 Hero (most complex area)
 
@@ -545,6 +545,12 @@ Template:
 ```
 
 ### 17.2 Entries
+
+#### 2026-11-29: Background music quieter
+- Agent/tool: Claude Code (Claude Opus 5.5)
+- Requested by user: "lower volume" (right after the music was added).
+- Files changed: `src/lib/music.ts` (`LEVEL` 0.32 to 0.16, half as loud; effects unchanged).
+- Verified: lint and build clean.
 
 #### 2026-11-29: 8-bit background music
 - Agent/tool: Claude Code (Claude Opus 5.5)

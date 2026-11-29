@@ -14,7 +14,7 @@ export const MUSIC_EVENT = "sbg:music";
 const STORAGE_KEY = "sbg-music";
 const BPM = 84;
 const STEP = 60 / BPM / 4; // a sixteenth note
-const LEVEL = 0.32;
+const LEVEL = 0.16;
 
 // Am, F, C, G (MIDI), one bar each
 const PROG = [
