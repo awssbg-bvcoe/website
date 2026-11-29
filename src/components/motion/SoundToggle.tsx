@@ -4,14 +4,14 @@ import { useSyncExternalStore } from "react";
 import { BrandIcon } from "@/components/brand/BrandIcon";
 import { setSound, sfx, soundOn, subscribeSound } from "@/lib/sound";
 
-/** Speaker button: turns the site's sound effects on and off (remembered in this browser). */
+/** Speaker button: the one audio switch, sound effects and background music together (remembered in this browser). */
 export function SoundToggle({ className = "" }: { className?: string }) {
   const sound = useSyncExternalStore(subscribeSound, soundOn, () => true);
   return (
     <button
       type="button"
       aria-pressed={sound}
-      aria-label="Sound effects"
+      aria-label="Sound"
       data-sfx="none"
       onClick={() => {
         setSound(!sound);

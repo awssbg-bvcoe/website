@@ -4,14 +4,11 @@
  * kick and hat, and a sparse pentatonic pulse melody that is regenerated every two loops (one loop
  * in three has no melody, so it breathes). A lookahead scheduler queues notes 120ms ahead.
  *
- * Plays only while sound effects are on (the speaker button is the master switch) and music is on
- * (the BGM button, remembered in localStorage `sbg-music`); like every sound it starts only after
- * the visitor's first press (the Press start screen on the home page).
+ * Plays only while sound is on (the one speaker button switches effects and music together); like
+ * every sound it starts only after the visitor's first press (the Press start screen on the home page).
  */
 import { AUDIO_READY_EVENT, audioGraph, audioRunning, SOUND_EVENT, soundOn } from "@/lib/sound";
 
-export const MUSIC_EVENT = "sbg:music";
-const STORAGE_KEY = "sbg-music";
 const BPM = 84;
 const STEP = 60 / BPM / 4; // a sixteenth note
 const LEVEL = 0.16;
@@ -25,37 +22,6 @@ const PROG = [
 ];
 const PENTA = [69, 72, 74, 76, 79, 81, 84];
 const hz = (m: number) => 440 * 2 ** ((m - 69) / 12);
-
-let wanted = true;
-let read = false;
-function readPref() {
-  if (read || typeof window === "undefined") return;
-  read = true;
-  try {
-    wanted = localStorage.getItem(STORAGE_KEY) !== "off";
-  } catch {}
-}
-
-export const musicOn = () => {
-  readPref();
-  return wanted;
-};
-
-export function setMusic(on: boolean) {
-  readPref();
-  wanted = on;
-  try {
-    if (on) localStorage.removeItem(STORAGE_KEY);
-    else localStorage.setItem(STORAGE_KEY, "off");
-  } catch {}
-  window.dispatchEvent(new CustomEvent(MUSIC_EVENT, { detail: on }));
-  sync();
-}
-
-export function subscribeMusic(cb: () => void) {
-  window.addEventListener(MUSIC_EVENT, cb);
-  return () => window.removeEventListener(MUSIC_EVENT, cb);
-}
 
 type Graph = NonNullable<ReturnType<typeof audioGraph>>;
 let g: Graph | null = null;
@@ -212,8 +178,7 @@ function stop() {
 
 /** Start or stop to match: sound on, music on, audio running */
 function sync() {
-  readPref();
-  if (mounted > 0 && wanted && soundOn() && audioRunning()) start();
+  if (mounted > 0 && soundOn() && audioRunning()) start();
   else stop();
 }
 

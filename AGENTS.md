@@ -133,7 +133,7 @@ src/lib/
   links/repo.ts                link queries, 30s per-instance lookup cache, stats queries
   gsap.ts                      plugin registration, custom eases, SCRAMBLE_CHARS, PRELOADER_DONE event, whenIntroDone(), reducedMotion()
   sound.ts                     interface sounds synthesised with Web Audio (no files; soft glassy/tactile set through a small generated room reverb and a compressor): `sfx.hover/click/select/power/palette/open/close/grab/drop/whoosh/swoosh/loadTick/boot/heroIn/coin/fail/start`, `setSound`, `soundOn`; plays only after a user gesture and while on (localStorage `sbg-sound`="off" mutes)
-  music.ts                     background music: generative 8-bit loop (84 BPM, Am F C G; triangle bass, 25% pulse arpeggio and melody, soft kick/hat), lookahead scheduler, `mountMusic`, `setMusic`/`musicOn` (localStorage `sbg-music`)
+  music.ts                     background music: generative 8-bit loop (84 BPM, Am F C G; triangle bass, 25% pulse arpeggio and melody, soft kick/hat), lookahead scheduler, `mountMusic` (no own on/off: follows the speaker)
   accent.ts                    site accent: PALETTE, getAccent(), accentVersion(), setAccent(hex|null) (temporary override, core team), setBaseAccent(hex) (visitor's palette pick, localStorage `sbg-accent`), accentBootScript (applies the saved colour before paint); sets `--mint` on <html> + theme-color meta, fires `sbg:accent` / `sbg:accent-base`
   seo.ts                       isNonProductionDeploy, abs(), indexableImages, homeJsonLd() (schema.org Organization + WebSite), jsonLdScript()
   og.tsx                       renderOg({ lines, kicker, accent, footer }) shared OG card
@@ -146,7 +146,7 @@ src/components/
   motion/PixelTrail.tsx        global mint pixel cursor trail (desktop fine pointer only)
   motion/ThemePicker.tsx       floating controls (bottom-right): sound on/off and the site colour palette
   motion/SoundToggle.tsx       speaker on/off button (used by ThemePicker and /links); master switch for effects and music
-  motion/MusicToggle.tsx       "BGM" background music button; mounting it runs the music on that page (home and /links)
+  motion/Music.tsx             no UI; mounting it runs the background music on that page (home and /links)
   motion/SoundFx.tsx           page-wide interface sounds by event delegation (hover tick, press blip; `data-sfx="none"` opts out)
   about/LifeGrid.tsx           Game of Life canvas (16x11, mint) in a bento cell
   about/LedMatrix.tsx          LED pixel-matrix ticker (5x7 font) with pointer painting
@@ -325,7 +325,7 @@ User: "add in some very cool sound effects on the website too"; on 2026-11-29 th
 
 #### Background music (added 2026-11-29)
 
-User: "can we have an ambient audio always playing as well, following the theme of the website, something 8-bit". `src/lib/music.ts` generates a quiet chiptune loop live (no files): 84 BPM in A minor, one bar each of Am, F, C, G; triangle bass on the beat with a fifth pickup, a 25%-duty pulse arpeggio (NES timbre via `createPeriodicWave`) climbing an octave in the second half of each bar, a soft sine kick on 1 and the "and" of 3, a high-passed noise hat on the off-beats, and a sparse A minor pentatonic pulse melody regenerated every two loops (one loop in three has none). Whole bus low-passed at 3.8kHz, a little room, level 0.16 into the master (halved from 0.32 after "lower volume"), fading in over a few seconds. A 25ms `setInterval` schedules notes 120ms ahead on the AudioContext clock. It plays on the home page and /links (wherever `MusicToggle` is mounted), not on warp pages (they have the engine), and only while the speaker is on, music is on and audio is running: it starts after Press start (the `sbg:audio-ready` event from `sound.ts`), "Enter without sound" keeps it off, and the tab-hidden suspend pauses it. The "BGM" button next to the speaker turns it off (`sbg-music=off`, struck through; also struck through while the speaker is off).
+User: "can we have an ambient audio always playing as well, following the theme of the website, something 8-bit". `src/lib/music.ts` generates a quiet chiptune loop live (no files): 84 BPM in A minor, one bar each of Am, F, C, G; triangle bass on the beat with a fifth pickup, a 25%-duty pulse arpeggio (NES timbre via `createPeriodicWave`) climbing an octave in the second half of each bar, a soft sine kick on 1 and the "and" of 3, a high-passed noise hat on the off-beats, and a sparse A minor pentatonic pulse melody regenerated every two loops (one loop in three has none). Whole bus low-passed at 3.8kHz, a little room, level 0.16 into the master (halved from 0.32 after "lower volume"), fading in over a few seconds. A 25ms `setInterval` schedules notes 120ms ahead on the AudioContext clock. It plays on the home page and /links (wherever `Music` is mounted), not on warp pages (they have the engine), and only while the speaker is on, music is on and audio is running: it starts after Press start (the `sbg:audio-ready` event from `sound.ts`), "Enter without sound" keeps it off, and the tab-hidden suspend pauses it. Since 2026-11-29 (user: "hide the bgm mute button, merge with one single audio mute button") there is no BGM button: the single speaker button (`SoundToggle`, accessible name "Sound") turns effects and music on and off together; a stored `sbg-music` key from the short-lived BGM button is ignored.
 
 ### 9.4 Hero (most complex area)
 
@@ -545,6 +545,14 @@ Template:
 ```
 
 ### 17.2 Entries
+
+#### 2026-11-29: One sound button for effects and music
+- Agent/tool: Claude Code (Claude Opus 5.5)
+- Requested by user: "hide the bgm mute button, merge with one single audio mute button".
+- Files added: `src/components/motion/Music.tsx` (runs the music, no UI).
+- Files removed: `src/components/motion/MusicToggle.tsx`.
+- Files changed: `src/lib/music.ts` (own on/off preference removed; plays whenever sound is on); `src/components/motion/SoundToggle.tsx` (accessible name "Sound", covers music); `src/components/motion/ThemePicker.tsx`, `src/components/links/LinksPage.tsx` (BGM button replaced by `<Music />`).
+- Verified (production build, emulated iPhone): after Press start music played (peak 0.06); the Sound button silenced it (0) and turning it back on brought it back (0.08); only the Sound and Site colour buttons remain (screenshot); no console errors; lint and build clean.
 
 #### 2026-11-29: Background music quieter
 - Agent/tool: Claude Code (Claude Opus 5.5)

@@ -3,10 +3,10 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { DEFAULT_ACCENT, getBaseAccent, PALETTE, setBaseAccent, subscribeBaseAccent } from "@/lib/accent";
 import { sfx } from "@/lib/sound";
-import { MusicToggle } from "./MusicToggle";
+import { Music } from "./Music";
 import { SoundToggle } from "./SoundToggle";
 
-/** Floating controls, bottom-right: background music and sound on/off, and the site colour palette (both remembered in this browser). */
+/** Floating controls, bottom-right: sound on/off (effects and music) and the site colour palette (both remembered in this browser). */
 export function ThemePicker() {
   const [open, setOpen] = useState(false);
   const base = useSyncExternalStore(subscribeBaseAccent, getBaseAccent, () => DEFAULT_ACCENT);
@@ -79,7 +79,7 @@ export function ThemePicker() {
       </div>
 
       <div className="flex gap-3">
-      <MusicToggle />
+      <Music />
       <SoundToggle />
       <button
         ref={button}
