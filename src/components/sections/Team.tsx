@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { BASE_EVENT, setAccent } from "@/lib/accent";
 import { scrollTarget } from "@/lib/scroll";
+import { sfx } from "@/lib/sound";
 import { BrandIcon } from "@/components/brand/BrandIcon";
 import { team, type TeamMember } from "@/content/team";
 import { gsap, SCRAMBLE_CHARS, ScrollTrigger, useGSAP } from "@/lib/gsap";
@@ -187,6 +188,7 @@ export function Team() {
         firstSwitch.current = false;
         return;
       }
+      sfx.select(active);
       if (reduced) return;
       const q = gsap.utils.selector(root);
       gsap
@@ -351,10 +353,13 @@ export function Team() {
             <button
               type="button"
               aria-pressed={kept === TONE_HEX[head.tone]}
+              data-sfx="none"
               aria-label={`Keep ${head.name.split(" ")[0]}'s colour for the rest of the site`}
               onClick={(e) => {
                 const hex = TONE_HEX[head.tone];
                 setKept((k) => (k === hex ? null : hex));
+                if (kept === hex) sfx.click();
+                else sfx.power();
                 if (!reduced) gsap.fromTo(e.currentTarget, { scale: 1.8, rotate: 45 }, { scale: 1, rotate: 0, duration: 0.35, ease: "steps(4)" });
               }}
               className="absolute top-3 right-3 z-10 grid h-6 w-6 place-items-center sm:top-4 sm:right-4"

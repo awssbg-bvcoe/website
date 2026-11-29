@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { sfx } from "@/lib/sound";
 
 const COLS = 21;
 const ROWS = 13;
@@ -130,6 +131,7 @@ export function PacketGame() {
     const s = state.current;
     s.phase = "over";
     setPhase("over");
+    sfx.fail();
     cancelAnimationFrame(s.raf);
     if (s.score > readBest()) {
       try {
@@ -155,6 +157,7 @@ export function PacketGame() {
     if (ate) {
       s.score += 1;
       setScore(s.score);
+      sfx.coin(s.score);
       s.speed = Math.max(MIN_SPEED, s.speed - 4);
       // A full board ends the run
       if (!placeFood()) end();
@@ -186,6 +189,7 @@ export function PacketGame() {
     const s = state.current;
     reset();
     s.phase = "playing";
+    sfx.start();
     s.last = 0;
     setPhase("playing");
     cancelAnimationFrame(s.raf);

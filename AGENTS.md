@@ -97,7 +97,7 @@ scripts/migrate.mjs            migration runner (Neon Pool over WebSocket, one t
 src/proxy.ts                   short links: people get a rewrite to /warp/{slug} (countdown page), bots/HEAD/?direct get a 307; click recording via waitUntil; cookie gate for /admin
 src/app/
   layout.tsx                   root: fonts (next/font/local), metadata, skip link, seen-session inline script
-  (site)/layout.tsx            public site only: accent boot script, Preloader, SmoothScroll, PixelTrail, ThemePicker (admin, 404, /links and warp skip them)
+  (site)/layout.tsx            public site only: accent boot script, Preloader, SmoothScroll, PixelTrail, ThemePicker, SoundFx (admin, 404, /links and warp skip them)
   (site)/page.tsx              Nav + main(Hero, About, Programs, Team, Heads, Advisor, Join, Partner) + Footer
   admin/                       links admin: layout (noindex), page (dashboard), login/, links/[id]/ (stats, QR, edit, delete), actions.ts (server actions)
   api/auth/github|callback|logout   hand-written GitHub OAuth (state cookie, allowlist, DB sessions)
@@ -132,6 +132,7 @@ src/lib/
   links/icon.ts                findOgIcon() (PNG/JPEG/SVG data URI for Satori, WebP/ICO fall back to Google's PNG); findIcon(): pinned icon > icons the page declares (best apple-touch-icon/SVG/sized) > /apple-touch-icon.png > Google favicon service; all server-side, private hosts never fetched, 6h per-instance memo
   links/repo.ts                link queries, 30s per-instance lookup cache, stats queries
   gsap.ts                      plugin registration, custom eases, SCRAMBLE_CHARS, PRELOADER_DONE event, whenIntroDone(), reducedMotion()
+  sound.ts                     8-bit sound effects synthesised with Web Audio (no files): `sfx.hover/click/select/power/palette/open/close/grab/drop/whoosh/coin/fail/start`, `setSound`, `soundOn`; plays only after a user gesture and while on (localStorage `sbg-sound`="off" mutes)
   accent.ts                    site accent: PALETTE, getAccent(), accentVersion(), setAccent(hex|null) (temporary override, core team), setBaseAccent(hex) (visitor's palette pick, localStorage `sbg-accent`), accentBootScript (applies the saved colour before paint); sets `--mint` on <html> + theme-color meta, fires `sbg:accent` / `sbg:accent-base`
   seo.ts                       isNonProductionDeploy, abs(), indexableImages, homeJsonLd() (schema.org Organization + WebSite), jsonLdScript()
   og.tsx                       renderOg({ lines, kicker, accent, footer }) shared OG card
@@ -142,7 +143,8 @@ src/components/
   motion/Preloader.tsx         first-visit intro, inert page while showing, fallback timer, dispatches PRELOADER_DONE
   motion/SmoothScroll.tsx      Lenis + ScrollTrigger sync; holds scroll until intro is done
   motion/PixelTrail.tsx        global mint pixel cursor trail (desktop fine pointer only)
-  motion/ThemePicker.tsx       floating palette button (bottom-right) that sets the site colour
+  motion/ThemePicker.tsx       floating controls (bottom-right): sound on/off and the site colour palette
+  motion/SoundFx.tsx           page-wide interface sounds by event delegation (hover tick, press blip; `data-sfx="none"` opts out)
   about/LifeGrid.tsx           Game of Life canvas (16x11, mint) in a bento cell
   about/LedMatrix.tsx          LED pixel-matrix ticker (5x7 font) with pointer painting
   programs/ProgramVisual.tsx   per-program animated panels (request flow, CLF-C02 domains, career ladder, S3 lab terminal)
@@ -313,6 +315,10 @@ Legal line in the footer: "AWS Student Builder Groups exist exclusively for educ
 ### 9.3 Lenis
 
 `new Lenis({ lerp: 0.1, autoRaf: false, anchors: false })` (touch scrolling is **fully native** on phones, with the phone's own momentum: Lenis only smooths the wheel. On 2026-11-26 Lenis drove touch (`syncTouch`, inertia exponent 0, then 1.5, then 1.6); on 2026-11-29 the user asked to restore normal phone scrolling because it felt glitchy. Do not turn `syncTouch` back on), `lenis.on("scroll", ScrollTrigger.update)`, `gsap.ticker.add(t => lenis.raf(t * 1000))`, `lagSmoothing(0)`. Exposed as `window.__lenis` for `scrollTo` (footer back-to-top, verification scripts). In-page `#section` links are handled by one document click listener in `SmoothScroll.tsx` (Lenis's own `anchors` option is off because it rushed long jumps through the pinned sections): `lenis.scrollTo(target, { duration: durationFor(distance), easing: easeInOutCubic })` from `src/lib/scroll.ts` (duration 0.9s + distance/3200, clamped 1.1 to 2.4s), then focus moves to the section (`tabindex=-1`, `preventScroll`) and the hash is pushed to history. Modifier clicks keep browser behaviour; user scrolling interrupts the glide; under reduced motion Lenis is not created and links jump natively. The footer back-to-top uses the same helpers. Elements with `data-lenis-prevent` opt out.
+
+### 9.3.1 Sound effects (added 2026-11-29)
+
+User: "add in some very cool sound effects on the website too". `src/lib/sound.ts` synthesises chiptune blips (square/triangle oscillators with a 4ms attack and exponential decay, band-passed noise for whooshes; master gain 0.16; notes from C major pentatonic so everything sits together). No audio files, nothing autoplays: the AudioContext is created on the first pointerdown/keydown (capture listener) and nothing sounds before it. On by default; the speaker button next to the palette (`aria-pressed`, label "Sound effects", a bar through the icon when muted) turns it off and stores `sbg-sound=off`; turning it on plays the power-up. Where sounds play: `SoundFx` (home page) ticks when a mouse enters a link/button/tab (fine pointer only, throttled 45ms) and blips on press (and on keyboard activation); core team member change (`select`, pitch climbs with the member); easter-egg square (`power` when keeping, click when releasing); palette open/close and a note per colour; phone menu open/close; heads cards and hero stickers grab/drop, sticker spin whoosh; 404 Packet run start, chip eaten (`coin`), game over (`fail`) (the game uses the stored on/off but has no toggle on its page). Reduced motion does not mute (sound is separate); the toggle does.
 
 ### 9.4 Hero (most complex area)
 
@@ -532,6 +538,15 @@ Template:
 ```
 
 ### 17.2 Entries
+
+#### 2026-11-29: Sound effects
+- Agent/tool: Claude Code (Claude Opus 5.5)
+- Requested by user: "add in some very cool sound effects on the website too".
+- Decisions (agent): synthesised 8-bit sounds (fits the pixel brand, no files to load or license); on by default but silent until the first tap/click/key (browser rules) and with a mute button next to the palette; hover ticks only for a mouse; no ambient music. Details in 9.3.1.
+- Files added: `src/lib/sound.ts`, `src/components/motion/SoundFx.tsx`.
+- Files changed: `src/components/motion/ThemePicker.tsx` (sound button, palette sounds), `src/app/(site)/layout.tsx` (`SoundFx`), `src/components/sections/Team.tsx` (member switch and easter-egg sounds), `src/components/sections/Heads.tsx` (drag sounds), `src/components/hero/Stickers.tsx` (drag and spin sounds), `src/components/sections/Nav.tsx` (menu sounds), `src/components/game/PacketGame.tsx` (start, coin, fail).
+- Verified (production build, oscillator count instrumented): no sound before the first gesture (hover made 0 oscillators); palette open, colour pick, link hovers and a core team member switch each produced sounds; muting stored `sbg-sound=off` and later hovers/clicks made 0; unmuting removed the key; console 0 warnings/errors; axe on the controls 0 violations; 390 screenshot of the two buttons; no horizontal overflow; lint and build clean.
+- Not verified: how it sounds on real speakers/phones (levels may need tuning: master gain in `sound.ts`); iOS silent switch mutes Web Audio by design.
 
 #### 2026-11-29: Site colour palette button
 - Agent/tool: Claude Code (Claude Opus 5.5)

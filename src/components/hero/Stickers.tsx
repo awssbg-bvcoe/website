@@ -4,6 +4,7 @@ import { useRef, type CSSProperties } from "react";
 import { BrandIcon } from "@/components/brand/BrandIcon";
 import type { BrandIconName } from "@/content/site";
 import { Draggable, gsap, useGSAP, whenIntroDone } from "@/lib/gsap";
+import { sfx } from "@/lib/sound";
 
 type Sticker = {
   icon: BrandIconName | "chip";
@@ -121,15 +122,18 @@ export function Stickers({ className = "" }: { className?: string }) {
           bounds: root.current,
           edgeResistance: 0.6,
           onPress() {
+            sfx.grab();
             dragging.add(this.target.parentElement);
             gsap.set(this.target, { zIndex: 2 });
             gsap.to(this.target, { scale: 1.15, duration: 0.2, ease: "snap", overwrite: "auto" });
           },
           onRelease() {
+            sfx.drop();
             dragging.delete(this.target.parentElement);
             gsap.to(this.target, { scale: 1, duration: 0.4, ease: "back.out(3)" });
           },
           onClick() {
+            sfx.whoosh();
             // Spin lives on the drag layer so it never fights the idle float
             gsap.to(this.target, { rotate: "+=360", duration: 0.7, ease: "back.out(1.4)" });
           },

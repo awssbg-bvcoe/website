@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Lockup } from "@/components/brand/Lockup";
 import { nav, site } from "@/content/site";
 import { gsap, ScrollTrigger, useGSAP, whenIntroDone } from "@/lib/gsap";
+import { sfx } from "@/lib/sound";
 
 export function Nav() {
   const root = useRef<HTMLElement>(null);
@@ -145,7 +146,16 @@ export function Nav() {
             type="button"
             aria-expanded={open}
             aria-controls="site-menu"
-            onClick={() => (open ? close() : setOpen(true))}
+            data-sfx="none"
+            onClick={() => {
+              if (open) {
+                sfx.close();
+                close();
+              } else {
+                sfx.open();
+                setOpen(true);
+              }
+            }}
             className="pressable relative flex items-center gap-2 px-3 text-sm font-bold text-paper uppercase hover:bg-grey-700 md:hidden"
           >
             <span aria-hidden="true" className="grid gap-[3px]">

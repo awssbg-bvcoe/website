@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { BrandIcon } from "@/components/brand/BrandIcon";
 import { heads, type Head } from "@/content/team";
 import { Draggable, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { sfx } from "@/lib/sound";
 
 const tones: Record<Head["tone"], string> = {
   mint: "bg-mint text-mint-ink",
@@ -96,11 +97,13 @@ export function Heads() {
           edgeResistance: 0.8,
           zIndexBoost: false,
           onPress() {
+            sfx.grab();
             z += 1;
             gsap.set(this.target, { zIndex: z });
             gsap.to(this.target, { scale: 1.04, rotate: 0, duration: 0.25, ease: "snap" });
           },
           onRelease() {
+            sfx.drop();
             const i = cards.indexOf(this.target as HTMLElement);
             gsap.to(this.target, { scale: 1, rotate: spots[i % spots.length].r, duration: 0.5, ease: "back.out(2)" });
           },
