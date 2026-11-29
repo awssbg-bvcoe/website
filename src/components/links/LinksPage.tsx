@@ -7,8 +7,11 @@ import { Lockup } from "@/components/brand/Lockup";
 import { PixelRain } from "@/components/hero/PixelRain";
 import { Tapes } from "@/components/hero/Tapes";
 import { PixelTrail } from "@/components/motion/PixelTrail";
+import { SoundFx } from "@/components/motion/SoundFx";
+import { SoundToggle } from "@/components/motion/SoundToggle";
 import { site } from "@/content/site";
 import { gsap, SCRAMBLE_CHARS, useGSAP } from "@/lib/gsap";
+import { sfx } from "@/lib/sound";
 
 export type PageLinkCard = {
   id: number;
@@ -128,6 +131,7 @@ function QrPass({ qrSvg, pageUrl }: { qrSvg: string; pageUrl: string }) {
     try {
       await navigator.clipboard.writeText(pageUrl);
       setCopied(true);
+      sfx.copied();
       setTimeout(() => setCopied(false), 1800);
     } catch {
       /* clipboard blocked: the URL is visible on the card */
@@ -153,6 +157,7 @@ function QrPass({ qrSvg, pageUrl }: { qrSvg: string; pageUrl: string }) {
       a.download = "awssbg-bvcoe-links-qr.png";
       a.href = canvas.toDataURL("image/png");
       a.click();
+      sfx.copied();
     };
     img.src = src;
   };
@@ -239,7 +244,10 @@ export function LinksPage({ links, qrSvg, pageUrl }: { links: PageLinkCard[] | n
 
         // Clicking a tile spins it a full turn
         const spins = tiles.map((t) => {
-          const onClick = () => gsap.to(t, { rotation: "+=360", duration: 0.6, ease: "steps(8)" });
+          const onClick = () => {
+            sfx.spin(tiles.indexOf(t) * 2);
+            gsap.to(t, { rotation: "+=360", duration: 0.6, ease: "steps(8)" });
+          };
           t.addEventListener("click", onClick);
           return () => t.removeEventListener("click", onClick);
         });
@@ -391,6 +399,10 @@ export function LinksPage({ links, qrSvg, pageUrl }: { links: PageLinkCard[] | n
 
       <div ref={burstLayer} aria-hidden="true" className="pointer-events-none fixed inset-0 z-50" />
       <PixelTrail />
+      <SoundFx />
+      <div className="fixed right-4 bottom-4 z-40 sm:right-6 sm:bottom-6">
+        <SoundToggle />
+      </div>
 
       <style>{`
         /* Featured cards: a dashed paper border marches round the card in hard steps */

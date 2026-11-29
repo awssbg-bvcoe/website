@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BrandIcon } from "@/components/brand/BrandIcon";
 import { Lockup } from "@/components/brand/Lockup";
+import { SoundFx } from "@/components/motion/SoundFx";
 import { gsap } from "@/lib/gsap";
+import { createWarpEngine, sfx } from "@/lib/sound";
 
 const DURATION = 5000; // ms until the redirect
 const FLASH = 450; // ms of the closing mint flash, inside DURATION
@@ -62,6 +64,8 @@ export function WarpRedirect({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [held, setHeld] = useState(false);
   const [arrived, setArrived] = useState(false);
+  // Engine hum that follows the warp speed (silent until the visitor's first tap/key allows audio)
+  const engine = useRef<ReturnType<typeof createWarpEngine> | null>(null);
 
   const elapsed = () => {
     const c = clock.current;
@@ -80,6 +84,8 @@ export function WarpRedirect({
     c.banked = DURATION;
     c.running = false;
     setArrived(true);
+    engine.current?.stop(0.6);
+    window.setTimeout(() => sfx.arrive(), 500);
     if (flashRef.current) gsap.to(flashRef.current, { clipPath: "inset(50% 50% 50% 50%)", duration: 0.35, ease: "steps(5)", delay: 0.8 });
   }, [url, preview]);
 
@@ -93,6 +99,7 @@ export function WarpRedirect({
     const c = clock.current;
     Object.assign(c, { banked: 0, since: performance.now(), running: true, done: false, flashing: false });
     if (flashRef.current) gsap.set(flashRef.current, { clipPath: "inset(50% 50% 50% 50%)" });
+    engine.current?.restart();
     setArrived(false);
     setHeld(false);
     schedule();
@@ -172,6 +179,7 @@ export function WarpRedirect({
     const RINGS = small ? 7 : 9;
     const rings: Ring[] = Array.from({ length: RINGS }, (_, i) => ({ z: 0.12 + (i / RINGS) * 1.6 }));
 
+    engine.current = createWarpEngine();
     let speed = 0.25;
     let rot = 0;
     let lastDigit = -1;
@@ -183,6 +191,7 @@ export function WarpRedirect({
     const punch = (digit: number) => {
       const el = numText.current, wrap = numWrap.current;
       if (!el || !wrap) return;
+      if (digit > 0 && !clock.current.done) sfx.countTick(digit);
       const text = String(digit);
       if (reduce) {
         el.textContent = text;
@@ -203,6 +212,7 @@ export function WarpRedirect({
       // Target speed: cubic ramp while running, idle drift while held
       const target = c.running ? 0.25 + 14 * p * p * p : 0.12;
       speed += (target - speed) * Math.min(1, dt * (c.running ? 8 : 3));
+      engine.current?.update(speed / 12, c.running);
 
       const cx = w / 2, cy = h / 2;
       const f = Math.min(w, h) * 0.55;
@@ -307,6 +317,7 @@ export function WarpRedirect({
       // Closing flash: a mint square opens from the centre in hard steps
       if (!reduce && c.running && !c.flashing && remaining <= FLASH && flashRef.current) {
         c.flashing = true;
+        sfx.warpJump();
         gsap.fromTo(flashRef.current, { clipPath: "inset(50% 50% 50% 50%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: FLASH / 1000, ease: "steps(7)" });
       }
     };
@@ -319,6 +330,7 @@ export function WarpRedirect({
       const id = setInterval(() => draw(0), 200);
       return () => {
         clearInterval(id);
+        engine.current?.stop(0.1);
         window.removeEventListener("resize", resize);
       };
     }
@@ -331,6 +343,7 @@ export function WarpRedirect({
     gsap.ticker.add(tick);
     return () => {
       gsap.ticker.remove(tick);
+      engine.current?.stop(0.1);
       window.removeEventListener("resize", resize);
     };
   }, []);
@@ -340,6 +353,7 @@ export function WarpRedirect({
   return (
     <main id="main" className="relative isolate min-h-[100dvh] overflow-hidden bg-grey-850 text-paper">
       <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full" />
+      <SoundFx />
 
       {/* Pixel corner brackets */}
       {(["top-2 left-2 sm:top-3 sm:left-3", "top-2 right-2 rotate-90 sm:top-3 sm:right-3", "bottom-2 right-2 rotate-180 sm:right-3 sm:bottom-3", "bottom-2 left-2 -rotate-90 sm:bottom-3 sm:left-3"] as const).map((pos) => (

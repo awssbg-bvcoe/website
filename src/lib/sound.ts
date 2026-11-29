@@ -322,6 +322,30 @@ export const sfx = {
       tone({ f: 120, to: 62, dur: 0.22, gain: 0.26, at: 0.6 });
     });
   },
+  /** Warp countdown: a sharp radar blip per second, higher as it nears zero */
+  countTick(digit: number) {
+    const f = 660 * 2 ** ((5 - Math.min(5, Math.max(1, digit))) / 6);
+    tone({ f, dur: 0.09, type: "square", gain: 0.06, lp: 3500, wet: 0.3 }, { f: f * 2, dur: 0.05, gain: 0.03, wet: 0.3 });
+  },
+  /** Warp jump: the tunnel tears open; a rush up into a bright chord and a low boom */
+  warpJump() {
+    noise({ dur: 0.55, from: 400, to: 9000, q: 0.6, gain: 0.3, attack: 0.3, wet: 0.4 });
+    tone({ f: 80, to: 30, dur: 0.9, gain: 0.4, at: 0.35 });
+    [0, 3, 5, 8].forEach((k) => tone({ f: NOTES[k], dur: 0.9, gain: 0.05, attack: 0.02, at: 0.35, wet: 0.6 }));
+  },
+  /** Preview arrival: a soft landing chime */
+  arrive() {
+    tone({ f: NOTES[5], dur: 0.4, gain: 0.08, wet: 0.5 }, { f: NOTES[3], dur: 0.6, gain: 0.08, at: 0.12, wet: 0.5 });
+  },
+  /** Copied / saved: two quick rising notes */
+  copied() {
+    tone({ f: NOTES[4], dur: 0.08, gain: 0.12, wet: 0.25 }, { f: NOTES[7], dur: 0.2, gain: 0.12, at: 0.07, wet: 0.3 });
+  },
+  /** A title tile spins: a stepped zip up the scale */
+  spin(i = 0) {
+    for (let k = 0; k < 4; k++) tone({ f: NOTES[(i + k * 2) % NOTES.length], dur: 0.05, type: "square", gain: 0.04, lp: 3000, at: k * 0.05 });
+    noise({ dur: 0.22, from: 900, to: 3000, q: 1.2, gain: 0.07, attack: 0.08 });
+  },
   /** Wake: the 404 game starts */
   start() {
     tone({ f: NOTES[0], dur: 0.12, gain: 0.12, wet: 0.3 }, { f: NOTES[3], dur: 0.12, gain: 0.12, at: 0.09, wet: 0.3 }, { f: NOTES[5], dur: 0.3, gain: 0.13, at: 0.18, wet: 0.4 });
@@ -340,3 +364,96 @@ export const sfx = {
     noise({ dur: 0.08, from: 600, to: 200, type: "lowpass", gain: 0.2, at: 0.62 });
   },
 };
+
+/**
+ * Continuous warp engine for the short-link page: two detuned saws through a resonant low-pass, a
+ * sub, and band-passed air, all following the warp speed. `update` is called every frame; it builds
+ * the voice the first time sound is allowed (so a tap mid-warp starts it mid-flight) and goes quiet
+ * while sound is off.
+ */
+export function createWarpEngine() {
+  type Voice = { ac: AudioContext; out: GainNode; lp: BiquadFilterNode; bp: BiquadFilterNode; air: GainNode; o1: OscillatorNode; o2: OscillatorNode; sub: OscillatorNode; src: AudioBufferSourceNode };
+  let v: Voice | null = null;
+  let stopped = false;
+
+  const build = (): Voice | null => {
+    const ac = ready();
+    if (!ac || !noiseBuf || !master) return null;
+    const out = ac.createGain();
+    out.gain.value = 0.0001;
+    out.connect(master);
+    if (room) {
+      const send = ac.createGain();
+      send.gain.value = 0.25;
+      out.connect(send).connect(room);
+    }
+    const lp = ac.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 300;
+    lp.Q.value = 6;
+    lp.connect(out);
+    const o1 = ac.createOscillator();
+    const o2 = ac.createOscillator();
+    o1.type = o2.type = "sawtooth";
+    o1.frequency.value = 50;
+    o2.frequency.value = 50.4;
+    const saws = ac.createGain();
+    saws.gain.value = 0.35;
+    o1.connect(saws);
+    o2.connect(saws);
+    saws.connect(lp);
+    const sub = ac.createOscillator();
+    sub.frequency.value = 25;
+    const subGain = ac.createGain();
+    subGain.gain.value = 0.6;
+    sub.connect(subGain).connect(out);
+    const src = ac.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+    const bp = ac.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.Q.value = 0.8;
+    bp.frequency.value = 500;
+    const air = ac.createGain();
+    air.gain.value = 0.05;
+    src.connect(bp).connect(air).connect(out);
+    [o1, o2, sub, src].forEach((n) => n.start());
+    return { ac, out, lp, bp, air, o1, o2, sub, src };
+  };
+
+  return {
+    /** speed: 0..1 warp intensity; running: false while held (idle hum) */
+    update(speed: number, running: boolean) {
+      if (stopped) return;
+      if (!v) {
+        if (!soundOn() || !unlocked) return;
+        v = build();
+        if (!v) return;
+      }
+      const t = v.ac.currentTime;
+      const s = Math.min(1, Math.max(0, speed));
+      const base = 42 + s * s * 150;
+      v.o1.frequency.setTargetAtTime(base, t, 0.06);
+      v.o2.frequency.setTargetAtTime(base * 1.008, t, 0.06);
+      v.sub.frequency.setTargetAtTime(base / 2, t, 0.06);
+      v.lp.frequency.setTargetAtTime(220 + s * 3200, t, 0.06);
+      v.bp.frequency.setTargetAtTime(350 + s * 6500, t, 0.06);
+      v.air.gain.setTargetAtTime(0.04 + s * 0.55, t, 0.06);
+      const level = soundOn() ? (running ? 0.06 + s * 0.22 : 0.035) : 0.0001;
+      v.out.gain.setTargetAtTime(level, t, 0.08);
+    },
+    /** Fade out (or cut) and free the voice; update() rebuilds it after a restart() */
+    stop(fade = 0.25) {
+      stopped = true;
+      if (!v) return;
+      const { ac, out, o1, o2, sub, src } = v;
+      out.gain.setTargetAtTime(0.0001, ac.currentTime, fade / 3);
+      const end = ac.currentTime + fade + 0.1;
+      [o1, o2, sub, src].forEach((n) => n.stop(end));
+      v = null;
+    },
+    restart() {
+      stopped = false;
+    },
+  };
+}
