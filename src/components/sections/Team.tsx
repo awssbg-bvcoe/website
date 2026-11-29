@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
-import { setAccent } from "@/lib/accent";
+import { BASE_EVENT, setAccent } from "@/lib/accent";
 import { scrollTarget } from "@/lib/scroll";
 import { BrandIcon } from "@/components/brand/BrandIcon";
 import { team, type TeamMember } from "@/content/team";
@@ -142,12 +142,18 @@ export function Team() {
     { scope: root },
   );
 
-  // Site theme: the member on stage while held; afterwards (above or below) the kept colour, else mint
+  // Site theme: the member on stage while held; afterwards (above or below) the kept colour, else the visitor's palette colour (mint by default)
   const tone = TONE_HEX[team[active].tone];
   useEffect(() => {
     setAccent(holding ? tone : kept);
   }, [holding, tone, kept]);
   useEffect(() => () => setAccent(null), []);
+  // Picking a colour in the site palette replaces a kept member colour
+  useEffect(() => {
+    const drop = () => setKept(null);
+    window.addEventListener(BASE_EVENT, drop);
+    return () => window.removeEventListener(BASE_EVENT, drop);
+  }, []);
 
   // Intro: roster tiles drop in from a spin, the stage lands from a tilt, corners snap on
   useGSAP(

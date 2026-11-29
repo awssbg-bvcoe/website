@@ -97,7 +97,7 @@ scripts/migrate.mjs            migration runner (Neon Pool over WebSocket, one t
 src/proxy.ts                   short links: people get a rewrite to /warp/{slug} (countdown page), bots/HEAD/?direct get a 307; click recording via waitUntil; cookie gate for /admin
 src/app/
   layout.tsx                   root: fonts (next/font/local), metadata, skip link, seen-session inline script
-  (site)/layout.tsx            public site only: Preloader, SmoothScroll, PixelTrail (admin and 404 skip them)
+  (site)/layout.tsx            public site only: accent boot script, Preloader, SmoothScroll, PixelTrail, ThemePicker (admin, 404, /links and warp skip them)
   (site)/page.tsx              Nav + main(Hero, About, Programs, Team, Heads, Advisor, Join, Partner) + Footer
   admin/                       links admin: layout (noindex), page (dashboard), login/, links/[id]/ (stats, QR, edit, delete), actions.ts (server actions)
   api/auth/github|callback|logout   hand-written GitHub OAuth (state cookie, allowlist, DB sessions)
@@ -132,7 +132,7 @@ src/lib/
   links/icon.ts                findOgIcon() (PNG/JPEG/SVG data URI for Satori, WebP/ICO fall back to Google's PNG); findIcon(): pinned icon > icons the page declares (best apple-touch-icon/SVG/sized) > /apple-touch-icon.png > Google favicon service; all server-side, private hosts never fetched, 6h per-instance memo
   links/repo.ts                link queries, 30s per-instance lookup cache, stats queries
   gsap.ts                      plugin registration, custom eases, SCRAMBLE_CHARS, PRELOADER_DONE event, whenIntroDone(), reducedMotion()
-  accent.ts                    site accent: getAccent(), accentVersion(), setAccent(hex|null) (sets `--mint` on <html> + theme-color meta, fires `sbg:accent`)
+  accent.ts                    site accent: PALETTE, getAccent(), accentVersion(), setAccent(hex|null) (temporary override, core team), setBaseAccent(hex) (visitor's palette pick, localStorage `sbg-accent`), accentBootScript (applies the saved colour before paint); sets `--mint` on <html> + theme-color meta, fires `sbg:accent` / `sbg:accent-base`
   seo.ts                       isNonProductionDeploy, abs(), indexableImages, homeJsonLd() (schema.org Organization + WebSite), jsonLdScript()
   og.tsx                       renderOg({ lines, kicker, accent, footer }) shared OG card
 src/components/
@@ -142,6 +142,7 @@ src/components/
   motion/Preloader.tsx         first-visit intro, inert page while showing, fallback timer, dispatches PRELOADER_DONE
   motion/SmoothScroll.tsx      Lenis + ScrollTrigger sync; holds scroll until intro is done
   motion/PixelTrail.tsx        global mint pixel cursor trail (desktop fine pointer only)
+  motion/ThemePicker.tsx       floating palette button (bottom-right) that sets the site colour
   about/LifeGrid.tsx           Game of Life canvas (16x11, mint) in a bento cell
   about/LedMatrix.tsx          LED pixel-matrix ticker (5x7 font) with pointer painting
   programs/ProgramVisual.tsx   per-program animated panels (request flow, CLF-C02 domains, career ladder, S3 lab terminal)
@@ -209,7 +210,7 @@ Source folder supplied by the club (outside the repo, on the maintainer's machin
 | `blue` | `#42b4ff` | Brand block colour |
 | `magenta` | `#ff57e9` | Brand block colour |
 
-Mint is the one accent **by default**. Since 2026-11-26 the accent is live: `--mint` on `<html>` is swapped by `setAccent()` (`src/lib/accent.ts`) to the colour of the core team member on stage while the Team section is held, and back to mint (or to a kept colour, see Team in section 5) afterwards. Every `*-mint` utility follows automatically. Canvases and three.js read `getAccent()` (PixelRain mint drops and scan box, PixelTrail, LifeGrid, LedMatrix, ChipScene chip and sparks via `accentVersion()`); Join's marching border and chip chase use `var(--mint)`; Advisor's walking outline sets `var(--mint)` inline. Still hardcoded mint (stay mint): ProgramVisual timelines, the Join CTA burst palette, Advisor glitch fills, OG images, warp and /links pages. With a purple accent both hero tapes read purple. Contrast was checked for all six accents (whole page, 0 violations): the active nav link uses `color-mix(var(--mint) 72%, white)` and the footer lockup's second line is full-strength ink. Purple, amber, blue and magenta appear only as solid "brand blocks" (cards, stickers, tapes, bento cells), the same way the kit's banner and virtual backgrounds use them. Text on purple/amber/blue/magenta is `grey-850` at full opacity (purple at reduced opacity failed contrast, see changelog).
+Mint is the one accent **by default**. **Visitor palette** (2026-11-29, user: "add a colour palette button so people can change the colour theme of the website"): a fixed square button at the bottom-right of the home page (`ThemePicker`, 48px, 2x2 pixel swatch, `aria-expanded`) opens a "Site colour" panel with the six kit colours (Mint, Purple, Amber, Blue, Magenta, Paper; `aria-pressed` buttons; Escape or a click outside closes and Escape returns focus); the pick becomes the base accent, is saved in localStorage `sbg-accent` (only palette values are accepted) and is applied before first paint by an inline script in the `(site)` layout; Mint removes the key. The core team section still overrides it while held, and picking a colour drops a kept member colour (Team listens for `sbg:accent-base`). Since 2026-11-26 the accent is live: `--mint` on `<html>` is swapped by `setAccent()` (`src/lib/accent.ts`) to the colour of the core team member on stage while the Team section is held, and back to the visitor's colour (mint unless picked) or to a kept colour (see Team in section 5) afterwards. Every `*-mint` utility follows automatically. Canvases and three.js read `getAccent()` (PixelRain mint drops and scan box, PixelTrail, LifeGrid, LedMatrix, ChipScene chip and sparks via `accentVersion()`); Join's marching border and chip chase use `var(--mint)`; Advisor's walking outline sets `var(--mint)` inline. Still hardcoded mint (stay mint): ProgramVisual timelines, the Join CTA burst palette, Advisor glitch fills, OG images, warp and /links pages. With a purple accent both hero tapes read purple. Contrast was checked for all six accents (whole page, 0 violations): the active nav link uses `color-mix(var(--mint) 72%, white)` and the footer lockup's second line is full-strength ink. Purple, amber, blue and magenta appear only as solid "brand blocks" (cards, stickers, tapes, bento cells), the same way the kit's banner and virtual backgrounds use them. Text on purple/amber/blue/magenta is `grey-850` at full opacity (purple at reduced opacity failed contrast, see changelog).
 
 ### 6.2 Typography
 
@@ -531,6 +532,15 @@ Template:
 ```
 
 ### 17.2 Entries
+
+#### 2026-11-29: Site colour palette button
+- Agent/tool: Claude Code (Claude Opus 5.5)
+- Requested by user: "add in a colour palette button so that people can change the colour of theme of the website if they want".
+- Decisions (agent): a floating button bottom-right (the phone nav has no room left; reachable by thumb); colours limited to the six kit colours already contrast-checked site-wide; remembered per browser in localStorage; home page only (/links, warp, 404 and admin stay mint); the core team section keeps overriding while held.
+- Files added: `src/components/motion/ThemePicker.tsx`.
+- Files changed: `src/lib/accent.ts` (base accent + override, `PALETTE`, `setBaseAccent`, `subscribeBaseAccent`, `BASE_EVENT`, `accentBootScript`, reads the saved colour on load); `src/app/(site)/layout.tsx` (boot script, `ThemePicker`); `src/components/sections/Team.tsx` (palette pick clears the kept colour; comment).
+- Verified (production build): 1440x900 picking Purple set `--mint` and theme-color to #ad5cff, saved it, marked Purple pressed; Escape closed the panel and focused the button; after reload `--mint` was purple before hydration; the core team still switched to magenta/blue/paper per member while held and returned to purple after; 390x844 panel fits above the button with no horizontal overflow (screenshots at both); picking Mint removed the key and the inline property; axe on the picker 0 violations; lint and build clean.
+- Not verified: real phones.
 
 #### 2026-11-29: Jiya Rawat's photo
 - Agent/tool: Claude Code (Claude Opus 5.5)
