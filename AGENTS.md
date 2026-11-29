@@ -325,7 +325,7 @@ User: "add in some very cool sound effects on the website too"; on 2026-11-29 th
 
 #### Background music (added 2026-11-29)
 
-User: "can we have an ambient audio always playing as well, following the theme of the website, something 8-bit". `src/lib/music.ts` generates a quiet chiptune loop live (no files): 84 BPM in A minor, one bar each of Am, F, C, G; triangle bass on the beat with a fifth pickup, a 25%-duty pulse arpeggio (NES timbre via `createPeriodicWave`) climbing an octave in the second half of each bar, a soft sine kick on 1 and the "and" of 3, a high-passed noise hat on the off-beats, and a sparse A minor pentatonic pulse melody regenerated every two loops (one loop in three has none). Whole bus low-passed at 3.8kHz, a little room, level 0.16 into the master (halved from 0.32 after "lower volume"), fading in over a few seconds. A 25ms `setInterval` schedules notes 120ms ahead on the AudioContext clock. It plays on the home page and /links (wherever `Music` is mounted), not on warp pages (they have the engine), and only while the speaker is on, music is on and audio is running: it starts after Press start (the `sbg:audio-ready` event from `sound.ts`), "Enter without sound" keeps it off, and the tab-hidden suspend pauses it. Since 2026-11-29 (user: "hide the bgm mute button, merge with one single audio mute button") there is no BGM button: the single speaker button (`SoundToggle`, accessible name "Sound") turns effects and music on and off together; a stored `sbg-music` key from the short-lived BGM button is ignored.
+User: "can we have an ambient audio always playing as well, following the theme of the website, something 8-bit". They then asked for a copy of a commercial song ("Dopamine" by Highscore, from 0:25); that was declined (copyright, and audio cannot be listened to here) and they asked for "an original one, fast euphoric minor with arpeggios". `src/lib/music.ts` is that track, **"Deploy Rush"**, composed for this site and generated live (no files): 150 BPM in E minor over i-VI-III-VII (Em, C, G, D, one bar each); 12.5%-duty pulse arpeggio in 16ths through two octaves of the chord (`ARP` shape), ducked on each kick for a pumping feel; triangle bass bouncing octaves in 8ths; four-on-the-floor sine kick, off-beat noise hats, snare on 2 and 4; an 8-bar lead hook (`HOOK`, 25% pulse). Form, 32 bars (about 51s) then loops: intro groove (8, snare joins at bar 5) > hook (8) > breakdown (4: no drums, bus low-passed to 900Hz, long bass, detuned saw pad) > build (4: snare roll 8ths then 16ths, getting louder, filter opening to 6.5kHz) > climax (8: hook an octave up with a diatonic third below, pad, sparkle arp layer). Bus level `LEVEL` 0.07 into the master (halved twice at the user's request), fade-in on start. A 25ms `setInterval` schedules 120ms ahead on the AudioContext clock (roughly 10 to 15 short oscillators per beat). It plays on the home page and /links (wherever `Music` is mounted), not on warp pages, only while the speaker is on and audio is running: it starts after Press start (`sbg:audio-ready` from `sound.ts`), "Enter without sound" keeps it off, the tab-hidden suspend pauses it. There is no separate music button (user: "hide the bgm mute button, merge with one single audio mute button"): the speaker (`SoundToggle`, name "Sound") switches effects and music together.
 
 ### 9.4 Hero (most complex area)
 
@@ -545,6 +545,13 @@ Template:
 ```
 
 ### 17.2 Entries
+
+#### 2026-11-29: New background track "Deploy Rush" (original, fast, euphoric, minor)
+- Agent/tool: Claude Code (Claude Opus 5.5)
+- Requested by user: the music from "Dopamine" by Highscore (from 0:25), recreated exactly; declined (it is someone else's song; the agent also cannot hear audio) with two offers (use the real file if they hold the rights, or an original); user: "make an original one, fast euphoric minor with arpeggios"; mid-task: "reduce the volume to half of its current".
+- Files changed: `src/lib/music.ts` (rewritten: the composition and arrangement described in 9.3.1; level 0.07, half of the 0.14 it was written at).
+- Verified (production build, 1440x900, analyser on the output over a full 52s loop after Press start): RMS steady about 0.04 per two bars with the breakdown dip (0.026 at bars 16 to 17) and back up through the build and climax; max peak 0.23 (before halving); no console errors; lint and build clean.
+- Not verified: listening on real speakers (only levels were measured).
 
 #### 2026-11-29: One sound button for effects and music
 - Agent/tool: Claude Code (Claude Opus 5.5)
