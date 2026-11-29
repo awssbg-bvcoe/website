@@ -1,16 +1,43 @@
 /**
- * 8-bit sound effects synthesised with the Web Audio API (no audio files). Sounds only play after the
- * visitor has interacted with the page (browser autoplay rules) and while sound is on. The on/off
- * choice is remembered in localStorage (`sbg-sound`); on by default.
+ * Interface sounds synthesised with the Web Audio API (no audio files, all designed here). The set is
+ * soft and tactile: glassy ticks, felt clicks, airy swooshes and warm chords, through a light room
+ * reverb and a compressor. Sounds only play after the visitor has interacted with the page (browser
+ * autoplay rules) and while sound is on. The on/off choice is remembered in localStorage
+ * (`sbg-sound`); on by default.
  */
 export const SOUND_EVENT = "sbg:sound";
 const STORAGE_KEY = "sbg-sound";
 
-type Wave = OscillatorType;
-type Note = { f: number; to?: number; dur: number; type?: Wave; gain?: number; at?: number };
+type Tone = {
+  f: number;
+  /** Glide to this frequency over the note */
+  to?: number;
+  dur: number;
+  type?: OscillatorType;
+  gain?: number;
+  at?: number;
+  attack?: number;
+  /** Low-pass cutoff (softens square/triangle/saw) */
+  lp?: number;
+  /** Send to the room reverb (0..1) */
+  wet?: number;
+};
+type Noise = {
+  dur: number;
+  from: number;
+  to?: number;
+  type?: BiquadFilterType;
+  q?: number;
+  gain?: number;
+  at?: number;
+  attack?: number;
+  wet?: number;
+};
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+let room: ConvolverNode | null = null;
+let noiseBuf: AudioBuffer | null = null;
 let enabled = true;
 let unlocked = false;
 let read = false;
@@ -47,9 +74,32 @@ function audio() {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return null;
     ctx = new AC();
+    // Master: gain > gentle compressor > speakers, so stacked sounds never clip
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -18;
+    comp.knee.value = 12;
+    comp.ratio.value = 4;
+    comp.attack.value = 0.003;
+    comp.release.value = 0.15;
     master = ctx.createGain();
-    master.gain.value = 0.16;
-    master.connect(ctx.destination);
+    master.gain.value = 0.55;
+    master.connect(comp).connect(ctx.destination);
+    // Small room: a generated 0.9s decaying stereo impulse
+    const len = Math.floor(ctx.sampleRate * 0.9);
+    const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = ir.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3.2;
+    }
+    room = ctx.createConvolver();
+    room.buffer = ir;
+    const roomOut = ctx.createGain();
+    roomOut.gain.value = 0.5;
+    room.connect(roomOut).connect(master);
+    // Two seconds of white noise, reused by every noise sound
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const n = noiseBuf.getChannelData(0);
+    for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
   }
   if (ctx.state === "suspended") void ctx.resume();
   return ctx;
@@ -75,59 +125,81 @@ export function subscribeSound(cb: () => void) {
   return () => window.removeEventListener(SOUND_EVENT, cb);
 }
 
-function play(notes: Note[]) {
+function ready() {
   boot();
-  if (!enabled) return;
+  if (!enabled) return null;
   const ac = audio();
-  if (!ac || !master) return;
-  const now = ac.currentTime + 0.005;
-  for (const n of notes) {
-    const t = now + (n.at ?? 0);
-    const osc = ac.createOscillator();
-    const amp = ac.createGain();
-    osc.type = n.type ?? "square";
-    osc.frequency.setValueAtTime(n.f, t);
-    if (n.to) osc.frequency.exponentialRampToValueAtTime(n.to, t + n.dur);
-    // Short attack, exponential decay: a clean chip blip with no click
-    const g = n.gain ?? 0.5;
-    amp.gain.setValueAtTime(0.0001, t);
-    amp.gain.exponentialRampToValueAtTime(g, t + 0.004);
-    amp.gain.exponentialRampToValueAtTime(0.0001, t + n.dur);
-    osc.connect(amp).connect(master);
-    osc.start(t);
-    osc.stop(t + n.dur + 0.02);
+  return ac && master ? ac : null;
+}
+
+/** Route a voice to the master (dry) and the room (wet) */
+function out(ac: AudioContext, node: AudioNode, wet = 0) {
+  node.connect(master!);
+  if (wet > 0 && room) {
+    const send = ac.createGain();
+    send.gain.value = wet;
+    node.connect(send).connect(room);
   }
 }
 
-/** Short noise burst (whooshes, thuds) */
-function noise(dur: number, from: number, to: number, gain = 0.35, at = 0) {
-  boot();
-  if (!enabled) return;
-  const ac = audio();
-  if (!ac || !master) return;
-  const t = ac.currentTime + 0.005 + at;
-  const buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate);
-  const data = buf.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-  const src = ac.createBufferSource();
-  src.buffer = buf;
-  const filter = ac.createBiquadFilter();
-  filter.type = "bandpass";
-  filter.Q.value = 1.2;
-  filter.frequency.setValueAtTime(from, t);
-  filter.frequency.exponentialRampToValueAtTime(to, t + dur);
-  const amp = ac.createGain();
-  amp.gain.setValueAtTime(gain, t);
-  amp.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(filter).connect(amp).connect(master);
-  src.start(t);
-  src.stop(t + dur);
+function tone(...notes: Tone[]) {
+  const ac = ready();
+  if (!ac) return;
+  const now = ac.currentTime + 0.005;
+  for (const n of notes) {
+    const t = now + (n.at ?? 0);
+    const attack = n.attack ?? 0.003;
+    const osc = ac.createOscillator();
+    osc.type = n.type ?? "sine";
+    osc.frequency.setValueAtTime(n.f, t);
+    if (n.to) osc.frequency.exponentialRampToValueAtTime(n.to, t + n.dur);
+    const amp = ac.createGain();
+    amp.gain.setValueAtTime(0.0001, t);
+    amp.gain.exponentialRampToValueAtTime(n.gain ?? 0.3, t + attack);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(attack + 0.01, n.dur));
+    let head: AudioNode = osc;
+    if (n.lp) {
+      const lp = ac.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = n.lp;
+      head = osc.connect(lp);
+    }
+    head.connect(amp);
+    out(ac, amp, n.wet);
+    osc.start(t);
+    osc.stop(t + n.dur + 0.05);
+  }
 }
 
-// C major pentatonic, so every arpeggio sounds good together
-const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
+function noise(...bursts: Noise[]) {
+  const ac = ready();
+  if (!ac || !noiseBuf) return;
+  const now = ac.currentTime + 0.005;
+  for (const b of bursts) {
+    const t = now + (b.at ?? 0);
+    const attack = b.attack ?? 0.002;
+    const src = ac.createBufferSource();
+    src.buffer = noiseBuf;
+    // Start somewhere random in the buffer so repeats never sound identical
+    const offset = Math.random() * 0.5;
+    const filter = ac.createBiquadFilter();
+    filter.type = b.type ?? "bandpass";
+    filter.Q.value = b.q ?? 1;
+    filter.frequency.setValueAtTime(b.from, t);
+    if (b.to) filter.frequency.exponentialRampToValueAtTime(b.to, t + b.dur);
+    const amp = ac.createGain();
+    amp.gain.setValueAtTime(0.0001, t);
+    amp.gain.exponentialRampToValueAtTime(b.gain ?? 0.2, t + attack);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(attack + 0.01, b.dur));
+    src.connect(filter).connect(amp);
+    out(ac, amp, b.wet);
+    src.start(t, offset, b.dur + 0.05);
+  }
+}
 
-let lastHover = 0;
+// A pentatonic set (D major pentatonic, two octaves), so pitched sounds always sit together
+const NOTES = [587.33, 659.25, 739.99, 880, 987.77, 1174.66, 1318.51, 1479.98, 1760, 1975.53];
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 /** Plays now if sound can start, otherwise once on the first gesture within a few seconds */
 function intro(fn: () => void) {
@@ -136,110 +208,118 @@ function intro(fn: () => void) {
   else deferred = { fn, at: performance.now() };
 }
 
+let lastHover = 0;
+
 export const sfx = {
-  /** Pointer enters a link or button */
+  /** Glint: a tiny glassy tick when the pointer reaches a link or button */
   hover() {
     const now = performance.now();
     if (now - lastHover < 45) return;
     lastHover = now;
-    play([{ f: 1760, dur: 0.025, type: "square", gain: 0.12 }]);
+    tone({ f: rand(2250, 2400), dur: 0.035, gain: 0.05, wet: 0.15 });
+    noise({ dur: 0.012, from: 7000, type: "highpass", gain: 0.02 });
   },
-  /** Press on a link or button */
+  /** Tick: a felt click on press */
   click() {
-    play([{ f: 620, to: 980, dur: 0.07, type: "square", gain: 0.32 }]);
+    noise({ dur: 0.014, from: 3800, q: 2.5, gain: 0.32 });
+    tone({ f: 1650, to: 1150, dur: 0.035, gain: 0.12, wet: 0.08 });
+    tone({ f: 190, to: 120, dur: 0.04, gain: 0.12 });
   },
-  /** Core team member on stage: a two-note pickup that climbs with the member */
+  /** Detent: a notch clicks into place and the next member's note rings */
   select(i: number) {
-    const a = SCALE[i % SCALE.length];
-    play([
-      { f: a, dur: 0.07, type: "square", gain: 0.3 },
-      { f: a * 1.5, dur: 0.12, type: "square", gain: 0.3, at: 0.07 },
-    ]);
+    noise({ dur: 0.01, from: 2600, q: 3, gain: 0.22 }, { dur: 0.01, from: 2000, q: 3, gain: 0.16, at: 0.035 });
+    const f = NOTES[i % NOTES.length];
+    tone({ f, dur: 0.32, gain: 0.13, attack: 0.006, wet: 0.35 }, { f: f * 2, dur: 0.18, gain: 0.04, attack: 0.006, wet: 0.35 });
   },
-  /** Easter egg or a palette pick: power-up arpeggio */
+  /** Glitter: the easter egg; a shower of tiny bells over a soft swell */
   power() {
-    [0, 2, 4, 5].forEach((k, j) => play([{ f: SCALE[k], dur: 0.09, type: "square", gain: 0.3, at: j * 0.06 }]));
-    play([{ f: SCALE[7], dur: 0.25, type: "triangle", gain: 0.4, at: 0.24 }]);
+    for (let k = 0; k < 18; k++) {
+      tone({ f: NOTES[4 + Math.floor(Math.random() * 6)] * 2, dur: rand(0.08, 0.2), gain: rand(0.015, 0.035), at: k * 0.028 + rand(0, 0.02), wet: 0.5 });
+    }
+    tone({ f: NOTES[0], dur: 0.8, gain: 0.08, attack: 0.08, wet: 0.5 }, { f: NOTES[3], dur: 0.8, gain: 0.06, attack: 0.08, wet: 0.5 });
+    noise({ dur: 0.6, from: 6000, to: 9000, type: "highpass", gain: 0.03, attack: 0.1, wet: 0.4 });
   },
-  /** Palette swatch: a note per colour */
+  /** Pick: a soft plucked note per colour */
   palette(i: number) {
-    const a = SCALE[(i * 2) % SCALE.length];
-    play([
-      { f: a, dur: 0.06, type: "square", gain: 0.28 },
-      { f: a * 2, dur: 0.14, type: "triangle", gain: 0.35, at: 0.05 },
-    ]);
+    const f = NOTES[(i * 2) % NOTES.length];
+    noise({ dur: 0.008, from: 5000, q: 1.5, gain: 0.12 });
+    tone({ f, dur: 0.28, gain: 0.16, wet: 0.3 }, { f: f * 3, dur: 0.07, gain: 0.04, wet: 0.3 });
   },
-  /** Menu or panel opens / closes */
+  /** Inhale / Exhale: air drawn in as a panel opens, let out as it closes */
   open() {
-    noise(0.18, 600, 4000, 0.25);
-    play([{ f: 330, to: 880, dur: 0.14, type: "triangle", gain: 0.3 }]);
+    noise({ dur: 0.26, from: 500, to: 2600, type: "bandpass", q: 0.8, gain: 0.12, attack: 0.12, wet: 0.25 });
+    tone({ f: 420, to: 640, dur: 0.22, gain: 0.05, attack: 0.08, wet: 0.3 });
   },
   close() {
-    noise(0.16, 4000, 600, 0.2);
-    play([{ f: 880, to: 330, dur: 0.12, type: "triangle", gain: 0.28 }]);
+    noise({ dur: 0.22, from: 2400, to: 450, type: "bandpass", q: 0.8, gain: 0.11, attack: 0.03, wet: 0.2 });
+    tone({ f: 600, to: 400, dur: 0.18, gain: 0.05, attack: 0.02, wet: 0.25 });
   },
-  /** Card picked up / dropped */
+  /** Card slide: lifting a card off the board */
   grab() {
-    play([{ f: 300, to: 520, dur: 0.06, type: "square", gain: 0.25 }]);
+    noise({ dur: 0.11, from: 1800, to: 3200, q: 1.2, gain: 0.12, attack: 0.03 });
+    tone({ f: 330, to: 440, dur: 0.08, gain: 0.06 });
   },
+  /** Card place: set down with a soft thud */
   drop() {
-    noise(0.08, 900, 200, 0.3);
-    play([{ f: 180, to: 90, dur: 0.12, type: "triangle", gain: 0.45 }]);
+    noise({ dur: 0.05, from: 900, to: 300, type: "lowpass", gain: 0.3 });
+    tone({ f: 150, to: 75, dur: 0.14, gain: 0.32 }, { f: 2600, dur: 0.02, gain: 0.03, at: 0.005 });
   },
-  /** Spin / throw */
+  /** Toss: a spin through the air */
   whoosh() {
-    noise(0.28, 300, 3500, 0.3);
+    noise({ dur: 0.34, from: 700, to: 3800, q: 1.4, gain: 0.16, attack: 0.12, wet: 0.2 });
   },
-  /** Loading screen: a soft rising blip per tenth of the counter (only when sound can already play) */
-  loadTick(step: number) {
-    play([{ f: 220 * 2 ** (step / 12), dur: 0.04, type: "square", gain: 0.12 }]);
-  },
-  /** Loading screen done: a rising sweep into a bright chord as the screen wipes away */
-  boot() {
-    intro(() => {
-      noise(0.5, 300, 6000, 0.18);
-      [0, 2, 4, 5, 7].forEach((k, j) => play([{ f: SCALE[k] / 2, dur: 0.09, type: "square", gain: 0.24, at: j * 0.055 }]));
-      play([
-        { f: SCALE[0], dur: 0.7, type: "triangle", gain: 0.3, at: 0.3 },
-        { f: SCALE[2], dur: 0.7, type: "triangle", gain: 0.22, at: 0.3 },
-        { f: SCALE[4] * 2, dur: 0.6, type: "square", gain: 0.08, at: 0.3 },
-        { f: 65.41, dur: 0.5, type: "triangle", gain: 0.5, at: 0.3 },
-      ]);
-    });
-  },
-  /** Hero headline drops in: a scatter of blips as the letters land, then the card thuds down */
-  heroIn() {
-    intro(() => {
-      for (let i = 0; i < 14; i++) {
-        play([{ f: SCALE[Math.floor(Math.random() * SCALE.length)] * 2, dur: 0.035, type: "square", gain: 0.1, at: 0.05 + Math.random() * 0.8 }]);
-      }
-      noise(0.12, 800, 150, 0.3, 0.55);
-      play([{ f: 110, to: 55, dur: 0.25, type: "triangle", gain: 0.55, at: 0.55 }]);
-    });
-  },
-  /** Scroll: air rushing past, falling in pitch going down, rising going up; strength 0..1 from scroll speed */
+  /** Swoop (down) / Ascend (up): air rushing past on a fast scroll; strength 0..1 from scroll speed */
   swoosh(dir: 1 | -1, strength: number) {
     const s = Math.min(1, Math.max(0, strength));
-    const dur = 0.3 + s * 0.2;
-    noise(dur, dir > 0 ? 2800 : 450, dir > 0 ? 450 : 2800, 0.12 + s * 0.22);
+    const dur = 0.32 + s * 0.22;
+    const down = dir > 0;
+    noise(
+      { dur, from: down ? 2200 : 380, to: down ? 380 : 2200, q: 0.9, gain: 0.07 + s * 0.12, attack: dur * 0.4, wet: 0.2 },
+      { dur: dur * 0.8, from: down ? 5200 : 2400, to: down ? 2400 : 5200, q: 1.5, gain: 0.025 + s * 0.04, attack: dur * 0.35 },
+    );
   },
-  /** Packet game: chip eaten, run over, run start */
-  coin(n = 0) {
-    const a = SCALE[n % 5];
-    play([
-      { f: a * 2, dur: 0.05, type: "square", gain: 0.3 },
-      { f: a * 3, dur: 0.1, type: "square", gain: 0.3, at: 0.05 },
-    ]);
+  /** Murmur: the loading counter, a soft low tick that climbs */
+  loadTick(step: number) {
+    noise({ dur: 0.008, from: 2400 + step * 120, q: 3, gain: 0.06 });
+    tone({ f: 220 * 2 ** (step / 12), dur: 0.06, gain: 0.05, lp: 1200, type: "triangle" });
   },
-  fail() {
-    play([
-      { f: 392, dur: 0.12, type: "square", gain: 0.3 },
-      { f: 330, dur: 0.12, type: "square", gain: 0.3, at: 0.12 },
-      { f: 262, dur: 0.12, type: "square", gain: 0.3, at: 0.24 },
-      { f: 196, to: 98, dur: 0.4, type: "square", gain: 0.3, at: 0.36 },
-    ]);
+  /** Boot: the loading screen wipes away into a warm, opening chord */
+  boot() {
+    intro(() => {
+      noise({ dur: 0.7, from: 300, to: 4200, q: 0.7, gain: 0.08, attack: 0.45, wet: 0.4 });
+      const chord = [NOTES[0] / 2, NOTES[2] / 2, NOTES[3] / 2, NOTES[5] / 2];
+      chord.forEach((f, k) =>
+        tone({ f, dur: 1.4, gain: 0.07, attack: 0.25 + k * 0.03, at: 0.35, lp: 2200, type: "triangle", wet: 0.5 }),
+      );
+      tone({ f: NOTES[0] / 4, dur: 1.1, gain: 0.16, attack: 0.15, at: 0.35 });
+      tone({ f: NOTES[8], dur: 0.5, gain: 0.03, at: 0.6, wet: 0.6 });
+    });
   },
+  /** Twinkle: the hero letters land as a rising run of soft plinks, then the card sets down */
+  heroIn() {
+    intro(() => {
+      for (let k = 0; k < 9; k++) {
+        tone({ f: NOTES[k] * 2, dur: 0.16, gain: 0.05, at: 0.05 + k * 0.07 + rand(0, 0.02), wet: 0.45 });
+      }
+      noise({ dur: 0.06, from: 800, to: 250, type: "lowpass", gain: 0.22, at: 0.6 });
+      tone({ f: 120, to: 62, dur: 0.22, gain: 0.26, at: 0.6 });
+    });
+  },
+  /** Wake: the 404 game starts */
   start() {
-    [0, 2, 4, 7].forEach((k, j) => play([{ f: SCALE[k], dur: 0.08, type: "square", gain: 0.28, at: j * 0.07 }]));
+    tone({ f: NOTES[0], dur: 0.12, gain: 0.12, wet: 0.3 }, { f: NOTES[3], dur: 0.12, gain: 0.12, at: 0.09, wet: 0.3 }, { f: NOTES[5], dur: 0.3, gain: 0.13, at: 0.18, wet: 0.4 });
+  },
+  /** Pip: a chip collected; climbs a little with the score */
+  coin(n = 0) {
+    const f = NOTES[5 + (n % 5)];
+    tone({ f, dur: 0.06, gain: 0.12, wet: 0.25 }, { f: f * 1.5, dur: 0.16, gain: 0.12, at: 0.05, wet: 0.3 });
+  },
+  /** Groan: the run is over; a slow detuned fall */
+  fail() {
+    tone(
+      { f: 330, to: 140, dur: 0.7, gain: 0.12, type: "sawtooth", lp: 900, attack: 0.02, wet: 0.3 },
+      { f: 336, to: 138, dur: 0.7, gain: 0.1, type: "sawtooth", lp: 900, attack: 0.02, wet: 0.3 },
+    );
+    noise({ dur: 0.08, from: 600, to: 200, type: "lowpass", gain: 0.2, at: 0.62 });
   },
 };
