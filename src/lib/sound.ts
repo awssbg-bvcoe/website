@@ -213,6 +213,8 @@ function noise(...bursts: Noise[]) {
 
 // A pentatonic set (D major pentatonic, two octaves), so pitched sounds always sit together
 const NOTES = [587.33, 659.25, 739.99, 880, 987.77, 1174.66, 1318.51, 1479.98, 1760, 1975.53];
+// C major pentatonic, the scale of the original 8-bit set (kept for the core team pickup)
+const CHIP_SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 /** Plays now if sound can start, otherwise once on the first gesture within a few seconds */
@@ -239,11 +241,12 @@ export const sfx = {
     tone({ f: 1650, to: 1150, dur: 0.035, gain: 0.12, wet: 0.08 });
     tone({ f: 190, to: 120, dur: 0.04, gain: 0.12 });
   },
-  /** Detent: a notch clicks into place and the next member's note rings */
+  /** Core team member on stage: the original 8-bit two-note pickup (square wave, a fifth up), pitch
+   * climbing with the member. User preferred it to the softer redesign, so it stays chiptune. */
   select(i: number) {
-    noise({ dur: 0.01, from: 2600, q: 3, gain: 0.22 }, { dur: 0.01, from: 2000, q: 3, gain: 0.16, at: 0.035 });
-    const f = NOTES[i % NOTES.length];
-    tone({ f, dur: 0.32, gain: 0.13, attack: 0.006, wet: 0.35 }, { f: f * 2, dur: 0.18, gain: 0.04, attack: 0.006, wet: 0.35 });
+    const a = CHIP_SCALE[i % CHIP_SCALE.length];
+    // Old level was 0.3 into a 0.16 master; 0.09 into the 0.55 master matches it
+    tone({ f: a, dur: 0.07, type: "square", gain: 0.09 }, { f: a * 1.5, dur: 0.12, type: "square", gain: 0.09, at: 0.07 });
   },
   /** Glitter: the easter egg; a shower of tiny bells over a soft swell */
   power() {
