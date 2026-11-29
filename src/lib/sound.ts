@@ -57,14 +57,28 @@ function boot() {
   try {
     if (nav.getAutoplayPolicy?.("audiocontext") === "allowed") unlocked = true;
   } catch {}
+  // Which events count as a gesture differs by browser: a touch `pointerdown` does not on phones (only
+  // `touchend`/`click` do) and Safari wants `click`/`touchend`/`keydown`. Listen to all of them and
+  // keep resuming until the context really runs; a context created on a non-gesture stays suspended.
+  const events = ["pointerdown", "pointerup", "touchend", "click", "keydown"] as const;
   const unlock = () => {
     unlocked = true;
-    if (enabled) audio();
-    if (deferred && performance.now() - deferred.at < DEFER_MS) deferred.fn();
-    deferred = null;
+    if (!enabled) return;
+    const ac = audio();
+    if (!ac) return;
+    // iOS only wakes Web Audio when something actually plays inside the gesture: a 1-sample silent buffer
+    const src = ac.createBufferSource();
+    src.buffer = ac.createBuffer(1, 1, ac.sampleRate);
+    src.connect(ac.destination);
+    src.start();
+    void ac.resume().then(() => {
+      if (ac.state !== "running") return;
+      events.forEach((e) => window.removeEventListener(e, unlock, true));
+      if (deferred && performance.now() - deferred.at < DEFER_MS) deferred.fn();
+      deferred = null;
+    });
   };
-  window.addEventListener("pointerdown", unlock, { once: true, capture: true });
-  window.addEventListener("keydown", unlock, { once: true, capture: true });
+  events.forEach((e) => window.addEventListener(e, unlock, { capture: true, passive: true }));
 }
 boot();
 
