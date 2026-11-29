@@ -140,7 +140,7 @@ src/components/
   admin/                       LinkForm (useActionState, per-field errors), CopyButton, DeleteButton, AdminHeader, ClicksChart + Breakdown
   brand/BrandIcon.tsx          renders kit icons as CSS masks (inherit currentColor); holds aspect ratios
   brand/Lockup.tsx             chip + mono wordmark lockup, then divider + AWS logo, then divider + college crest; iconClassName, awsClassName, collegeClassName, textClassName props
-  motion/Preloader.tsx         first-visit intro, inert page while showing, fallback timer, dispatches PRELOADER_DONE
+  motion/Preloader.tsx         first-visit intro with the "Press start" / "Enter without sound" gate (starts audio), inert page while showing, dispatches PRELOADER_DONE
   motion/SmoothScroll.tsx      Lenis + ScrollTrigger sync; holds scroll until intro is done
   motion/PixelTrail.tsx        global mint pixel cursor trail (desktop fine pointer only)
   motion/ThemePicker.tsx       floating controls (bottom-right): sound on/off and the site colour palette
@@ -308,8 +308,8 @@ Legal line in the footer: "AWS Student Builder Groups exist exclusively for educ
 ### 9.2 Intro handoff
 
 1. Inline script in `<head>` sets `html[data-seen="1"]` when `sessionStorage["sbg-seen"]` exists; CSS hides `.preloader` then (and under reduced motion).
-2. `Preloader` marks the rest of `<body>` `inert`, plays: corners > chip > scrambled wordmark + 000 to 100 counter (waits for `document.fonts.ready`) > wipe up.
-3. `finishIntro()` (idempotent) clears `inert`, sets `html[data-intro-done="1"]`, stores the session flag and dispatches `PRELOADER_DONE` (`"sbg:preloader-done"`). A 5s fallback timer and the cleanup both call it, so the page can never stay locked.
+2. `Preloader` marks the rest of `<body>` `inert`, plays: corners > chip > scrambled wordmark + 000 to 100 counter (waits for `document.fonts.ready`) > **"Press start" gate** > wipe up. The gate (user, 2026-11-29, so sound can play from the start: browsers only allow audio after a real press, and a scripted click does not count) shows a mint "Press start" button (blinking square, hard paper shadow, focused automatically, so Enter/Space work) and an "Enter without sound" link-button under it; the timeline pauses (`addPause`) until one is pressed. Press start turns sound on and plays `sfx.boot()` inside the press; Enter without sound stores `sbg-sound=off` (the speaker button can turn it back on). The overlay is a `role="dialog"` `aria-modal` named "AWS Student Builder Group" (decorative parts `aria-hidden`). If fonts stall, a 5s fallback jumps to the gate (it no longer skips the intro, because the gate needs a press). Shown only on the first visit in a browser session and never under reduced motion, as before.
+3. `finishIntro()` (idempotent) clears `inert`, sets `html[data-intro-done="1"]`, stores the session flag and dispatches `PRELOADER_DONE` (`"sbg:preloader-done"`). It runs during the wipe after the gate and from the cleanup.
 4. Components wait with `whenIntroDone(cb)` (fires immediately if already done). `SmoothScroll` calls `lenis.stop()` until then.
 
 ### 9.3 Lenis
@@ -538,6 +538,15 @@ Template:
 ```
 
 ### 17.2 Entries
+
+#### 2026-11-29: "Press start" screen so sound plays from the start
+- Agent/tool: Claude Code (Claude Opus 5.5)
+- Requested by user: "is there any way to simulate a fake autoclick so audio plays automatically?" (answer: no; scripted clicks are untrusted and never unlock audio in any browser); then "yes add the press start screen".
+- Decisions: the gate appears when the loading counter reaches 100 on the first visit of a session; "Enter without sound" mutes; reduced motion and repeat visits skip it (details in 9.2).
+- Files changed: `src/components/motion/Preloader.tsx` (gate buttons, timeline pause, `enter()` with an entered flag, sound on/off, boot sound in the press; fallback now jumps to the gate; overlay is a modal dialog).
+- Bugs found and fixed during the work: a `set(pointerEvents: none)` placed at the exit label rendered at the pause point (same time), so the buttons ignored taps; and the "already exited" check compared the playhead with the exit label, which is also the pause point; both replaced (pointer events turned off in `enter()`, an `entered` flag).
+- Verified (production build): 1440x900 gate visible with focus on Press start, page behind inert, axe 0 violations on the overlay; Press start played the boot sound (output peak 0.23), finished the intro and removed `inert`; 390x844 "Enter without sound" tap stored `sbg-sound=off` and the speaker button showed off; a repeat visit in the session skipped the screen; screenshots at 390x844 and 360x640 (gate fits, 381 to 493 on 640); lint and build clean.
+- Not verified: real phones.
 
 #### 2026-11-29: Sounds start on the first tap (no mute/unmute needed)
 - Agent/tool: Claude Code (Claude Opus 5.5)
