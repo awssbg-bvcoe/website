@@ -21,12 +21,8 @@ export function SmoothScroll() {
       autoRaf: false,
       // In-page links are handled below with distance-based, eased scrolling
       anchors: false,
-      // Touch: Lenis drives the page with a short glide after the finger lifts. Native phone inertia
-      // flew through the scroll-driven sections, none at all (exponent 0) was painful to scroll.
-      // Glide = (px per frame at release)^exponent: 1.6 gives about 230px for a 30px/frame flick and 525 for
-      // 50px/frame (Lenis default 1.7: 320 and 770). Raise towards 1.7 for more glide, lower for less.
-      syncTouch: true,
-      touchInertiaExponent: 1.6,
+      // Touch scrolling stays fully native (no syncTouch). Lenis-driven touch (with or without its
+      // inertia) felt glitchy on real phones, so the user asked for normal phone scrolling back.
       prevent: (node) => node.closest("[data-lenis-prevent]") !== null,
     });
     window.__lenis = lenis;
