@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { BrandIcon } from "@/components/brand/BrandIcon";
 import { gsap, PRELOADER_DONE, SCRAMBLE_CHARS, useGSAP } from "@/lib/gsap";
+import { sfx } from "@/lib/sound";
 
 function setPageInert(on: boolean) {
   document.querySelectorAll<HTMLElement>("body > :not(.preloader):not(script)").forEach((el) => {
@@ -42,6 +43,7 @@ export function Preloader() {
       // Never leave the page locked if fonts stall or the timeline is killed
       const fallback = window.setTimeout(finishIntro, 5000);
       const counter = { v: 0 };
+      let lastTenth = 0;
       const count = el.querySelector<HTMLElement>("[data-count]");
       const fontsReady = document.fonts?.ready ?? Promise.resolve();
 
@@ -64,11 +66,17 @@ export function Preloader() {
             ease: "natural",
             onUpdate: () => {
               if (count) count.textContent = String(Math.round(counter.v)).padStart(3, "0");
+              const tenth = Math.floor(counter.v / 10);
+              if (tenth > lastTenth) {
+                lastTenth = tenth;
+                sfx.loadTick(tenth);
+              }
             },
           },
           "<",
         )
         .addLabel("exit")
+        .add(() => sfx.boot(), "exit")
         .to(el, { clipPath: "inset(0 0 100% 0)", duration: 0.8, ease: "natural" }, "exit+=0.15")
         .add(() => {
           finishIntro();

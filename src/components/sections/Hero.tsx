@@ -10,6 +10,7 @@ import { Tapes } from "@/components/hero/Tapes";
 import type { SceneProgress } from "@/components/three/ChipScene";
 import { site } from "@/content/site";
 import { gsap, SCRAMBLE_CHARS, SplitText, useGSAP, whenIntroDone } from "@/lib/gsap";
+import { sfx } from "@/lib/sound";
 
 const ChipScene = dynamic(() => import("@/components/three/ChipScene"), { ssr: false });
 
@@ -90,7 +91,11 @@ export function Hero() {
         };
         rows.forEach((r) => r.addEventListener("pointerenter", onRowEnter));
 
-        const release = whenIntroDone(() => intro.play());
+        const release = whenIntroDone(() => {
+          intro.play();
+          // The loading screen already played its sound on a first visit in this session
+          if (document.documentElement.dataset.seen === "1") sfx.heroIn();
+        });
         return () => {
           release();
           glitchCall?.kill();

@@ -14,6 +14,9 @@ let master: GainNode | null = null;
 let enabled = true;
 let unlocked = false;
 let read = false;
+// An intro sound that was blocked (no gesture yet): played on the first gesture if it comes soon after
+let deferred: { fn: () => void; at: number } | null = null;
+const DEFER_MS = 6000;
 
 function boot() {
   if (read || typeof window === "undefined") return;
@@ -21,10 +24,17 @@ function boot() {
   try {
     enabled = localStorage.getItem(STORAGE_KEY) !== "off";
   } catch {}
-  // Autoplay rules: an AudioContext may only start after a user gesture
+  // Autoplay rules: an AudioContext may only start after a user gesture, unless the browser says
+  // it is allowed already (Firefox exposes this; elsewhere we wait for the first gesture)
+  const nav = navigator as Navigator & { getAutoplayPolicy?: (type: string) => string };
+  try {
+    if (nav.getAutoplayPolicy?.("audiocontext") === "allowed") unlocked = true;
+  } catch {}
   const unlock = () => {
     unlocked = true;
     if (enabled) audio();
+    if (deferred && performance.now() - deferred.at < DEFER_MS) deferred.fn();
+    deferred = null;
   };
   window.addEventListener("pointerdown", unlock, { once: true, capture: true });
   window.addEventListener("keydown", unlock, { once: true, capture: true });
@@ -119,6 +129,13 @@ const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
 
 let lastHover = 0;
 
+/** Plays now if sound can start, otherwise once on the first gesture within a few seconds */
+function intro(fn: () => void) {
+  boot();
+  if (unlocked) fn();
+  else deferred = { fn, at: performance.now() };
+}
+
 export const sfx = {
   /** Pointer enters a link or button */
   hover() {
@@ -172,6 +189,39 @@ export const sfx = {
   /** Spin / throw */
   whoosh() {
     noise(0.28, 300, 3500, 0.3);
+  },
+  /** Loading screen: a soft rising blip per tenth of the counter (only when sound can already play) */
+  loadTick(step: number) {
+    play([{ f: 220 * 2 ** (step / 12), dur: 0.04, type: "square", gain: 0.12 }]);
+  },
+  /** Loading screen done: a rising sweep into a bright chord as the screen wipes away */
+  boot() {
+    intro(() => {
+      noise(0.5, 300, 6000, 0.18);
+      [0, 2, 4, 5, 7].forEach((k, j) => play([{ f: SCALE[k] / 2, dur: 0.09, type: "square", gain: 0.24, at: j * 0.055 }]));
+      play([
+        { f: SCALE[0], dur: 0.7, type: "triangle", gain: 0.3, at: 0.3 },
+        { f: SCALE[2], dur: 0.7, type: "triangle", gain: 0.22, at: 0.3 },
+        { f: SCALE[4] * 2, dur: 0.6, type: "square", gain: 0.08, at: 0.3 },
+        { f: 65.41, dur: 0.5, type: "triangle", gain: 0.5, at: 0.3 },
+      ]);
+    });
+  },
+  /** Hero headline drops in: a scatter of blips as the letters land, then the card thuds down */
+  heroIn() {
+    intro(() => {
+      for (let i = 0; i < 14; i++) {
+        play([{ f: SCALE[Math.floor(Math.random() * SCALE.length)] * 2, dur: 0.035, type: "square", gain: 0.1, at: 0.05 + Math.random() * 0.8 }]);
+      }
+      noise(0.12, 800, 150, 0.3, 0.55);
+      play([{ f: 110, to: 55, dur: 0.25, type: "triangle", gain: 0.55, at: 0.55 }]);
+    });
+  },
+  /** Scroll: air rushing past, falling in pitch going down, rising going up; strength 0..1 from scroll speed */
+  swoosh(dir: 1 | -1, strength: number) {
+    const s = Math.min(1, Math.max(0, strength));
+    const dur = 0.3 + s * 0.2;
+    noise(dur, dir > 0 ? 2800 : 450, dir > 0 ? 450 : 2800, 0.12 + s * 0.22);
   },
   /** Packet game: chip eaten, run over, run start */
   coin(n = 0) {

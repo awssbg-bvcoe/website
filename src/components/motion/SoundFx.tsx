@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
+import { ScrollTrigger } from "@/lib/gsap";
 import { sfx } from "@/lib/sound";
 
 const TARGET = 'a[href], button, [role="tab"], summary';
 
 /**
  * Page-wide interface sounds by event delegation: a tick when a fine pointer enters a link or button,
- * a blip on press. Elements with `data-sfx="none"` (or inside one) play their own sound instead.
+ * a blip on press, a whoosh on fast scrolling (up or down). Elements with `data-sfx="none"` (or inside one) play their own sound instead.
  */
 export function SoundFx() {
   useEffect(() => {
@@ -33,10 +34,31 @@ export function SoundFx() {
       if (e.detail === 0 && target(e)) sfx.click();
     };
 
+    // Scrolling: one whoosh per fast swipe or wheel flick, in the direction of travel. Re-arms once the
+    // scroll slows down, with a short cooldown so a long fling does not repeat.
+    let armed = true;
+    let last = 0;
+    const scroll = ScrollTrigger.create({
+      start: 0,
+      end: "max",
+      onUpdate: (self) => {
+        const v = self.getVelocity();
+        const speed = Math.abs(v);
+        if (speed < 450) armed = true;
+        const now = performance.now();
+        if (armed && speed > 1300 && now - last > 400) {
+          armed = false;
+          last = now;
+          sfx.swoosh(v > 0 ? 1 : -1, (speed - 1300) / 4000);
+        }
+      },
+    });
+
     document.addEventListener("pointerover", onOver);
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("click", onClick);
     return () => {
+      scroll.kill();
       document.removeEventListener("pointerover", onOver);
       document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("click", onClick);
