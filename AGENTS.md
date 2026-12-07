@@ -331,11 +331,11 @@ User: "can we have an ambient audio always playing as well, following the theme 
 
 ### 9.4 Hero (glyph grid + ASCII field + the takeover)
 
-Static layer (since 2026-12-07): kicker "AWS Student Builder Group · BVCOE", the headline "Learn. Build. / Deploy. Scale." in Ember Modern Mono decoding in line by line (an `sr-only` copy carries the name; lines, kicker and body sit on black so they read over the field), white "Join the group →" and outlined "▶ See programs"; the `GlyphMosaic` (8x8 map with the AWS logo and weave in its top row) top-right on desktop with Pattern / Colours / Glyphs buttons, a 7-column band under the copy on phones.
+Static layer (since 2026-12-07; the mosaic maps have no interior gaps: the user read the two empty cells copied from the tool's patterns as missing tiles): kicker "AWS Student Builder Group · BVCOE", the headline "Learn. Build. / Deploy. Scale." in Ember Modern Mono decoding in line by line (an `sr-only` copy carries the name; lines, kicker and body sit on black so they read over the field), white "Join the group →" and outlined "▶ See programs"; the `GlyphMosaic` (8x8 map with the AWS logo and weave in its top row) top-right on desktop with Pattern / Colours / Glyphs buttons, a 7-column band under the copy on phones.
 
 **ASCII field** (2026-12-07, user: "the hero section lost its charm ... crazy animations"): `AsciiField` fills the hero behind everything: a canvas of mono characters (`" .:-=+*#%@"`, 15px cells, 13 on phones, ~30fps, paused off screen and in hidden tabs) whose density sums drifting waves, a big Builder glyph rasterised into the grid (right two thirds on desktop, centred on phones) that morphs to another glyph every 5.2s, a glow round the pointer and expanding ripple rings from pointer moves and presses; characters near the pointer take the accent. An `energy` ref (0..1) brightens and speeds it. Reduced motion: one still frame.
 
-**The takeover** (desktop, `min-width: 1024px` + no-preference; user asked for "some crazy animation transition from hero to next section like there was before"): the hero pins (`end: +=230%`, `scrub: 0.7`). Timeline: the field's energy climbs to 1; the two headline lines shear apart (`xPercent ±70`, `skewX ±12`, `steps(8)`) as kicker, body and buttons rise away and the mosaic scales off from its corner; a 16 x 10 wall of glyph tiles (`makeTiles` seed 29, cells 100vw/16) floods the screen in a grid stagger from the top-right corner (`steps(3)`), with `sfx.rise()` as it starts and `sfx.impact()` as it lands (once per downward pass); the statement "Learn cloud / by building on it." ("building" on an accent chip) waits under the wall, which flips away (`scaleX` 0) in a grid stagger from the centre while the statement lines rise in steps and the chip wipes on; the field settles to 0.3; the statement holds until the pin releases and the hero scrolls away into About. The wall tiles start at an inline `transform: scale(0)` (never a Tailwind `scale-0` class: that sets the CSS `scale` property, which GSAP's transform cannot override). Phones: no pin (G21); the first `TileWipe` gives the transition. Reduced motion: no pin, no wall.
+**The takeover** (desktop, `min-width: 1024px` + no-preference; user asked for "some crazy animation transition from hero to next section like there was before"): the hero pins (`end: +=230%`, `scrub: 0.7`). Timeline: the field's energy climbs to 1; the two headline lines shear apart (`xPercent ±70`, `skewX ±12`, `steps(8)`, on `[data-shear]` wrappers) as the whole copy column (`[data-hero-copy]`) fades out in steps and the mosaic scales off from its corner (the takeover only animates wrappers the intro never touches: animating the intro's own elements restored their hidden intro state when scrolling back to the top, G13); a 16 x 10 wall of glyph tiles (`makeTiles` seed 29, cells 100vw/16) floods the screen in a grid stagger from the top-right corner (`steps(3)`), with `sfx.rise()` as it starts and `sfx.impact()` as it lands (once per downward pass); the statement "Learn cloud / by building on it." ("building" on an accent chip) waits under the wall, which flips away (`scaleX` 0) in a grid stagger from the centre while the statement lines rise in steps and the chip wipes on; the field settles to 0.3; the statement holds until the pin releases and the hero scrolls away into About. The wall tiles start at an inline `transform: scale(0)` (never a Tailwind `scale-0` class: that sets the CSS `scale` property, which GSAP's transform cannot override). Phones: no pin (G21); the first `TileWipe` gives the transition. Reduced motion: no pin, no wall.
 
 ### 9.5 Other sections
 
@@ -518,6 +518,15 @@ Template:
 ```
 
 ### 17.2 Entries
+
+#### 2026-12-07: Hero text comes back after scrolling to the top; mosaic gaps filled
+- Agent/tool: Claude Code (Claude Opus 5.5)
+- Requested by user (screenshot of the hero with only the mosaic): "scrolling to the top gives this screen, where is the text?"; then (close-up of the mosaic): "why do we have these two tiles missing randomly?"
+- Cause (text): G13 again. The takeover timeline is built while the intro still holds the headline lines, kicker, body and buttons at opacity 0; reversing it to the top restored that intro state. Converting to `fromTo` fixed only the tweens starting at 0 (line 1, kicker); later-starting ones (line 2, body, buttons) still came back hidden.
+- Fix: the takeover now animates only wrappers the intro never touches: each line sits in a `[data-shear]` wrapper (x/skew), and the whole copy column `[data-hero-copy]` fades as one; wall, statement and chip tweens are `fromTo` with `immediateRender: false`.
+- Gaps: the desktop and phone mosaic maps had two deliberate empty cells (copied from the tool's black squares); they are filled now.
+- Files changed: `src/components/sections/Hero.tsx`.
+- Verified (production build, 1440x900, first visit with "Enter without sound" and a repeat visit): after scrolling to 0.5, 1.2, 2.0, 1.0, 0.4 screens and back to 0, both lines, kicker, body, buttons and mosaic are at opacity 1 with no transform (screenshot); lint and build clean.
 
 #### 2026-12-07: Cursor visible on the Press start screen
 - Agent/tool: Claude Code (Claude Opus 5.5)
@@ -1141,7 +1150,7 @@ Template:
 | G10 | SplitText `aria` default adds `aria-label` to the split element | Hero rows |
 | G11 | Satori (OG) cannot read woff2 and needs `display: flex` on parents | OG images |
 | G12 | `toggleClass` with `end: "max"` drops the class at the very bottom | Nav plate |
-| G13 | A scrubbed timeline created while an intro holds elements hidden records "hidden" as its start; use `fromTo` + `immediateRender: false` | Hero tapes/CLI vanished after scrolling back |
+| G13 | A scrubbed timeline created while an intro holds elements hidden records "hidden" as its start (and reversing past a later-starting tween restores the pre-tween hidden value even with `fromTo`); animate wrappers the intro never touches, or use `fromTo` + `immediateRender: false` | Hero tapes/CLI vanished after scrolling back (2026-11-11); the takeover hid the second headline line, body and buttons after scrolling back (2026-12-07) |
 | G15 | A pinned element with negative margins loses them inside the pin spacer and pins narrower than the screen | Team board on mobile |
 | G16 | A leftover inline `transform` on a parent (even `translate(0,0)`) becomes the containing block for absolutely positioned children | Team cards collapsed after resizing mobile to desktop |
 | G17 | A WebGL canvas inside a CSS-scaled element renders at layout size and looks blurry when scaled up | Hero end state |

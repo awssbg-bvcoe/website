@@ -10,9 +10,9 @@ import { gsap, SCRAMBLE_CHARS, ScrollTrigger, useGSAP, whenIntroDone } from "@/l
 import { sfx } from "@/lib/sound";
 
 // Desktop: a stepped cluster on the right, AWS logo and weave in the top row (as on the Builder tool's home)
-const DESKTOP_MAP = [".tttttaw", ".ttttttt", "tttt.ttt", ".ttt.ttt", "...ttttt", "...ttttt", ".......t", ".......t"];
+const DESKTOP_MAP = [".tttttaw", ".ttttttt", "tttttttt", ".ttttttt", "...ttttt", "...ttttt", ".......t", ".......t"];
 // Phones: a full-width band under the copy
-const MOBILE_MAP = ["aw.tttt", "tttt.tt", "..ttttt"];
+const MOBILE_MAP = ["awttttt", "ttttttt", "..ttttt"];
 
 // The takeover wall: a screen of tiles (16 x 10 covers any desktop viewport at 100vw / 16 per cell)
 const WALL_COLS = 16;
@@ -60,7 +60,6 @@ export function Hero() {
       // The takeover: desktop only (pins are fine there; phones keep native scrolling, G21)
       mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
         const tiles = q("[data-wall-tile]") as HTMLElement[];
-        const lines = q("[data-hero-line]") as HTMLElement[];
         const statement = q("[data-statement]")[0] as HTMLElement;
         const stLines = q("[data-st-line]") as HTMLElement[];
         gsap.set(tiles, { scale: 0 });
@@ -92,19 +91,21 @@ export function Hero() {
         });
         const e = { v: 0 };
         tl.to(e, { v: 1, duration: 0.45, onUpdate: () => void (energy.current = e.v) }, 0)
-          // Headline shears apart, the rest clears
-          .to(lines[0] ?? {}, { xPercent: -70, skewX: -12, opacity: 0, duration: 0.22, ease: "steps(8)" }, 0)
-          .to(lines[1] ?? {}, { xPercent: 70, skewX: 12, opacity: 0, duration: 0.22, ease: "steps(8)" }, 0.02)
-          .to([...q("[data-hero-kicker]"), ...q("[data-hero-fade]")], { y: -60, opacity: 0, duration: 0.16, stagger: 0.02 }, 0)
-          .to(q("[data-hero-mosaic]"), { scale: 1.12, opacity: 0, duration: 0.16, transformOrigin: "100% 0%" }, 0.12)
+          // Headline shears apart, the copy column clears. These tweens only touch wrappers the intro never
+          // animates ([data-shear], [data-hero-copy]): the intro holds the lines and copy hidden while this
+          // timeline is built, and reversing a tween restored that hidden state (G13).
+          .fromTo(q("[data-shear]")[0] ?? {}, { xPercent: 0, skewX: 0 }, { xPercent: -70, skewX: -12, duration: 0.22, ease: "steps(8)", immediateRender: false }, 0)
+          .fromTo(q("[data-shear]")[1] ?? {}, { xPercent: 0, skewX: 0 }, { xPercent: 70, skewX: 12, duration: 0.22, ease: "steps(8)", immediateRender: false }, 0)
+          .fromTo(q("[data-hero-copy]"), { opacity: 1 }, { opacity: 0, duration: 0.2, ease: "steps(5)", immediateRender: false }, 0)
+          .fromTo(q("[data-hero-mosaic]"), { scale: 1, opacity: 1 }, { scale: 1.12, opacity: 0, duration: 0.16, transformOrigin: "100% 0%", immediateRender: false }, 0.12)
           // Tiles flood the screen from the top-right corner
-          .to(tiles, { scale: 1, duration: 0.05, ease: "steps(3)", stagger: { grid: [WALL_ROWS, WALL_COLS], from: [0, WALL_COLS - 1], amount: 0.3 } }, 0.1)
+          .fromTo(tiles, { scale: 0, scaleX: 0 }, { scale: 1, scaleX: 1, duration: 0.05, ease: "steps(3)", stagger: { grid: [WALL_ROWS, WALL_COLS], from: [0, WALL_COLS - 1], amount: 0.3 }, immediateRender: false }, 0.1)
           // Statement waits under the wall
           .set(statement, { autoAlpha: 1 }, 0.46)
           // The wall flips away from the centre
           .to(tiles, { scaleX: 0, duration: 0.05, ease: "steps(3)", stagger: { grid: [WALL_ROWS, WALL_COLS], from: "center", amount: 0.22 } }, 0.5)
-          .fromTo(stLines, { yPercent: 40 }, { yPercent: 0, duration: 0.2, stagger: 0.05, ease: "steps(6)" }, 0.52)
-          .fromTo(q("[data-st-chip]"), { scaleX: 0 }, { scaleX: 1, duration: 0.12, ease: "steps(6)" }, 0.66)
+          .fromTo(stLines, { yPercent: 40 }, { yPercent: 0, duration: 0.2, stagger: 0.05, ease: "steps(6)", immediateRender: false }, 0.52)
+          .fromTo(q("[data-st-chip]"), { scaleX: 0 }, { scaleX: 1, duration: 0.12, ease: "steps(6)", immediateRender: false }, 0.66)
           .to(e, { v: 0.3, duration: 0.2, onUpdate: () => void (energy.current = e.v) }, 0.72)
           // Hold the statement; the whole hero then scrolls away as About arrives
           .to({}, { duration: 0.12 }, 0.88);
@@ -130,18 +131,22 @@ export function Hero() {
       {/* Live ASCII field behind everything */}
       <AsciiField energy={energy} className="absolute inset-0 opacity-70" />
 
-      <div className="relative z-[2] px-4 sm:px-8 lg:flex lg:h-[100svh] lg:max-w-[52vw] lg:flex-col lg:justify-center lg:pr-0 lg:pl-16">
+      <div data-hero-copy className="relative z-[2] px-4 sm:px-8 lg:flex lg:h-[100svh] lg:max-w-[52vw] lg:flex-col lg:justify-center lg:pr-0 lg:pl-16">
         <p data-hero-kicker className="inline-block w-fit bg-black font-mono text-xs tracking-[0.12em] text-paper uppercase sm:text-sm">
           AWS Student Builder Group · BVCOE
         </p>
         <h1 id="hero-title" className="mt-6 font-mono text-[clamp(2.6rem,10.4vw,4.5rem)] leading-[1.08] tracking-[-0.01em] text-paper lg:text-[clamp(3rem,5.3vw,7rem)]">
           <span className="sr-only">Learn. Build. Deploy. Scale.</span>
           <span aria-hidden="true">
-            <span data-hero-line data-text="Learn. Build." className="block w-fit bg-black whitespace-nowrap">
-              Learn. Build.
+            <span data-shear className="block w-fit">
+              <span data-hero-line data-text="Learn. Build." className="block w-fit bg-black whitespace-nowrap">
+                Learn. Build.
+              </span>
             </span>
-            <span data-hero-line data-text="Deploy. Scale." className="block w-fit bg-black whitespace-nowrap">
-              Deploy. Scale.
+            <span data-shear className="block w-fit">
+              <span data-hero-line data-text="Deploy. Scale." className="block w-fit bg-black whitespace-nowrap">
+                Deploy. Scale.
+              </span>
             </span>
           </span>
         </h1>
