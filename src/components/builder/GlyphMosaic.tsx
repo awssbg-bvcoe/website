@@ -61,7 +61,8 @@ export function GlyphMosaic({
 
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.set("[data-pop]", { scale: 0 });
+        const pops = gsap.utils.toArray<HTMLElement>("[data-pop]", el);
+        gsap.set(pops, { scale: 0 });
         let idle: gsap.core.Tween | null = null;
         const loop = () => {
           const i = Math.floor(Math.random() * faces.length);
@@ -72,7 +73,7 @@ export function GlyphMosaic({
           idle = gsap.delayedCall(gsap.utils.random(0.9, 2), loop);
         };
         const release = whenIntroDone(() => {
-          gsap.to("[data-pop]", {
+          gsap.to(pops, {
             scale: 1,
             duration: 0.42,
             ease: "back.out(2.2)",

@@ -84,10 +84,10 @@ export function LedMatrix({ className = "" }: { className?: string }) {
           const lit = r > 0 && r < 8 ? col[r - 1] : 0;
           const p = paint[r * cols + c];
           if (p > 0) {
-            ctx.fillStyle = "#FF6200";
+            ctx.fillStyle = getAccent();
             ctx.globalAlpha = Math.ceil(p * 3) / 3;
           } else if (lit) {
-            ctx.fillStyle = getAccent();
+            ctx.fillStyle = "#FFFFFF";
             ctx.globalAlpha = 1;
           } else {
             ctx.fillStyle = "#A3A3AD";

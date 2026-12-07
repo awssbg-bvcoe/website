@@ -5,7 +5,8 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Ke
 import { BASE_EVENT, setAccent } from "@/lib/accent";
 import { scrollTarget } from "@/lib/scroll";
 import { sfx } from "@/lib/sound";
-import { BrandIcon } from "@/components/brand/BrandIcon";
+import { GlyphTile, type GlyphId } from "@/components/builder/Glyph";
+import { SectionFrame } from "@/components/builder/SectionFrame";
 import { team, type TeamMember } from "@/content/team";
 import { gsap, SCRAMBLE_CHARS, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
@@ -17,15 +18,8 @@ const TONE_HEX: Record<TeamMember["tone"], string> = {
   pink: "#FF4D8B",
   paper: "#FFFFFF",
 };
-// Role badge per tone (green carries accent-ink text; paper gets a green shadow so it does not melt into its own)
-const BADGE: Record<TeamMember["tone"], string> = {
-  green: "bg-accent text-accent-ink shadow-[4px_4px_0_0_#FFFFFF]",
-  purple: "bg-purple text-grey-850 shadow-[4px_4px_0_0_#FFFFFF]",
-  orange: "bg-orange text-grey-850 shadow-[4px_4px_0_0_#FFFFFF]",
-  blue: "bg-blue text-grey-850 shadow-[4px_4px_0_0_#FFFFFF]",
-  pink: "bg-pink text-grey-850 shadow-[4px_4px_0_0_#FFFFFF]",
-  paper: "bg-paper text-grey-850 shadow-[4px_4px_0_0_#FF6200]",
-};
+// Each member's glyph (one per family step, so neighbours never repeat a shape)
+const GLYPH_OF: GlyphId[] = ["C1", "A1", "B2", "D1", "C2", "A2"];
 
 /** Scroll distance (in viewport heights) each member holds the stage; phones need a longer swipe per member */
 const STEP_VH = 0.6;
@@ -53,9 +47,9 @@ function Portrait({ member: head, sizes, priority = false }: { member: TeamMembe
     return <Image src={head.photo} alt={`Portrait of ${head.name}`} fill sizes={sizes} priority={priority} className="object-cover" draggable={false} />;
   }
   return (
-    <div role="img" aria-label={`${head.name}, photo coming soon`} className="bg-pixel-grid @container absolute inset-0 grid place-items-center bg-grey-850 text-paper [--cell:24px]">
+    <div role="img" aria-label={`${head.name}, photo coming soon`} className="@container absolute inset-0 grid place-items-center bg-grey-800 text-paper">
       {/* Sized to its frame (container query), so it fits the small roster tile and the big stage alike */}
-      <span aria-hidden="true" className="font-mono text-[34cqi] leading-none font-bold tracking-tight">
+      <span aria-hidden="true" className="font-mono text-[34cqi] leading-none">
         {initials(head.name)}
       </span>
     </div>
@@ -68,7 +62,7 @@ function Portrait({ member: head, sizes, priority = false }: { member: TeamMembe
  * so nobody can scroll past the team without seeing all six. Picking a tile scrolls to that member's step.
  */
 export function Team() {
-  const root = useRef<HTMLElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const trigger = useRef<ScrollTrigger | null>(null);
   const [active, setActive] = useState(0);
@@ -166,14 +160,8 @@ export function Team() {
         gsap
           .timeline({ scrollTrigger: st })
           .fromTo(q("[data-team-title-row]"), { yPercent: 110 }, { yPercent: 0, duration: 0.7, stagger: 0.1, ease: "snap" })
-          .fromTo(q("[data-team-stage]"), { y: 90, rotate: -5, opacity: 0 }, { y: 0, rotate: 0, opacity: 1, duration: 0.9, ease: "snap" }, "<0.15")
-          .fromTo(
-            q("[data-team-tile]"),
-            { y: -70, opacity: 0, rotate: () => gsap.utils.random(-25, 25) },
-            { y: 0, opacity: 1, rotate: 0, duration: 0.7, stagger: 0.09, ease: "back.out(1.8)" },
-            "<0.1",
-          )
-          .fromTo(q("[data-team-corner]"), { opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1, duration: 0.3, stagger: 0.05, ease: "steps(4)" }, "<0.35")
+          .fromTo(q("[data-team-stage]"), { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "snap" }, "<0.15")
+          .fromTo(q("[data-team-tile]"), { scale: 0 }, { scale: 1, duration: 0.45, stagger: { each: 0.06, from: "random" }, ease: "back.out(2)" }, "<0.1")
           .fromTo(q("[data-team-fade]"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.07, ease: "snap" }, "<");
       });
       return () => mm.revert();
@@ -198,7 +186,8 @@ export function Team() {
         .fromTo(q("[data-team-photo]"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "steps(8)" }, 0.05)
         .fromTo(q("[data-team-scan]"), { yPercent: 0 }, { yPercent: 200, duration: 0.6, ease: "steps(10)" }, 0.05)
         .to(q("[data-team-name]"), { duration: 0.7, scrambleText: { text: head.name, chars: SCRAMBLE_CHARS, speed: 0.7 } }, 0.05)
-        .fromTo(q("[data-team-badge]"), { scale: 1.7, rotate: -12, opacity: 0 }, { scale: 1, rotate: -3, opacity: 1, duration: 0.35, ease: "steps(4)" }, 0.2)
+        .fromTo(q("[data-team-badge]"), { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "steps(6)" }, 0.2)
+        .fromTo(q("[data-team-glyph]"), { rotate: -90, scale: 0.4 }, { rotate: 0, scale: 1, duration: 0.35, ease: "steps(4)" }, 0)
         .fromTo(q("[data-team-copy]"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "snap" }, 0.3)
         .fromTo(q("[data-team-ghost-num]"), { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: "steps(5)" }, 0)
         .fromTo(q("[data-team-p1]"), { scale: 0 }, { scale: 1, duration: 0.3, ease: "steps(3)" }, 0);
@@ -207,24 +196,25 @@ export function Team() {
   );
 
   return (
-    <section ref={root} id="team" aria-labelledby="team-title" className="relative overflow-x-clip px-4 py-28 sm:px-8 lg:py-40">
+    <SectionFrame id="team" topic="Core team" glyph="C3" color="green" labelledBy="team-title" className="overflow-x-clip">
+    <div ref={root} className="px-4 py-14 sm:px-8 lg:px-12 lg:py-20">
       {/* Rail: tall enough for one scroll step per member; the whole section (title + members) sticks inside it */}
       <div data-team-rail>
       <div data-team-panel className="sticky top-20 lg:top-24">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4 lg:gap-y-6">
-        <h2 id="team-title" className="font-mono text-[clamp(2.75rem,9vw,9rem)] leading-[0.9] font-bold tracking-tight uppercase">
+        <h2 id="team-title" className="font-mono text-[clamp(2.5rem,7vw,7rem)] leading-[1.05] text-paper">
           <span className="block overflow-hidden">
             <span data-team-title-row className="block">
-              Core
+              The core
             </span>
           </span>
           <span className="block overflow-hidden pb-[0.06em]">
-            <span data-team-title-row className="block text-accent text-outline">
-              Team
+            <span data-team-title-row className="block">
+              <span className="bg-accent px-[0.15em] text-accent-ink">team</span>
             </span>
           </span>
         </h2>
-        <p data-team-fade className="max-w-[34ch] text-lg leading-relaxed text-grey-300 sm:text-xl lg:mb-3">
+        <p data-team-fade className="max-w-[34ch] text-lg leading-snug text-grey-300 sm:text-xl lg:mb-3">
           Six students running workshops, partnerships, design and operations for the group this term.
         </p>
       </div>
@@ -233,7 +223,7 @@ export function Team() {
         {/* Roster: pick a head (tabs) */}
         <div className="lg:order-2 lg:col-span-4">
           {/* Which member of how many: one block per member, lit up to the current one */}
-          <div data-team-fade className="mb-3 flex items-center justify-between gap-4 font-mono text-sm font-bold tracking-tight text-accent uppercase sm:mb-4">
+          <div data-team-fade className="mb-3 flex items-center justify-between gap-4 font-mono text-sm text-paper sm:mb-4">
             <span>
               {pad(active + 1)} <span className="text-grey-300">/ {pad(n)}</span>
             </span>
@@ -241,7 +231,7 @@ export function Team() {
               {team.map((m, i) => (
                 <span
                   key={m.name}
-                  className={`block h-3 w-5 outline outline-1 transition-colors duration-150 sm:w-7 ${i <= active ? "outline-transparent" : "bg-grey-800 outline-grey-700"}`}
+                  className={`block h-3 w-5 outline outline-1 transition-colors duration-150 sm:w-7 ${i <= active ? "outline-transparent" : "bg-black outline-grey-700"}`}
                   style={i <= active ? { backgroundColor: TONE_HEX[head.tone] } : undefined}
                 />
               ))}
@@ -265,25 +255,25 @@ export function Team() {
                   onClick={() => pick(i)}
                   onKeyDown={(e) => onTabKey(e, i)}
                   data-team-tile
-                  className={`group relative flex flex-col p-1 text-left outline outline-2 transition-[background-color,outline-color] duration-200 sm:p-1.5 lg:flex-row lg:items-center lg:gap-4 lg:p-2 ${
-                    selected ? "bg-grey-800 outline-accent" : "bg-grey-850 outline-grey-700 hover:bg-grey-800 hover:outline-grey-500"
+                  className={`group relative flex flex-col p-1 text-left outline outline-1 transition-[background-color,outline-color] duration-200 sm:p-1.5 lg:flex-row lg:items-center lg:gap-4 lg:p-2 ${
+                    selected ? "bg-grey-800 outline-paper" : "bg-black outline-grey-700 hover:bg-grey-800 hover:outline-grey-500"
                   }`}
-                  style={selected ? { boxShadow: `6px 6px 0 0 ${TONE_HEX[h.tone]}` } : undefined}
                 >
                   <span className="relative block aspect-square w-full shrink-0 overflow-hidden lg:aspect-[4/3] lg:w-16">
                     <Portrait member={h} sizes="(min-width: 1024px) 4rem, 16vw" />
-                    {!selected && <span aria-hidden="true" className="absolute inset-0 bg-grey-850/45 transition-opacity group-hover:opacity-0" />}
+                    {!selected && <span aria-hidden="true" className="absolute inset-0 bg-black/45 transition-opacity group-hover:opacity-0" />}
                   </span>
                   {/* Phones show the photo only (the stage names the member); the name stays for screen readers */}
                   <span className="min-w-0 max-lg:sr-only">
-                    <span className="block truncate font-mono text-base font-bold tracking-tight text-paper">{h.name}</span>
+                    <span className="block truncate font-mono text-base text-paper">{h.name}</span>
                     <span className="block truncate text-sm text-grey-300">{h.role}</span>
                   </span>
                   {selected && (
                     <span
                       data-team-p1
                       aria-hidden="true"
-                      className="absolute -top-1.5 -right-1.5 z-10 block h-3 w-3 bg-accent motion-safe:animate-[team-blink_1s_steps(1)_infinite]"
+                      className="absolute -top-1.5 -right-1.5 z-10 block h-3 w-3 motion-safe:animate-[team-blink_1s_steps(1)_infinite]"
+                      style={{ backgroundColor: TONE_HEX[h.tone] }}
                     />
                   )}
                 </button>
@@ -300,47 +290,47 @@ export function Team() {
             id="team-panel"
             role="tabpanel"
             aria-labelledby={`team-tab-${active}`}
-            className="relative isolate overflow-hidden bg-grey-800 outline outline-1 outline-grey-700 transition-shadow duration-300"
-            style={{ boxShadow: `12px 12px 0 0 ${TONE_HEX[head.tone]}` }}
+            className="relative isolate overflow-hidden bg-black outline outline-1 outline-grey-700"
           >
-            <div aria-hidden="true" className="bg-pixel-grid absolute inset-0 -z-10 [--cell:48px]" />
+            {/* Stage header band, as on the deck's speaker slide */}
+            <div className="flex h-12 items-stretch border-b border-grey-700 sm:h-14">
+              <span data-team-glyph key={`g${active}`} className="block aspect-square h-full shrink-0">
+                <GlyphTile id={GLYPH_OF[active % GLYPH_OF.length]} color={head.tone === "paper" ? "white" : head.tone} className="h-full w-full" />
+              </span>
+              <p className="flex flex-1 items-center border-l border-grey-700 px-4 font-mono text-xs text-grey-300 sm:text-sm">
+                Player {pad(active + 1)} / {pad(team.length)}
+              </p>
+            </div>
             {/* Giant index number behind the stage */}
             <div aria-hidden="true" data-team-ghost className="pointer-events-none absolute -right-4 -bottom-10 -z-10 select-none sm:-bottom-16">
-              <span data-team-ghost-num key={active} className="block font-mono text-[clamp(9rem,30vw,22rem)] leading-none font-bold text-grey-700/70">
-                {pad(active + 1)}
-              </span>
+              {/* Drawn as CSS content: decorative, so it stays out of the accessibility tree and contrast checks */}
+              <span data-team-ghost-num key={active} data-n={pad(active + 1)} className="block font-mono text-[clamp(9rem,30vw,22rem)] leading-none text-grey-800 after:content-[attr(data-n)]" />
             </div>
 
-            <div className="grid gap-4 p-3 sm:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] sm:items-center sm:gap-8 sm:p-6 lg:p-8">
-              {/* Portrait with pixel corner brackets */}
-              <div className="relative">
-                <div key={active} data-team-photo className="relative aspect-[16/10] overflow-hidden bg-grey-850 sm:aspect-[4/3] [@media(max-height:680px)]:aspect-[2/1] sm:[@media(max-height:680px)]:aspect-[16/10]">
+            <div className="grid sm:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] sm:items-stretch">
+              <div className="relative border-grey-700 sm:border-r">
+                <div key={active} data-team-photo className="relative aspect-[16/10] overflow-hidden bg-grey-800 sm:aspect-[4/3] [@media(max-height:680px)]:aspect-[2/1] sm:[@media(max-height:680px)]:aspect-[16/10]">
                   <Portrait member={head} sizes="(min-width: 1024px) 34rem, (min-width: 640px) 48vw, 92vw" />
-                  <span aria-hidden="true" data-team-scan className="pointer-events-none absolute inset-x-0 -top-full h-full bg-[linear-gradient(to_bottom,transparent_0,rgb(0_229_130/0.55)_46%,transparent_54%)]" />
+                  <span
+                    aria-hidden="true"
+                    data-team-scan
+                    className="pointer-events-none absolute inset-x-0 -top-full h-full"
+                    style={{ background: `linear-gradient(to bottom, transparent 0, ${TONE_HEX[head.tone]}8c 46%, transparent 54%)` }}
+                  />
                 </div>
-                {(["-top-2 -left-2 border-t-4 border-l-4", "-top-2 -right-2 border-t-4 border-r-4", "-bottom-2 -left-2 border-b-4 border-l-4", "-bottom-2 -right-2 border-r-4 border-b-4"] as const).map((c) => (
-                  <span key={c} aria-hidden="true" data-team-corner className={`pointer-events-none absolute h-6 w-6 border-accent ${c}`} />
-                ))}
               </div>
 
               {/* Details */}
-              <div key={active} className="min-w-0">
-                <p className="font-mono text-xs font-bold tracking-[0.14em] text-grey-300 uppercase sm:text-sm">
-                  Player {pad(active + 1)} <span className="text-grey-300/80">/ {pad(team.length)}</span>
-                </p>
-                <p data-team-name className="mt-2 font-mono text-[clamp(1.75rem,4.6vw,3.75rem)] sm:mt-3 leading-[0.95] font-bold tracking-tight text-paper">
+              <div key={active} className="flex min-w-0 flex-col justify-center p-4 sm:p-6 lg:p-8">
+                <p data-team-name className="font-mono text-[clamp(1.75rem,4.4vw,3.5rem)] leading-[1.05] text-paper">
                   {head.name}
                 </p>
                 <div className="mt-3 sm:mt-5">
-                  <span
-                    data-team-badge
-                    className={`inline-flex rotate-[-3deg] items-center gap-2.5 px-3 py-2 font-mono text-sm font-bold uppercase sm:text-base ${BADGE[head.tone]}`}
-                  >
-                    <BrandIcon name="chip" size={18} />
+                  <span data-team-badge className="inline-flex origin-left items-center px-3 py-2 font-mono text-xs text-black sm:text-sm" style={{ backgroundColor: TONE_HEX[head.tone] }}>
                     {head.role}
                   </span>
                 </div>
-                <p data-team-copy className="mt-4 max-w-[34ch] text-base leading-relaxed text-paper sm:mt-6 sm:text-xl">
+                <p data-team-copy className="mt-4 max-w-[34ch] text-base leading-snug text-paper sm:mt-6 sm:text-xl">
                   {head.focus}
                 </p>
               </div>
@@ -362,7 +352,7 @@ export function Team() {
                 else sfx.power();
                 if (!reduced) gsap.fromTo(e.currentTarget, { scale: 1.8, rotate: 45 }, { scale: 1, rotate: 0, duration: 0.35, ease: "steps(4)" });
               }}
-              className="absolute top-3 right-3 z-10 grid h-6 w-6 place-items-center sm:top-4 sm:right-4"
+              className="absolute top-3 right-3 z-10 grid h-6 w-6 place-items-center sm:top-4"
             >
               <span
                 aria-hidden="true"
@@ -375,6 +365,7 @@ export function Team() {
       </div>
       </div>
       </div>
-    </section>
+    </div>
+    </SectionFrame>
   );
 }

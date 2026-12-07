@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef } from "react";
-import { BrandIcon } from "@/components/brand/BrandIcon";
+import { AwsLogo } from "@/components/builder/AwsLogo";
+import { GlyphTile } from "@/components/builder/Glyph";
+import { Weave } from "@/components/builder/Weave";
 import { gsap, PRELOADER_DONE, SCRAMBLE_CHARS, useGSAP } from "@/lib/gsap";
 import { setSound, sfx } from "@/lib/sound";
 
@@ -56,7 +58,7 @@ export function Preloader() {
       const fontsReady = document.fonts?.ready ?? Promise.resolve();
 
       const tl = gsap.timeline({ paused: true });
-      tl.from("[data-corner]", { scale: 0.6, opacity: 0, duration: 0.5, stagger: 0.05, ease: "snap" })
+      tl.from("[data-corner]", { scale: 0, duration: 0.4, stagger: { each: 0.09, from: "random" }, ease: "back.out(2.2)" })
         .from("[data-chip]", { scale: 0.85, opacity: 0, duration: 0.6, ease: "snap" }, "<0.1")
         .to(
           "[data-word]",
@@ -121,30 +123,41 @@ export function Preloader() {
   return (
     <div
       ref={root}
-      className="preloader fixed inset-0 grid place-items-center bg-grey-850"
+      className="preloader fixed inset-0 grid place-items-center bg-black"
       style={{ zIndex: "var(--z-preloader)", clipPath: "inset(0 0 0 0)" }}
       role="dialog"
       aria-modal="true"
       aria-label="AWS Student Builder Group"
     >
       <div className="flex flex-col items-center">
-      <div aria-hidden="true" className="relative grid aspect-square w-[min(68vw,22rem)] place-items-center [@media(max-height:640px)]:w-[min(56vw,15rem)]">
-        {(["top-0 left-0", "top-0 right-0 rotate-90", "bottom-0 right-0 rotate-180", "bottom-0 left-0 -rotate-90"] as const).map(
-          (pos) => (
-            <span key={pos} data-corner className={`absolute ${pos} block size-6`}>
-              <span className="absolute top-0 left-0 h-2 w-6 bg-accent" />
-              <span className="absolute top-0 left-0 h-6 w-2 bg-accent" />
-            </span>
-          ),
-        )}
-        <div className="flex flex-col items-center gap-6 text-center">
-          <span data-chip>
-            <BrandIcon name="chip" size={72} className="text-accent" />
+      {/* A small Builder cluster that builds in tile by tile, then the community label decodes */}
+      <div aria-hidden="true" className="flex flex-col items-center [--t:clamp(3.25rem,13vw,5.25rem)] [@media(max-height:640px)]:[--t:3rem]">
+        <div className="grid grid-cols-3">
+          <span data-chip className="grid size-[var(--t)] place-items-center bg-black text-paper outline outline-1 -outline-offset-1 outline-grey-700">
+            <AwsLogo className="w-[62%]" label="" />
           </span>
-          <p data-word className="font-mono text-sm font-bold tracking-tight text-paper sm:text-base">
-            AWS Student Builder Group
-          </p>
+          <span data-chip className="block size-[var(--t)]">
+            <Weave className="size-full" />
+          </span>
+          <span data-corner className="block size-[var(--t)]">
+            <GlyphTile id="C3" color="orange" className="size-full" />
+          </span>
+          <span />
+          <span data-corner className="block size-[var(--t)]">
+            <GlyphTile id="A1" color="pink" className="size-full" />
+          </span>
+          <span data-corner className="block size-[var(--t)]">
+            <GlyphTile id="D2" color="green" className="size-full" />
+          </span>
+          <span />
+          <span />
+          <span data-corner className="block size-[var(--t)]">
+            <GlyphTile id="B3" color="blue" className="size-full" />
+          </span>
         </div>
+        <p data-word className="mt-8 font-mono text-sm text-paper sm:text-base">
+          Student Builder Group
+        </p>
       </div>
 
       {/* The gate: a real press here is what lets the site play sound */}
@@ -153,9 +166,9 @@ export function Preloader() {
           type="button"
           data-start
           onClick={() => enter.current(true)}
-          className="pressable group flex h-14 items-center gap-3 bg-accent px-7 font-mono text-lg font-bold tracking-tight text-accent-ink uppercase shadow-[6px_6px_0_0_#FFFFFF] hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
+          className="pressable group flex h-14 items-center gap-3 bg-paper px-7 font-mono text-base text-black hover:bg-accent hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
         >
-          <span aria-hidden="true" className="block h-3 w-3 bg-accent-ink motion-safe:animate-[team-blink_1s_steps(1)_infinite]" />
+          <span aria-hidden="true" className="block h-3 w-3 bg-accent motion-safe:animate-[team-blink_1s_steps(1)_infinite] group-hover:bg-black" />
           Press start
         </button>
         <button

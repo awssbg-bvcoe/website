@@ -1,10 +1,9 @@
 "use client";
 
 import { useRef } from "react";
-import { DeployBar } from "@/components/about/DeployBar";
 import { LedMatrix } from "@/components/about/LedMatrix";
-import { LifeGrid } from "@/components/about/LifeGrid";
-import { BrandIcon } from "@/components/brand/BrandIcon";
+import { GlyphTile } from "@/components/builder/Glyph";
+import { SectionFrame } from "@/components/builder/SectionFrame";
 import { stats } from "@/content/site";
 import { gsap, SCRAMBLE_CHARS, SplitText, useGSAP } from "@/lib/gsap";
 
@@ -14,242 +13,135 @@ function parseStat(value: string) {
   return { n, suffix: value.replace(/[\d,]/g, "") };
 }
 
-// Decorative pixel staircases at the section edges (cells in a 24px grid)
-const STAIRS = [
-  { side: "left-0 top-24", speed: -120, cells: [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2], [2, 3], [3, 3]], tone: "bg-purple" },
-  { side: "right-0 bottom-16", speed: 160, cells: [[3, 0], [2, 0], [2, 1], [1, 1], [1, 2], [0, 2], [0, 3]], tone: "bg-accent" },
-  { side: "right-[38%] top-10", speed: -60, cells: [[0, 0], [1, 0], [1, 1]], tone: "bg-orange" },
-];
-
+/**
+ * About, in the Builder deck's "Statement" and "Three numbers" layouts: a statement headline with the
+ * accent label chip, who can join as label chips, a hairline grid of the real numbers, and the
+ * dot-matrix ticker as a strip (white dots; the pointer paints in the accent).
+ */
 export function About() {
-  const root = useRef<HTMLElement>(null);
+  const root = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
       const q = gsap.utils.selector(root);
       const mm = gsap.matchMedia();
-
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // Title lines rise in; autoSplit re-splits once webfonts settle
-        const split = SplitText.create(q("[data-about-title]"), {
-          type: "lines",
-          mask: "lines",
-          aria: "none",
-          autoSplit: true,
-          onSplit: (self) =>
-            gsap.from(self.lines, {
-              yPercent: 105,
-              duration: 0.9,
-              stagger: 0.08,
-              scrollTrigger: { trigger: root.current, start: "top 75%", once: true },
-            }),
-        });
-
-        // "AWS." gets a green block wiped in behind it, in hard steps
-        gsap.fromTo(
-          q("[data-aws-block]"),
-          { scaleX: 0 },
-          { scaleX: 1, duration: 0.6, ease: "steps(6)", delay: 0.5, scrollTrigger: { trigger: root.current, start: "top 75%", once: true } },
+        const trigger = { trigger: root.current, start: "top 72%", once: true };
+        // Headline lines decode in, then the AWS chip wipes in behind its word
+        const lines = q("[data-decode]") as HTMLElement[];
+        gsap.set(lines, { opacity: 0 });
+        const tl = gsap.timeline({ scrollTrigger: trigger });
+        lines.forEach((l, i) =>
+          tl
+            .set(l, { opacity: 1 }, i * 0.15)
+            .to(l, { duration: 0.8, scrambleText: { text: l.dataset.text ?? "", chars: SCRAMBLE_CHARS, speed: 0.6, revealDelay: 0.1 } }, i * 0.15),
         );
-        // The AWS word sits outside the split text, so its own reveal and glitch can't clash with SplitText
-        gsap.from(q("[data-aws]"), {
-          yPercent: 60,
-          rotate: -8,
-          opacity: 0,
-          duration: 0.7,
-          ease: "back.out(2)",
-          delay: 0.35,
-          scrollTrigger: { trigger: root.current, start: "top 75%", once: true },
-        });
-        const aws = q("[data-aws-word]")[0] as HTMLElement;
-        const glitch = gsap.to(aws, {
-          duration: 0.5,
-          scrambleText: { text: "AWS.", chars: SCRAMBLE_CHARS, speed: 1 },
-          repeat: -1,
-          repeatDelay: 3.2,
-          delay: 2,
-        });
+        tl.fromTo(q("[data-chip-block]"), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "steps(6)" }, 0.45);
+        tl.from(q("[data-label]"), { opacity: 0, y: 10, duration: 0.4, stagger: 0.08, ease: "snap" }, 0.6);
+        tl.from(q("[data-glyph-pop]"), { scale: 0, duration: 0.4, stagger: { each: 0.06, from: "random" }, ease: "back.out(2.2)" }, 0.3);
 
-        // Paragraph words light up as you scroll through
+        // Body copy brightens word by word as it scrolls through
         const words = SplitText.create(q("[data-about-body]"), { type: "words", aria: "none" });
-        gsap.fromTo(
-          words.words,
-          { opacity: 0.55 },
-          {
-            opacity: 1,
-            stagger: 0.05,
-            ease: "none",
-            scrollTrigger: { trigger: q("[data-about-body]")[0], start: "top 85%", end: "bottom 45%", scrub: true },
-          },
-        );
+        gsap.fromTo(words.words, { opacity: 0.55 }, { opacity: 1, stagger: 0.05, ease: "none", scrollTrigger: { trigger: q("[data-about-body]")[0], start: "top 85%", end: "bottom 55%", scrub: true } });
 
-        // Cells fly in from scattered offsets and snap into the grid
-        const cells = q("[data-cell]") as HTMLElement[];
-        gsap.from(cells, {
-          x: () => gsap.utils.random(-240, 240),
-          y: () => gsap.utils.random(-160, 220),
-          rotate: () => gsap.utils.random(-35, 35),
-          scale: 0.6,
-          opacity: 0,
-          duration: 1,
-          ease: "back.out(1.4)",
-          stagger: { each: 0.06, from: "random" },
-          scrollTrigger: { trigger: q("[data-bento]")[0], start: "top 80%", once: true },
-        });
-
-        // Stats tick up in steps to their real values
+        // Numbers tick up in steps to their real values
         (q("[data-count]") as HTMLElement[]).forEach((el) => {
           const { n, suffix } = parseStat(el.dataset.count ?? "0");
-          const state = { v: 0 };
-          gsap.to(state, {
+          const o = { v: 0 };
+          gsap.to(o, {
             v: n,
-            duration: 1.6,
+            duration: 1.4,
             ease: `steps(${Math.min(n, 24)})`,
-            delay: 0.4,
-            scrollTrigger: { trigger: el, start: "top 90%", once: true },
-            onUpdate: () => {
-              el.textContent = Math.round(state.v).toLocaleString("en-US") + suffix;
-            },
+            scrollTrigger: { trigger: el, start: "top 88%", once: true },
+            onUpdate: () => void (el.textContent = Math.round(o.v).toLocaleString("en-US") + suffix),
           });
         });
+        gsap.from(q("[data-stat]"), { opacity: 0, y: 24, duration: 0.6, stagger: 0.1, ease: "snap", scrollTrigger: { trigger: q("[data-stats]")[0], start: "top 85%", once: true } });
 
-        // Edge staircases drift at different speeds
-        (q("[data-stair]") as HTMLElement[]).forEach((el) => {
-          gsap.to(el, {
-            y: Number(el.dataset.speed),
-            ease: "none",
-            scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true },
-          });
-        });
-
-        return () => {
-          glitch.kill();
-          split.revert();
-          words.revert();
-        };
+        return () => words.revert();
       });
-
-      // Green spotlight follows the cursor over the bento
-      mm.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
-        const bento = q("[data-bento]")[0] as HTMLElement;
-        const light = q("[data-spotlight]")[0] as HTMLElement;
-        const setX = gsap.quickSetter(light, "--sx", "px");
-        const setY = gsap.quickSetter(light, "--sy", "px");
-        const move = (e: PointerEvent) => {
-          const r = bento.getBoundingClientRect();
-          setX(e.clientX - r.left);
-          setY(e.clientY - r.top);
-        };
-        const enter = () => gsap.to(light, { opacity: 1, duration: 0.25 });
-        const leave = () => gsap.to(light, { opacity: 0, duration: 0.4 });
-        bento.addEventListener("pointermove", move);
-        bento.addEventListener("pointerenter", enter);
-        bento.addEventListener("pointerleave", leave);
-        return () => {
-          bento.removeEventListener("pointermove", move);
-          bento.removeEventListener("pointerenter", enter);
-          bento.removeEventListener("pointerleave", leave);
-        };
-      });
-
       return () => mm.revert();
     },
     { scope: root },
   );
 
   return (
-    <section ref={root} id="about" aria-labelledby="about-title" className="relative isolate overflow-hidden px-4 py-28 sm:px-8 lg:py-40">
-      {STAIRS.map((s, i) => (
-        <div key={i} data-stair data-speed={s.speed} aria-hidden="true" className={`pointer-events-none absolute -z-10 hidden lg:block ${s.side}`}>
-          {s.cells.map(([c, r], k) => (
-            <span key={k} className={`absolute size-6 ${s.tone} opacity-70`} style={{ left: c * 24, top: r * 24 }} />
-          ))}
-        </div>
-      ))}
+    <SectionFrame id="about" topic="About the group" glyph="C2" color="orange" labelledBy="about-title">
+      <div ref={root}>
+        <div className="relative px-4 pt-14 pb-16 sm:px-8 lg:px-12 lg:pt-20 lg:pb-24">
+          {/* Corner cluster, as on the deck's statement slides */}
+          <div aria-hidden="true" className="absolute top-0 right-0 hidden grid-cols-2 [--t:clamp(3rem,4.6vw,4.5rem)] sm:grid">
+            <span className="size-[var(--t)]" />
+            <span data-glyph-pop className="block size-[var(--t)]">
+              <GlyphTile id="A1" color="pink" className="size-full" />
+            </span>
+            <span data-glyph-pop className="block size-[var(--t)]">
+              <GlyphTile id="D2" color="blue" className="size-full" />
+            </span>
+            <span data-glyph-pop className="block size-[var(--t)]">
+              <GlyphTile id="B1" color="green" className="size-full" />
+            </span>
+          </div>
 
-      <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
-        <div className="lg:col-span-6">
-          <h2 id="about-title" className="font-mono text-[clamp(2.25rem,5.2vw,5rem)] leading-[1.05] font-bold tracking-tight">
-            <span data-about-title className="block">
-              Students who
-            </span>{" "}
-            {/* "build on AWS." stays one line so no word is ever stranded */}
-            <span className="mt-1 inline-block whitespace-nowrap">
-              build on{" "}
-              <span data-aws className="relative isolate inline-block px-[0.12em] text-accent-ink">
-                <span data-aws-block aria-hidden="true" className="absolute inset-0 -z-10 origin-left bg-accent" />
-                <span data-aws-word>AWS.</span>
+          <h2 id="about-title" className="max-w-[18ch] font-mono text-[clamp(2.25rem,5.6vw,5.75rem)] leading-[1.12] text-paper">
+            <span className="sr-only">Students who build on AWS.</span>
+            <span aria-hidden="true">
+              <span data-decode data-text="Students who" className="block">
+                Students who
+              </span>
+              <span className="block whitespace-nowrap">
+                <span data-decode data-text="build on" className="inline-block">
+                  build on
+                </span>{" "}
+                <span className="relative isolate inline-block px-[0.18em] text-accent-ink">
+                  <span data-chip-block className="absolute inset-0 -z-10 origin-left bg-accent" />
+                  AWS.
+                </span>
               </span>
             </span>
           </h2>
-          <p data-about-body className="mt-8 max-w-[52ch] text-lg leading-relaxed text-paper sm:text-xl">
+
+          <p data-about-body className="mt-10 max-w-[52ch] text-lg leading-snug text-paper sm:text-xl">
             AWS Student Builder Groups, formerly AWS Cloud Clubs, are student-led communities where students explore,
             create and innovate with AWS. Ours meets at BVCOE, New Delhi.
           </p>
-          <div data-cell className="mt-10 -rotate-1 bg-grey-850 p-3 shadow-[6px_6px_0_0_var(--purple)] outline outline-1 outline-grey-700">
-            <LedMatrix />
-          </div>
+
+          <ul className="mt-8 flex flex-wrap gap-2 font-mono text-xs sm:text-sm">
+            <li data-label className="bg-paper px-3 py-2 text-black">
+              Open to every discipline, year and major
+            </li>
+            <li data-label className="bg-green px-3 py-2 text-black">
+              Student Builder Group
+            </li>
+            <li data-label className="bg-blue px-3 py-2 text-black">
+              BVCOE / New Delhi
+            </li>
+          </ul>
         </div>
 
-        {/* Pixel bento: mirrors the kit's banner grid of colour blocks */}
-        <div data-bento className="relative grid grid-cols-2 gap-px bg-grey-700 outline outline-1 outline-grey-700 sm:grid-cols-4 lg:col-span-6">
-          <div data-cell className="col-span-2 flex min-h-48 flex-col justify-between bg-accent p-6 text-accent-ink sm:min-h-56">
-            <BrandIcon name="teams" size={36} />
-            <p className="font-mono text-2xl leading-tight font-bold sm:text-3xl">Open to every discipline, year and major.</p>
-          </div>
-          <div data-cell aria-hidden="true" className="hidden bg-grey-850 p-3 sm:block">
-            <LifeGrid />
-          </div>
-          <div data-cell aria-hidden="true" className="eq hidden items-end justify-center gap-1.5 bg-purple p-5 sm:flex">
-            {[0.9, 1.3, 0.7, 1.1, 0.8, 1.4, 1].map((d, i) => (
-              <span key={i} className="eq-bar block w-2.5 origin-bottom bg-grey-850" style={{ animationDuration: `${d}s`, animationDelay: `${i * -0.17}s` }} />
-            ))}
-          </div>
+        {/* Three numbers worth knowing */}
+        <dl data-stats className="grid border-t border-grey-700 sm:grid-cols-3">
           {stats.map((stat, i) => (
-            <div key={stat.label} data-cell className={`flex min-h-44 flex-col justify-end bg-grey-850 p-6 ${i === 0 ? "col-span-2" : "col-span-1"} sm:min-h-52`}>
-              <p className="font-mono text-[clamp(2.5rem,5vw,4.25rem)] leading-none font-bold text-paper tabular-nums">
+            <div key={stat.label} data-stat className={`px-4 py-10 sm:px-8 lg:px-12 lg:py-14 ${i ? "border-t border-grey-700 sm:border-t-0 sm:border-l" : ""}`}>
+              <dt className="sr-only">{stat.label}</dt>
+              <dd className="font-mono text-[clamp(3rem,6vw,5.5rem)] leading-none text-paper tabular-nums">
                 <span className="sr-only">{stat.value}</span>
                 <span data-count={stat.value} aria-hidden="true">
                   {stat.value}
                 </span>
-              </p>
-              <p className="mt-3 text-sm leading-snug text-grey-300 sm:text-base">{stat.label}</p>
+              </dd>
+              <dd aria-hidden="true" className="mt-4 max-w-[22ch] font-mono text-sm text-grey-300">
+                {stat.label}
+              </dd>
             </div>
           ))}
-          <div data-cell aria-hidden="true" className="hidden place-items-center bg-orange text-grey-850 sm:grid">
-            <span className="key-spin block">
-              <BrandIcon name="key" size={30} />
-            </span>
-          </div>
-          <div data-cell aria-hidden="true" className="hidden place-items-center bg-grey-850 text-accent sm:grid">
-            <span className="chip-pulse block">
-              <BrandIcon name="chip" size={44} />
-            </span>
-          </div>
-          <div data-cell className="col-span-2 hidden min-h-28 bg-accent p-5 text-accent-ink sm:block">
-            <DeployBar />
-          </div>
+        </dl>
 
-          <div
-            data-spotlight
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-0 mix-blend-overlay"
-            style={{ background: "radial-gradient(circle 180px at var(--sx, 50%) var(--sy, 50%), rgb(0 229 130 / 0.55), transparent 70%)" }}
-          />
+        {/* Dot-matrix ticker strip */}
+        <div className="border-t border-grey-700 px-4 py-5 sm:px-8 lg:px-12">
+          <LedMatrix />
         </div>
       </div>
-
-      <style>{`
-        .eq-bar { height: 70%; animation: eq-bounce 1s steps(5) infinite alternate; }
-        @keyframes eq-bounce { 0% { transform: scaleY(0.15); } 100% { transform: scaleY(1); } }
-        .key-spin { animation: key-spin 4.8s steps(4) infinite; }
-        @keyframes key-spin { to { transform: rotate(360deg); } }
-        .chip-pulse { animation: chip-pulse 1.6s steps(2) infinite; }
-        @keyframes chip-pulse { 50% { transform: scale(1.18); } }
-        @media (prefers-reduced-motion: reduce) {
-          .eq-bar, .key-spin, .chip-pulse { animation: none; }
-        }
-      `}</style>
-    </section>
+    </SectionFrame>
   );
 }

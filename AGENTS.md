@@ -546,6 +546,28 @@ Template:
 
 ### 17.2 Entries
 
+#### 2026-12-07: AWS Builder rebrand, phase 3: every home section
+- Agent/tool: Claude Code (Claude Opus 5.5)
+- Requested by user: full rebuild in the AWS Builder system (same content and features).
+- Approach: every section now sits in one shared frame taken from the Builder Talk deck: a hairline header band (glyph tile in the gutter cell + the topic in mono), then content right of a 64px gutter column ruled by a hairline (no gutter on phones). Headlines are Ember Modern Mono at regular weight; highlighted words sit on accent label chips; label chips (white / bright with black mono text) replace badges; hard offset shadows, sticker tilts, pixel-grid backgrounds and outline-text titles are gone; motion is decode (scramble), tile pops and stepped wipes.
+- Files added: `src/components/builder/SectionFrame.tsx`.
+- Files changed:
+  - `src/components/sections/Nav.tsx`: black bar with a hairline, mono links in sentence case, the section marker is a white block with black text, Join is a white button with an arrow; phone menu: black, links as hairline rows with arrows; marker tweens use `overwrite: "auto"` (an opacity tween left a white box after the last section).
+  - `About.tsx`: rewritten (statement headline decoding in, "AWS." on an accent chip, three label chips, a hairline grid of the three numbers counting up, the dot-matrix ticker as a strip with white dots, a 3-tile corner cluster).
+  - `Programs.tsx`: same sticky stack (G21) but each card is a deck slide (header band with the program's glyph tile, label and "0X / 04"; mono title; first tag as a bright chip, others outlined; visual in a ruled panel); cards rise flat instead of tilting. `site.ts` programs now carry `glyph` + `color` (orange, blue, purple, green) instead of icon/tone.
+  - `Team.tsx`: same hold and stepping logic; title "The core team" with the member-coloured chip; roster tiles flat with a white outline when picked and the blinking square in the member's colour; stage = header band (member's glyph tile turning in + "Player 0X / 06"), ruled portrait, name, role as a chip in the member's colour; the scanline takes the member's colour; ghost number drawn with CSS `content` (decorative, out of contrast checks).
+  - `Heads.tsx`: same desktop board and phone pan; cards are small slides (glyph tile + role band, portrait, name, focus); the board is a 48px hairline grid and drags move in whole cells; no tilts. `team.ts` heads lost their icons.
+  - `Advisor.tsx`: rewritten in the deck's speaker layout (ruled portrait with a white "Faculty Advisor" chip and a glyph cluster on its corner, decoding name, credentials as a hairline row whose glyph tiles turn as a white outline walks across them).
+  - `Join.tsx`: rewritten (outline-to-fill title kept; perks as hairline rows with glyph tiles; white CTA card with a glyph cluster; the CTA throws a burst of small glyph tiles).
+  - `Partner.tsx`: the partner pass is a white Builder pass (AWS logo cell + weave + "Partner pass" band, stats row, perforation, barcode with an accent scan line, black "Write to us →"); ways to work together as a 2x2 hairline grid with glyph tiles.
+  - `Footer.tsx`: black closing slide (Back to top + lockup band with a 5-tile glyph strip, big mono marquee whose letters step up into the accent, outlined mono link pills, legal line, maker credit, 404 game link; bottom padding keeps the floating buttons off the links).
+  - `Preloader.tsx`: Press start screen rebuilt as a 3x3 Builder cluster (AWS cell, weave, four glyph tiles popping in) with the label decoding; Press start is a white mono button with a blinking accent square.
+  - `ThemePicker.tsx`, `SoundToggle.tsx`: flat black buttons with a hairline.
+  - `src/components/about/LedMatrix.tsx`: lit dots white, painted dots in the accent.
+- Files removed: `src/components/about/LifeGrid.tsx`, `DeployBar.tsx` (old pixel-kit cells).
+- Verified (production build): full-page screenshots at 1440x900 and 390x844 including the Press start screen, the team hold and the heads board/pan; no horizontal overflow; no console warnings (after resolving intro targets up front: delayed intro callbacks used selector strings outside the component scope, which GSAP reported as not found); axe on the whole page at 1440 and 390: 0 violations; lint and build clean.
+- Not verified: real phones; 768px.
+
 #### 2026-12-07: AWS Builder rebrand, phase 2: glyph-grid hero
 - Agent/tool: Claude Code (Claude Opus 5.5)
 - Requested by user: full rebuild in the AWS Builder system; hero built around a glyph grid (user's choice over keeping the 3D chip).

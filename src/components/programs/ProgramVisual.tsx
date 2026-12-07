@@ -7,7 +7,7 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 /** Dark panel with a small title bar, shared by every program visual. */
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="w-full min-w-0 bg-grey-850 font-mono text-paper shadow-[8px_8px_0_0_rgb(4_23_14/0.45)] outline outline-1 outline-grey-700">
+    <div className="w-full min-w-0 bg-black font-mono text-paper outline outline-1 outline-grey-700">
       <div className="flex items-center gap-1.5 border-b border-grey-700 px-3 py-2 text-xs">
         <span className="size-2.5 bg-pink" />
         <span className="size-2.5 bg-orange" />
@@ -73,7 +73,7 @@ function DeployFlow() {
           <span aria-hidden="true" className="absolute top-3 bottom-3 left-[9px] w-0.5 bg-grey-700" />
           <span data-pulse aria-hidden="true" className="absolute top-[9px] left-[5px] size-2.5 bg-accent" />
           {STACK.map((name) => (
-            <div key={name} data-node className="bg-grey-800 px-3 py-2.5 text-sm font-bold outline outline-1 outline-grey-700">
+            <div key={name} data-node className="bg-grey-800 px-3 py-2.5 text-sm outline outline-1 outline-grey-700">
               {name}
             </div>
           ))}
@@ -120,7 +120,7 @@ function ExamDomains() {
             </li>
           ))}
         </ul>
-        <p data-stamp className="mt-4 inline-block bg-accent px-2 py-1 text-xs font-bold text-accent-ink">
+        <p data-stamp className="mt-4 inline-block bg-accent px-2 py-1 text-xs text-accent-ink">
           Exam weights, AWS CLF-C02
         </p>
       </Panel>
@@ -157,7 +157,7 @@ function CareerLadder() {
           </div>
           <ol className="flex flex-1 flex-col gap-2">
             {RUNGS.map((r) => (
-              <li key={r} data-rung className="border-l-4 border-grey-700 bg-grey-800 px-3 py-2.5 text-sm font-bold text-grey-300">
+              <li key={r} data-rung className="border-l-4 border-grey-700 bg-grey-800 px-3 py-2.5 text-sm text-grey-300">
                 {r}
               </li>
             ))}

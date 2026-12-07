@@ -1,5 +1,3 @@
-import type { BrandIconName } from "@/content/site";
-
 export type TeamMember = {
   name: string;
   role: string;
@@ -64,7 +62,6 @@ export type Head = {
   /** Path under /public; falls back to a pixel monogram when absent. */
   photo?: string;
   tone: "orange" | "blue" | "pink" | "purple" | "green";
-  icon: BrandIconName;
   /** Role not filled yet: the card shows "?" instead of initials */
   tbd?: boolean;
 };
@@ -77,7 +74,6 @@ export const heads: Head[] = [
     role: "Event Operations Head",
     focus: "Runs every event on the ground. Venues, kits and timings, all sorted.",
     tone: "orange",
-    icon: "wrench",
   },
   {
     name: "Bhumika Rawat",
@@ -85,7 +81,6 @@ export const heads: Head[] = [
     role: "Content & Documentation Head",
     focus: "Writes what we publish. Keeps a record of everything we run.",
     tone: "blue",
-    icon: "speaker",
   },
   {
     name: "Gaurangi Chawla",
@@ -93,7 +88,6 @@ export const heads: Head[] = [
     role: "Design Head",
     focus: "Designs the posters, decks and visuals for every event.",
     tone: "pink",
-    icon: "drop",
   },
   {
     // Photo to come
@@ -102,7 +96,6 @@ export const heads: Head[] = [
     photo: "/team/jiya-rawat.jpg",
     focus: "Takes the group beyond campus. Brings new people and partners in.",
     tone: "purple",
-    icon: "teams",
   },
   {
     // Not appointed yet (user, 2026-11-26): replace name and focus once decided
@@ -110,7 +103,6 @@ export const heads: Head[] = [
     role: "Social Media Head",
     focus: "Announced soon.",
     tone: "green",
-    icon: "double-bracket-smile",
     tbd: true,
   },
 ];

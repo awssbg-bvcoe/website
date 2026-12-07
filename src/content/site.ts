@@ -1,3 +1,5 @@
+import type { Bright, GlyphId } from "@/components/builder/Glyph";
+
 export const site = {
   name: "AWS Student Builder Group",
   campus: "Bharati Vidyapeeth's College of Engineering",
@@ -50,8 +52,9 @@ export type Program = {
   title: string;
   body: string;
   tags: string[];
-  icon: BrandIconName;
-  tone: "green" | "paper" | "purple" | "dark";
+  /** Builder glyph and bright for the card's tile and chips */
+  glyph: GlyphId;
+  color: Bright;
 };
 
 export const programs: Program[] = [
@@ -61,8 +64,8 @@ export const programs: Program[] = [
     title: "Hands-on workshops",
     body: "Laptops open, consoles live. We build real things on AWS together, from your first deploy to serverless and generative AI.",
     tags: ["Cloud fundamentals", "Serverless", "Generative AI"],
-    icon: "wrench",
-    tone: "green",
+    glyph: "D3",
+    color: "orange",
   },
   {
     id: "certification",
@@ -70,8 +73,8 @@ export const programs: Program[] = [
     title: "Certification prep",
     body: "Study groups and practice runs that get you ready for AWS certifications, starting with Cloud Practitioner.",
     tags: ["Study groups", "Practice exams", "Exam strategy"],
-    icon: "trophy",
-    tone: "paper",
+    glyph: "C3",
+    color: "blue",
   },
   {
     id: "careers",
@@ -79,8 +82,8 @@ export const programs: Program[] = [
     title: "Career sessions",
     body: "Talks with people who build on AWS for a living, plus honest guidance on internships and cloud careers.",
     tags: ["Industry talks", "Internships", "Resume reviews"],
-    icon: "ladder",
-    tone: "purple",
+    glyph: "A3",
+    color: "purple",
   },
   {
     id: "labs",
@@ -88,8 +91,8 @@ export const programs: Program[] = [
     title: "Demos and labs",
     body: "Short, focused labs and live demos where you see a service work end to end, then try it yourself.",
     tags: ["Live demos", "Guided labs", "Project nights"],
-    icon: "bolt",
-    tone: "dark",
+    glyph: "B3",
+    color: "green",
   },
 ];
 

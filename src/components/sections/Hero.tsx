@@ -31,14 +31,17 @@ export function Hero() {
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const lines = gsap.utils.toArray<HTMLElement>("[data-hero-line]");
-        gsap.set(["[data-hero-kicker]", "[data-hero-fade]"], { opacity: 0, y: 14 });
+        const q = gsap.utils.selector(root);
+        const lines = q("[data-hero-line]") as HTMLElement[];
+        const kicker = q("[data-hero-kicker]");
+        const fades = q("[data-hero-fade]");
+        gsap.set([...kicker, ...fades], { opacity: 0, y: 14 });
         gsap.set(lines, { opacity: 0 });
         return whenIntroDone(() => {
           // The loading screen played its sound on a first visit in this session
           if (document.documentElement.dataset.seen === "1") sfx.heroIn();
           const tl = gsap.timeline();
-          tl.to("[data-hero-kicker]", { opacity: 1, y: 0, duration: 0.4, ease: "snap" });
+          tl.to(kicker, { opacity: 1, y: 0, duration: 0.4, ease: "snap" });
           lines.forEach((l, i) => {
             tl.set(l, { opacity: 1 }, 0.1 + i * 0.14).to(
               l,
@@ -46,7 +49,7 @@ export function Hero() {
               0.1 + i * 0.14,
             );
           });
-          tl.to("[data-hero-fade]", { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "snap" }, 0.55);
+          tl.to(fades, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "snap" }, 0.55);
         });
       });
       return () => mm.revert();

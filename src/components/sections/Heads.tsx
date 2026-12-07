@@ -2,26 +2,23 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { BrandIcon } from "@/components/brand/BrandIcon";
+import { GlyphTile, type GlyphId } from "@/components/builder/Glyph";
+import { SectionFrame } from "@/components/builder/SectionFrame";
 import { heads, type Head } from "@/content/team";
 import { Draggable, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { sfx } from "@/lib/sound";
 
-const tones: Record<Head["tone"], string> = {
-  green: "bg-accent text-accent-ink",
-  purple: "bg-purple text-grey-850",
-  orange: "bg-orange text-grey-850",
-  blue: "bg-blue text-grey-850",
-  pink: "bg-pink text-grey-850",
-};
+// One glyph per head (different families side by side)
+const GLYPH_OF: GlyphId[] = ["D2", "C2", "A3", "B1", "C1"];
 
-/** Scattered layout on the desktop board: left/top in %, rotation in deg. */
+/** Desktop board: hairline grid of `CELL` px; cards start at a share of the free width (x) and a row (y, in cells), and drags move in whole cells. */
+const CELL = 48;
 const spots = [
-  { x: 2, y: 5, r: -4 },
-  { x: 27, y: 2, r: 3 },
-  { x: 51, y: 6, r: -2 },
-  { x: 75, y: 3, r: 4 },
-  { x: 38, y: 53, r: -3 },
+  { x: 0, y: 1 },
+  { x: 1 / 3, y: 2 },
+  { x: 2 / 3, y: 1 },
+  { x: 1, y: 2 },
+  { x: 0.5, y: 10 },
 ];
 
 function initials(name: string) {
@@ -31,43 +28,35 @@ function initials(name: string) {
 
 function Portrait({ member }: { member: Head }) {
   if (member.photo) {
-    return (
-      <Image
-        src={member.photo}
-        alt={`Portrait of ${member.name}`}
-        fill
-        sizes="(min-width: 1024px) 18rem, 72vw"
-        className="object-cover grayscale-[15%]"
-        draggable={false}
-      />
-    );
+    return <Image src={member.photo} alt={`Portrait of ${member.name}`} fill sizes="(min-width: 1024px) 18rem, 72vw" className="object-cover" draggable={false} />;
   }
-  // Monogram on the brand grid until a photo is added in content/team.ts
+  // Monogram until a photo is added in content/team.ts
   return (
-    <div className="bg-pixel-grid absolute inset-0 grid place-items-center bg-grey-850/90 text-current [--cell:24px]">
-      <span className="font-mono text-6xl font-bold tracking-tight">{member.tbd ? "?" : initials(member.name)}</span>
-      <BrandIcon name="chip" size={22} className="absolute right-3 bottom-3 opacity-70" />
+    <div className="absolute inset-0 grid place-items-center bg-grey-800 text-paper">
+      <span className="font-mono text-6xl">{member.tbd ? "?" : initials(member.name)}</span>
     </div>
   );
 }
 
-function MemberCard({ member }: { member: Head }) {
-  const tone = tones[member.tone];
+/** A head as a small Builder slide: header band (glyph tile + role), portrait, name and focus. */
+function MemberCard({ member, index }: { member: Head; index: number }) {
   return (
     <article
-      className={`group flex h-full flex-col shadow-[6px_6px_0_0_rgb(4_23_14/0.5)] ${tone} lg:w-[18rem]`}
+      className="flex h-full flex-col bg-black outline outline-1 outline-grey-700 transition-[outline-color] hover:outline-paper lg:w-[18rem]"
       aria-label={member.tbd ? `${member.role}, to be announced` : `${member.name}, ${member.role}`}
     >
-      <div className={`scan-hover relative m-3 mb-0 aspect-[4/3] overflow-hidden text-paper`}>
+      <header className="flex h-12 items-stretch border-b border-grey-700">
+        <GlyphTile id={GLYPH_OF[index % GLYPH_OF.length]} color={member.tone} className="aspect-square h-full shrink-0" />
+        <p className="flex min-w-0 flex-1 items-center border-l border-grey-700 px-3 font-mono text-xs text-paper">
+          <span className="truncate">{member.role}</span>
+        </p>
+      </header>
+      <div className="scan-hover relative aspect-[4/3] overflow-hidden border-b border-grey-700">
         <Portrait member={member} />
       </div>
-      <div className="flex flex-1 flex-col p-5 pt-4">
-        <h3 className="font-mono text-xl leading-tight font-bold tracking-tight">{member.name}</h3>
-        <p className="mt-1 flex items-center gap-2 text-sm font-bold">
-          <BrandIcon name={member.icon} size={14} />
-          {member.role}
-        </p>
-        <p className="mt-3 text-[0.95rem] leading-snug">{member.focus}</p>
+      <div className="flex flex-1 flex-col p-4">
+        <h3 className="font-mono text-xl leading-tight text-paper">{member.name}</h3>
+        <p className="mt-3 text-[0.95rem] leading-snug text-grey-300">{member.focus}</p>
       </div>
     </article>
   );
@@ -75,7 +64,7 @@ function MemberCard({ member }: { member: Head }) {
 
 /** Heads of the working teams: draggable board on desktop, sticky sideways pass on phones (same mechanics the core team used). */
 export function Heads() {
-  const root = useRef<HTMLElement>(null);
+  const root = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
@@ -87,7 +76,6 @@ export function Heads() {
         // become the containing block for the absolutely positioned cards and collapse the board
         gsap.set("[data-track]", { clearProps: "transform,translate,overflowX,scrollSnapType" });
         const cards = gsap.utils.toArray<HTMLElement>("[data-member]");
-        cards.forEach((card, i) => gsap.set(card, { rotate: spots[i % spots.length].r }));
 
         let z = cards.length;
         const drags = Draggable.create(cards, {
@@ -96,16 +84,17 @@ export function Heads() {
           inertia: true,
           edgeResistance: 0.8,
           zIndexBoost: false,
+          // Cards land on the board's hairline grid
+          snap: { x: (v: number) => Math.round(v / CELL) * CELL, y: (v: number) => Math.round(v / CELL) * CELL },
           onPress() {
             sfx.grab();
             z += 1;
             gsap.set(this.target, { zIndex: z });
-            gsap.to(this.target, { scale: 1.04, rotate: 0, duration: 0.25, ease: "snap" });
+            gsap.to(this.target, { scale: 1.04, duration: 0.25, ease: "snap" });
           },
           onRelease() {
             sfx.drop();
-            const i = cards.indexOf(this.target as HTMLElement);
-            gsap.to(this.target, { scale: 1, rotate: spots[i % spots.length].r, duration: 0.5, ease: "back.out(2)" });
+            gsap.to(this.target, { scale: 1, duration: 0.35, ease: "steps(4)" });
           },
         });
         return () => drags.forEach((d) => d.kill());
@@ -113,11 +102,10 @@ export function Heads() {
 
       mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
         gsap.from("[data-member]", {
-          y: 220,
+          y: 2 * CELL,
           opacity: 0,
-          rotate: (i) => spots[i % spots.length].r * 4,
-          duration: 1,
-          stagger: 0.08,
+          duration: 0.8,
+          stagger: { each: 0.08, from: "random" },
           ease: "snap",
           scrollTrigger: { trigger: "[data-board]", start: "top 75%", once: true },
         });
@@ -170,15 +158,15 @@ export function Heads() {
           },
         });
 
-        // Cards swing in from a tilt and settle as they cross the middle of the screen
+        // Cards grow a little as they cross the middle of the screen
         cards.forEach((card) => {
           gsap
             .timeline({
               defaults: { ease: "none" },
               scrollTrigger: { trigger: card, containerAnimation: pan, start: "left right", end: "right left", scrub: true },
             })
-            .fromTo(card, { rotate: 6, scale: 0.94 }, { rotate: 0, scale: 1 })
-            .to(card, { rotate: -6, scale: 0.94 });
+            .fromTo(card, { scale: 0.92 }, { scale: 1 })
+            .to(card, { scale: 0.92 });
         });
 
         return () => ScrollTrigger.removeEventListener("refreshInit", layout);
@@ -190,24 +178,22 @@ export function Heads() {
   );
 
   return (
-    <section ref={root} id="heads" aria-labelledby="heads-title" className="relative pt-4 pb-28 lg:px-8 lg:pt-8 lg:pb-40">
-      <h2 id="heads-title" className="px-4 font-mono text-[clamp(2.75rem,9vw,9rem)] leading-[0.9] font-bold tracking-tight uppercase sm:px-8 lg:px-0">
-        The
-        <br />
-        <span className="text-accent text-outline">Heads</span>
+    <SectionFrame id="heads" topic="Heads" glyph="A2" color="purple" labelledBy="heads-title">
+    <div ref={root} className="pt-14 pb-16 lg:px-12 lg:pt-20 lg:pb-24">
+      <h2 id="heads-title" className="px-4 font-mono text-[clamp(2.5rem,7vw,7rem)] leading-[1.05] text-paper sm:px-8 lg:px-0">
+        The <span className="bg-accent px-[0.15em] text-accent-ink">heads</span>
       </h2>
-      <p className="mt-8 max-w-[46ch] px-4 text-lg leading-relaxed text-grey-300 sm:px-8 sm:text-xl lg:px-0">
+      <p className="mt-6 max-w-[46ch] px-4 text-lg leading-snug text-grey-300 sm:px-8 sm:text-xl lg:px-0">
         Working under the core team, the heads run our events, content, design, outreach and social media.
       </p>
 
       {/* Mobile: the rail is made tall and the board sticks inside it during the sideways pass */}
-      <div data-board-rail className="mt-14">
+      <div data-board-rail className="mt-12">
       <div
         data-board
-        className="bg-pixel-grid relative overflow-hidden bg-grey-800 lg:h-[58rem] lg:overflow-hidden lg:outline lg:outline-1 lg:outline-grey-700"
+        className="relative overflow-hidden border-y border-grey-700 bg-black lg:h-[58rem] lg:border lg:[background-image:linear-gradient(to_right,var(--grey-800)_1px,transparent_1px),linear-gradient(to_bottom,var(--grey-800)_1px,transparent_1px)] lg:[background-size:48px_48px]"
       >
-        <p className="absolute right-6 bottom-5 hidden items-center gap-2 font-mono text-sm text-grey-300 lg:flex">
-          <BrandIcon name="double-bracket-smile" size={14} className="text-accent" />
+        <p className="absolute right-0 bottom-0 hidden h-12 items-center gap-2 border-t border-l border-grey-700 bg-black px-4 font-mono text-xs text-grey-300 lg:flex">
           Drag the cards around
         </p>
         <div
@@ -226,14 +212,15 @@ export function Heads() {
               key={member.name}
               data-member
               className="w-[78vw] max-w-[19rem] shrink-0 snap-start lg:absolute lg:w-auto lg:max-w-none lg:cursor-grab lg:touch-none lg:active:cursor-grabbing"
-              style={{ left: `${spots[i % spots.length].x}%`, top: `${spots[i % spots.length].y}%` }}
+              style={{ left: `calc(${CELL}px + (100% - 18rem - ${2 * CELL}px) * ${spots[i % spots.length].x})`, top: spots[i % spots.length].y * CELL }}
             >
-              <MemberCard member={member} />
+              <MemberCard member={member} index={i} />
             </li>
           ))}
         </ul>
       </div>
       </div>
-    </section>
+    </div>
+    </SectionFrame>
   );
 }

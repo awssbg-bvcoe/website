@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { Lockup } from "@/components/brand/Lockup";
-import { BrandIcon } from "@/components/brand/BrandIcon";
+import { GlyphMosaic } from "@/components/builder/GlyphMosaic";
 import { site } from "@/content/site";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { durationFor, easeInOutCubic } from "@/lib/scroll";
@@ -49,23 +49,27 @@ export function Footer() {
     { scope: root },
   );
 
+  const pill = "pressable inline-flex h-11 items-center gap-2 border border-grey-500 px-4 font-mono text-sm text-paper hover:border-paper hover:bg-paper hover:text-black";
   return (
-    <footer ref={root} className="relative overflow-hidden bg-accent text-accent-ink">
-      <div className="flex items-start justify-between gap-6 px-4 pt-8 sm:px-8 sm:pt-10">
-        <button type="button" onClick={toTop} className="pressable inline-flex h-11 items-center gap-2 bg-accent-ink px-4 text-sm whitespace-nowrap font-bold text-accent uppercase hover:bg-grey-850">
-          <span aria-hidden="true">↑</span> Back to top
-        </button>
-        <span className="hidden sm:block">
-          {/* Full-strength second line: the footer block takes the site accent, and 70% ink fails contrast on purple */}
-          <Lockup compact iconClassName="text-accent-ink" textClassName="[&>span:last-child]:text-current" />
-        </span>
+    <footer ref={root} className="relative overflow-hidden border-t border-grey-700 bg-black text-paper">
+      {/* Closing band: lockup on the left, a strip of glyph tiles on the right (the deck's closing slide) */}
+      <div className="flex items-stretch justify-between border-b border-grey-700">
+        <div className="flex items-center gap-4 px-4 py-5 sm:px-8">
+          <button type="button" onClick={toTop} className="pressable inline-flex h-11 items-center gap-2 bg-paper px-4 font-mono text-sm whitespace-nowrap text-black hover:bg-accent">
+            <span aria-hidden="true">↑</span> Back to top
+          </button>
+          <span className="hidden sm:block">
+            <Lockup compact />
+          </span>
+        </div>
+        <GlyphMosaic map={["ttttt"]} seed={23} controls={false} className="hidden self-stretch [--cell:5.5rem] md:block" />
       </div>
 
-      <div className="relative mt-14 select-none sm:mt-20" aria-hidden="true">
-        <div data-marquee className="flex w-max font-mono text-[clamp(4rem,14vw,14rem)] leading-none font-bold tracking-tight whitespace-nowrap uppercase">
+      <div className="relative mt-12 select-none sm:mt-16" aria-hidden="true">
+        <div data-marquee className="flex w-max font-mono text-[clamp(4rem,13vw,13rem)] leading-none whitespace-nowrap">
           {[0, 1].map((k) => (
             <span key={k} className="pr-[0.5em]">
-              {/* Each letter pops up and inverts when the pointer passes over it */}
+              {/* Each letter steps up and takes the accent when the pointer passes over it */}
               {`${MARQUEE} ${MARQUEE}`.split("").map((ch, i) => (
                 <span key={i} className="marquee-ch inline-block">
                   {ch === " " ? "\u00a0" : ch}
@@ -76,49 +80,44 @@ export function Footer() {
         </div>
       </div>
 
-      <ul className="relative mt-10 flex flex-wrap gap-2 px-4 sm:px-8" aria-label="Elsewhere">
+      <ul className="relative mt-12 flex flex-wrap gap-2 px-4 sm:px-8" aria-label="Elsewhere">
         <li>
-          <a
-            href={`mailto:${site.contactEmail}`}
-            className="pressable inline-flex h-11 items-center border-2 border-accent-ink bg-accent-ink px-4 font-mono text-sm font-bold text-accent hover:bg-grey-850"
-          >
+          <a href={`mailto:${site.contactEmail}`} className="pressable inline-flex h-11 items-center bg-paper px-4 font-mono text-sm text-black hover:bg-accent">
             {site.contactEmail}
           </a>
         </li>
         <li>
-          <a href="#partner" className="pressable inline-flex h-11 items-center border-2 border-accent-ink px-4 text-sm font-bold uppercase hover:bg-accent-ink hover:text-accent">
+          <a href="#partner" className={pill}>
             Partner with us
           </a>
         </li>
         {links.map((link) => (
           <li key={link.href}>
-            <a
-              href={link.href}
-              target="_blank"
-              rel="noreferrer"
-              className="pressable inline-flex h-11 items-center border-2 border-accent-ink px-4 text-sm font-bold uppercase hover:bg-accent-ink hover:text-accent"
-            >
+            <a href={link.href} target="_blank" rel="noreferrer" className={pill}>
               {link.label}
             </a>
           </li>
         ))}
       </ul>
 
-      <div className="mt-16 flex flex-col gap-4 border-t-2 border-accent-ink/20 px-4 py-6 text-sm sm:px-8 lg:flex-row lg:items-center lg:justify-between">
+      {/* Extra room at the bottom right for the floating sound and colour buttons */}
+      <div className="mt-14 flex flex-col gap-4 border-t border-grey-700 px-4 pt-6 pb-24 text-sm text-grey-300 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:pr-44 lg:pb-6">
         <p className="max-w-[80ch] leading-snug">
           © 2026 AWS Student Builder Group at {site.campus}, {site.city}. AWS Student Builder Groups
           exist exclusively for educational purposes. Amazon Web Services, AWS and related marks are trademarks of
           Amazon.com, Inc. or its affiliates.
         </p>
-        <p className="shrink-0 font-mono text-sm">
+        <p className="shrink-0 font-mono text-sm text-paper">
           Made with <span aria-hidden="true">&lt;3</span>
           <span className="sr-only">love</span> by{" "}
-          <a href={site.maker.href} target="_blank" rel="noreferrer" className="link-draw font-bold [--u-bottom:-2px] [--u-inset:0]">
+          <a href={site.maker.href} target="_blank" rel="noreferrer" className="link-draw [--u-bottom:-2px] [--u-inset:0]">
             {site.maker.name}
           </a>
         </p>
-        <Link href="/press-start" prefetch={false} className="pressable inline-flex h-10 shrink-0 items-center gap-2 bg-accent-ink px-4 font-bold text-accent uppercase hover:bg-grey-850">
-          <BrandIcon name="bolt" size={14} />
+        <Link href="/press-start" prefetch={false} className={pill}>
+          <span aria-hidden="true" className="text-[0.7em]">
+            ▶
+          </span>
           Play the 404 game
         </Link>
       </div>
@@ -126,7 +125,7 @@ export function Footer() {
       <style>{`
         .marquee-ch { transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), color 120ms ease; }
         @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-          .marquee-ch:hover { transform: translateY(-14%) rotate(-6deg); color: #FFFFFF; transition-duration: 60ms; }
+          .marquee-ch:hover { transform: translateY(-12%); color: var(--accent); transition-duration: 60ms; }
         }
       `}</style>
     </footer>

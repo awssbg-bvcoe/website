@@ -1,57 +1,52 @@
 "use client";
 
 import { Fragment, useRef } from "react";
-import { BrandIcon } from "@/components/brand/BrandIcon";
+import { BRIGHT_HEX, GlyphTile } from "@/components/builder/Glyph";
+import { SectionFrame } from "@/components/builder/SectionFrame";
 import { ProgramVisual } from "@/components/programs/ProgramVisual";
 import { programs, type Program } from "@/content/site";
 import { gsap, useGSAP } from "@/lib/gsap";
 
-// `badge`: the label block in the card's top-left, inverted against the card for contrast
-const tones: Record<Program["tone"], { card: string; tag: string; ghost: string; badge: string }> = {
-  green: { card: "bg-accent text-accent-ink", tag: "border-accent-ink/40", ghost: "text-accent-ink/10", badge: "bg-grey-850 text-accent shadow-[5px_5px_0_0_rgb(4_23_14/0.35)]" },
-  paper: { card: "bg-paper text-grey-850", tag: "border-grey-850/30", ghost: "text-grey-850/[0.07]", badge: "bg-grey-850 text-paper shadow-[5px_5px_0_0_var(--accent)]" },
-  purple: { card: "bg-purple text-grey-850", tag: "border-grey-850/40", ghost: "text-grey-850/10", badge: "bg-grey-850 text-purple shadow-[5px_5px_0_0_rgb(22_29_38/0.35)]" },
-  dark: { card: "bg-grey-800 text-paper outline outline-1 outline-grey-700", tag: "border-grey-500", ghost: "text-accent/10", badge: "bg-accent text-accent-ink shadow-[5px_5px_0_0_rgb(0_229_130/0.25)]" },
-};
-
-function ProgramCard({ program }: { program: Program }) {
-  const t = tones[program.tone];
+/** A program as a Builder deck slide: header band with its glyph tile, title, chips, body and the visual. */
+function ProgramCard({ program, index }: { program: Program; index: number }) {
+  const hex = BRIGHT_HEX[program.color];
   return (
     <article
       aria-labelledby={`program-${program.id}`}
-      className={`relative flex min-h-[min(32rem,70dvh)] w-full max-w-6xl sm:min-h-[min(40rem,78dvh)] flex-col justify-between overflow-hidden p-6 sm:p-10 lg:p-14 ${t.card}`}
+      className="relative flex min-h-[min(34rem,76dvh)] w-full flex-col bg-black outline outline-1 outline-grey-700 sm:min-h-[min(40rem,80dvh)]"
     >
-      <BrandIcon name={program.icon} size={420} className={`absolute -right-16 -bottom-20 hidden sm:block ${t.ghost}`} />
-      <div className={`relative inline-flex w-fit items-center gap-3.5 px-4 py-3 sm:gap-4 sm:px-5 sm:py-3.5 ${t.badge}`}>
-        <BrandIcon name={program.icon} size={30} className="sm:hidden" />
-        <BrandIcon name={program.icon} size={38} className="hidden sm:inline-block" />
-        <span className="font-mono text-xl leading-none font-bold tracking-tight uppercase sm:text-[1.75rem]">{program.label}</span>
-      </div>
-      <div className="relative mt-10 grid items-end gap-10 sm:mt-16 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
-      {/* Container query: the title scales with its own column, so the longest word ("Certification", 13 mono chars) always fits */}
-      <div className="@container min-w-0">
-        <h3 id={`program-${program.id}`} className="font-mono text-[clamp(2rem,11cqi,5rem)] leading-[0.95] font-bold tracking-tight">
-          {program.title}
-        </h3>
-        <ul className="mt-7 flex flex-wrap gap-2" aria-label={`${program.title} topics`}>
-          {program.tags.map((tag) => (
-            <li key={tag} className={`border px-3 py-1.5 text-sm font-bold ${t.tag}`}>
-              {tag}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-7 max-w-[46ch] text-lg leading-relaxed sm:text-xl">{program.body}</p>
-      </div>
-      <div aria-hidden="true" className="relative w-full min-w-0 max-w-md lg:max-w-none">
-        <ProgramVisual id={program.id} />
-      </div>
+      <header className="flex h-14 items-stretch border-b border-grey-700 sm:h-16">
+        <GlyphTile id={program.glyph} color={program.color} className="aspect-square h-full shrink-0" />
+        <p className="flex flex-1 items-center border-l border-grey-700 px-4 font-mono text-sm text-paper sm:px-6">{program.label}</p>
+        <p className="flex items-center border-l border-grey-700 px-4 font-mono text-sm text-grey-300 tabular-nums sm:px-6">
+          {String(index + 1).padStart(2, "0")} / {String(programs.length).padStart(2, "0")}
+        </p>
+      </header>
+      <div className="grid flex-1 lg:grid-cols-[1.1fr_1fr]">
+        {/* Container query: the title scales with its own column, so the longest word ("Certification") always fits */}
+        <div className="@container flex min-w-0 flex-col justify-end p-6 sm:p-10 lg:p-12">
+          <h3 id={`program-${program.id}`} className="font-mono text-[clamp(2rem,10cqi,4.75rem)] leading-[1.05] text-paper">
+            {program.title}
+          </h3>
+          <ul className="mt-7 flex flex-wrap gap-2 font-mono text-xs sm:text-sm" aria-label={`${program.title} topics`}>
+            {program.tags.map((tag, i) => (
+              <li key={tag} className={i === 0 ? "px-3 py-2 text-black" : "border border-grey-500 px-3 py-2 text-paper"} style={i === 0 ? { backgroundColor: hex } : undefined}>
+                {tag}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-7 max-w-[46ch] text-lg leading-snug text-grey-300 sm:text-xl">{program.body}</p>
+        </div>
+        <div aria-hidden="true" className="flex min-w-0 items-center border-t border-grey-700 p-6 sm:p-10 lg:border-t-0 lg:border-l lg:p-12">
+          <ProgramVisual id={program.id} />
+        </div>
       </div>
     </article>
   );
 }
 
 export function Programs() {
-  const root = useRef<HTMLElement>(null);
+  const root = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
@@ -66,12 +61,11 @@ export function Programs() {
         cards.forEach((card, i) => {
           const inner = card.querySelector<HTMLElement>("[data-stack-inner]")!;
 
-          // Each card lands with a sticker tilt and settles flat
+          // Each card rises into place as it arrives (flat, like a slide)
           gsap.fromTo(
             inner,
-            { rotate: i % 2 ? 5 : -5, yPercent: 8 },
+            { yPercent: 10 },
             {
-              rotate: 0,
               yPercent: 0,
               ease: "none",
               scrollTrigger: { trigger: marks[i], start: "top bottom", end: "top top", scrub: true },
@@ -93,10 +87,11 @@ export function Programs() {
   );
 
   return (
-    <section ref={root} id="programs" aria-labelledby="programs-title" className="relative">
-      <div className="px-4 pt-28 pb-6 sm:px-8 lg:pt-40">
-        <h2 id="programs-title" className="max-w-5xl font-mono text-[clamp(2.5rem,7vw,7rem)] leading-[0.95] font-bold tracking-tight">
-          Four ways to <span className="text-accent">build</span> with us
+    <SectionFrame id="programs" topic="Programs" glyph="D1" color="blue" labelledBy="programs-title">
+      <div ref={root}>
+      <div className="px-4 pt-14 pb-6 sm:px-8 lg:px-12 lg:pt-20">
+        <h2 id="programs-title" className="max-w-5xl font-mono text-[clamp(2.25rem,6vw,6rem)] leading-[1.08] text-paper">
+          Four ways to <span className="bg-accent px-[0.15em] text-accent-ink">build</span> with us
         </h2>
       </div>
       <div>
@@ -105,17 +100,18 @@ export function Programs() {
           <div data-stack-mark aria-hidden="true" />
           <div
             data-stack-card
-            className="relative flex min-h-[100dvh] items-center justify-center px-4 py-10 sm:px-8 motion-safe:sticky motion-safe:top-0"
+            className="relative flex min-h-[100dvh] items-center justify-center px-4 py-10 sm:px-8 lg:px-12 motion-safe:sticky motion-safe:top-0"
             style={{ zIndex: i + 1 }}
           >
             <div data-stack-inner className="relative w-full max-w-6xl will-change-transform">
-              <ProgramCard program={program} />
-              <div data-stack-shade aria-hidden="true" className="pointer-events-none absolute inset-0 bg-grey-850 opacity-0" />
+              <ProgramCard program={program} index={i} />
+              <div data-stack-shade aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black opacity-0" />
             </div>
           </div>
           </Fragment>
         ))}
       </div>
-    </section>
+      </div>
+    </SectionFrame>
   );
 }

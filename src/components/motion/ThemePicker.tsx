@@ -48,9 +48,9 @@ export function ThemePicker() {
         aria-label="Site colour"
         inert={!open}
         data-open={open}
-        className="theme-panel bg-grey-800 p-3 shadow-[6px_6px_0_0_var(--accent)] outline outline-1 outline-grey-700"
+        className="theme-panel bg-black p-3 outline outline-1 outline-grey-700"
       >
-        <p className="mb-2 font-mono text-xs font-bold tracking-wide text-paper uppercase">Site colour</p>
+        <p className="mb-2 font-mono text-xs text-paper">Site colour</p>
         <ul className="grid grid-cols-3 gap-2">
           {PALETTE.map((c, i) => {
             const on = c.hex === base;
@@ -92,7 +92,7 @@ export function ThemePicker() {
           else sfx.open();
           setOpen(!open);
         }}
-        className="pressable group grid h-12 w-12 place-items-center bg-grey-800 shadow-[4px_4px_0_0_var(--accent)] outline outline-1 outline-grey-700 hover:bg-grey-700"
+        className="pressable group grid h-12 w-12 place-items-center bg-black outline outline-1 outline-grey-700 hover:outline-paper"
       >
         {/* 2x2 pixel palette: the current colour plus three others */}
         <span aria-hidden="true" className="grid grid-cols-2 gap-[3px] transition-transform duration-300 group-hover:rotate-90">
