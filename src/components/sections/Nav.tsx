@@ -181,11 +181,19 @@ export function Nav() {
               key={item.href}
               href={item.href}
               data-nav-link
-              className="nav-link pressable relative hidden items-center px-3 font-mono text-sm text-paper transition-colors aria-[current]:text-black sm:px-4 md:flex"
+              className="nav-link pressable relative hidden items-center px-2.5 font-mono text-sm text-paper transition-colors aria-[current]:text-black md:flex lg:px-4"
             >
               {item.label}
             </a>
           ))}
+          {/* The link-in-bio page (its own route, so it takes no part in the section marker) */}
+          <a
+            href="/links"
+            className="nav-link pressable relative hidden items-center gap-1.5 px-2.5 font-mono text-sm text-paper md:flex lg:px-4"
+          >
+            Links
+            <span aria-hidden="true" className="text-[0.7em] text-grey-300">↗</span>
+          </a>
           <a
             href={site.joinUrl}
             target="_blank"
@@ -225,6 +233,17 @@ export function Nav() {
               </a>
             </li>
           ))}
+          <li className="overflow-hidden">
+            <a
+              href="/links"
+              onClick={() => close(false)}
+              className="menu-link flex items-center justify-between border-b border-grey-700 py-3 font-mono text-[clamp(2.25rem,11vw,4rem)] leading-none text-paper hover:text-accent focus-visible:text-accent"
+              style={{ transitionDelay: open ? `${120 + nav.length * 60}ms` : "0ms" }}
+            >
+              Links
+              <span aria-hidden="true" className="text-[0.5em]">↗</span>
+            </a>
+          </li>
         </ul>
         <p className="mt-10 font-mono text-sm text-grey-300">
           Student Builder Group · BVCOE, New Delhi
