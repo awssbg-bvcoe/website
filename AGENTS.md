@@ -90,7 +90,7 @@ public/brand/builder/glyphs/*.svg  the 12 AWS Builder glyphs (A1..D3), official 
 public/brand/builder/weave.svg     the Builder weave mark; aws-logo.svg, aws-block.svg, aws-block-orange.svg: the tool's AWS logo variants
 public/brand/icons/*.svg       11 old SBG kit icons (white set; only the speaker is still used)
 public/brand/mark/chip.svg     program icon (the "chip"), white
-public/icons/*.png             192, 512 and maskable 512 PNG icons for the manifest (from src/app/icon.svg; maskable variant has the chip at 50% for the safe zone)
+public/icons/*.png             192, 512 and maskable 512 PNG icons for the manifest (the weave from src/app/icon.svg; maskable: the weave at 60% on black for the safe zone)
 public/brand/mark/aws.svg      AWS logo (smile), vector from the official SBG presentation template (ppt/media/image9.svg)
 public/brand/mark/bvp.png      Bharati Vidyapeeth crest (full colour, 375x180, trimmed, metadata stripped), from ~/projects/optica-website/public/college-logo.png
 db/migrations/*.sql            plain SQL migrations (001 links/clicks/sessions, 002 /links page columns), applied in name order by scripts/migrate.mjs (`pnpm db:migrate`)
@@ -112,8 +112,8 @@ src/app/
   not-found.tsx                404 page with the Packet run game (also reached via /press-start)
   opengraph-image.tsx          home OG image (uses src/lib/og.tsx)
   twitter-image.tsx            re-exports opengraph-image
-  icon.svg                     favicon: mint chip on Grey 850
-  apple-icon.png               180px home-screen icon (rendered from icon.svg with rsvg-convert)
+  icon.svg                     favicon: the Builder weave (copy of public/brand/builder/weave.svg)
+  apple-icon.png               180px home-screen icon (the weave, rendered from icon.svg with rsvg-convert)
   robots.ts / sitemap.ts       robots.txt (blocks /admin, /api/; blocks everything on non-production Vercel deploys) and image sitemap
   manifest.ts                  web app manifest (icons in public/icons/)
   llms.txt/route.ts            plain-text summary for AI search, built from site.ts/team.ts
@@ -165,9 +165,9 @@ src/components/
   sections/Heads.tsx           heads: draggable board (desktop), sticky sideways pass (mobile), the mechanics the core team used before 2026-11-26
   sections/Advisor.tsx         faculty advisor: tilted portrait + stamp, scrambled name, role, bio, credential tiles
   sections/Join.tsx            "Build with us" + join card
-  sections/Partner.tsx         sponsorship/collaboration: "Partner with us", mint partner pass (stats, barcode, mailto), four ways-to-collaborate tiles
-  sections/Footer.tsx          mint footer, marquee, legal line, 404 game link
-  links/LinksPage.tsx          /links UI: LINKS brand tiles, tapes, pixel rain, featured + regular cards with destination icons, QR pass (copy, share, PNG download), socials
+  sections/Partner.tsx         sponsorship/collaboration: "Partner with us", white Builder partner pass (stats, barcode, mailto), 2x2 hairline grid of ways to work together
+  sections/Footer.tsx          black closing slide: lockup band + glyph strip, marquee, link pills, legal line, 404 game link
+  links/LinksPage.tsx          /links UI: decoding "Links" title + glyph cluster, featured (white) + regular (hairline) cards with destination icons, white QR pass (copy, share, PNG download), socials
   warp/WarpRedirect.tsx        5s pixel hyperspace warp (canvas) + HUD, then location.replace
   game/PacketGame.tsx          canvas snake-style game with keyboard, swipe and d-pad
 ```
@@ -190,7 +190,7 @@ Order on `/`: Nav (fixed) > Hero (`#top`) > About (`#about`) > Programs (`#progr
 | Partner | Title + white Builder pass + hairline 2x2 grid, in a SectionFrame | Title chars rise in random order; the pass (AWS logo cell + weave + "Partner pass" band, real stats row, perforation, barcode with an accent scan line, black "Write to us →", the address scrambling on hover, LinkedIn fallback) rises in; ways to work together as a hairline 2x2 grid with glyph tiles turning on hover. Reduced motion: static | `site.contactEmail`, `partnerWays`, `stats` |
 | Footer | Black closing slide | Band with Back to top, the lockup and a 5-tile glyph strip; GSAP marquee "Learn. Build. Deploy. Scale." (velocity-driven, letters step up into the accent on hover); white email button and outlined mono pills (Partner with us, AWS Builder Center, Instagram, LinkedIn); legal line, "Made with <3 by Samyak Jain", the 404 game link; extra bottom/right padding for the floating buttons | `site.programUrl`, `site.socials`, `site.maker` |
 
-Each layout family appears once on the page. Do not add a second marquee-style element outside the hero tapes and footer without the user asking.
+Each layout family appears once on the page. Do not add a marquee-style element besides the footer's without the user asking.
 
 ---
 
@@ -286,8 +286,8 @@ Legal line in the footer: "AWS Student Builder Groups exist exclusively for educ
 - `globals.css` order: `@import "tailwindcss"` > `:root` tokens > `@theme inline` > base element rules > `@layer components { ... }` > preloader/reduced-motion rules.
 - **All custom classes go inside `@layer components`** (`.bg-pixel-grid`, `.text-outline`, `.brand-icon`, `.pressable`). Unlayered CSS beats Tailwind's layered utilities, so an unlayered `.brand-icon { display: inline-block }` silently overrode `hidden` (G6).
 - `html` and `body` have `overflow-x: clip`. Pinned ScrollTrigger sections are sized to `window.innerWidth` (which includes the scrollbar) and caused sideways scroll without it (G5). Use `clip`, not `hidden`, so `position: sticky/fixed` keep working.
-- z-index scale (CSS vars): `--z-content 1`, `--z-trail 40`, `--z-nav 50`, `--z-preloader 100`. Inside the hero (an `isolate` stacking context) local layers 0 to 5 are used: rain 0, tapes 1, stickers 3, card and CLI 4, headline + statement + CTAs + corners 5. The headline sits above the card; the `h1` is `pointer-events-none` and only the rows (`w-fit`) take the pointer, so the card stays clickable around the letters.
-- `.bg-pixel-grid` takes `--cell` for grid size (`[--cell:40px]`).
+- z-index scale (CSS vars): `--z-content 1`, `--z-trail 40`, `--z-nav 50`, `--z-preloader 100`. In the hero the copy sits at `z-[2]` and the mosaic at `z-[1]`.
+- `.bg-pixel-grid` (takes `--cell`) is legacy and no longer used on the site; grids are drawn as hairlines (borders or a `linear-gradient` background, as on the heads board). `.glyph` is the mask class for glyphs.
 - `.pressable` gives `scale(0.97)` on `:active`. GSAP inline transforms (magnetic buttons) override it while active; that is acceptable.
 
 ---
@@ -308,7 +308,7 @@ Legal line in the footer: "AWS Student Builder Groups exist exclusively for educ
 ### 9.2 Intro handoff
 
 1. Inline script in `<head>` sets `html[data-seen="1"]` when `sessionStorage["sbg-seen"]` exists; CSS hides `.preloader` then (and under reduced motion).
-2. `Preloader` marks the rest of `<body>` `inert`, plays: corners > chip > scrambled wordmark + 000 to 100 counter (waits for `document.fonts.ready`) > **"Press start" gate** > wipe up. The gate (user, 2026-11-29, so sound can play from the start: browsers only allow audio after a real press, and a scripted click does not count) shows a mint "Press start" button (blinking square, hard paper shadow, focused automatically, so Enter/Space work) and an "Enter without sound" link-button under it; the timeline pauses (`addPause`) until one is pressed. Press start turns sound on and plays `sfx.boot()` inside the press; Enter without sound stores `sbg-sound=off` (the speaker button can turn it back on). The overlay is a `role="dialog"` `aria-modal` named "AWS Student Builder Group" (decorative parts `aria-hidden`). If fonts stall, a 5s fallback jumps to the gate (it no longer skips the intro, because the gate needs a press). Shown only on the first visit in a browser session and never under reduced motion, as before.
+2. `Preloader` marks the rest of `<body>` `inert`, plays: a 3x3 Builder cluster (AWS logo cell, weave, four glyph tiles popping in) > the label "Student Builder Group" decoding + 000 to 100 counter (waits for `document.fonts.ready`) > **"Press start" gate** > wipe up. The gate (user, 2026-11-29, so sound can play from the start: browsers only allow audio after a real press, and a scripted click does not count) shows a mint "Press start" button (blinking square, hard paper shadow, focused automatically, so Enter/Space work) and an "Enter without sound" link-button under it; the timeline pauses (`addPause`) until one is pressed. Press start turns sound on and plays `sfx.boot()` inside the press; Enter without sound stores `sbg-sound=off` (the speaker button can turn it back on). The overlay is a `role="dialog"` `aria-modal` named "AWS Student Builder Group" (decorative parts `aria-hidden`). If fonts stall, a 5s fallback jumps to the gate (it no longer skips the intro, because the gate needs a press). Shown only on the first visit in a browser session and never under reduced motion, as before.
 3. `finishIntro()` (idempotent) clears `inert`, sets `html[data-intro-done="1"]`, stores the session flag and dispatches `PRELOADER_DONE` (`"sbg:preloader-done"`). It runs during the wipe after the gate and from the cleanup.
 4. Components wait with `whenIntroDone(cb)` (fires immediately if already done). `SmoothScroll` calls `lenis.stop()` until then.
 
@@ -358,7 +358,7 @@ The three.js voxel chip (`ChipScene.tsx`) and the `three` dependency were remove
 - Split text: use `aria: "none"` when an `sr-only` copy provides the name, or split a heading element itself (SplitText adds `aria-label` to the split element, which is invalid on a bare `span`).
 - Accessible names must contain the visible text (`label-content-name-mismatch`). Prefer no `aria-label` on links that already have visible text; hide parts visually with `sr-only`, not `display: none`.
 - Scrollable regions must be focusable (`tabIndex={0}`).
-- Decorative layers (`PixelRain`, tapes, stickers, CLI, trail, statement) are `aria-hidden`.
+- Decorative layers (glyph mosaics, glyph tiles, the weave, the trail, ghost numbers) are `aria-hidden` (ghost numbers are CSS `content`).
 - 404 game: the board is a focusable `role="application"` with an `sr-only` `role="status"` line. Keys only act when focus is on the game or on `body`, so links and buttons keep Enter/Space. D-pad buttons work via `onPointerDown` (touch latency) and `onClick` with `detail === 0` (keyboard and assistive tech). Starting a run moves focus to the board.
 - Contrast: body copy on brand blocks at full opacity only.
 
@@ -390,7 +390,7 @@ The three.js voxel chip (`ChipScene.tsx`) and the `three` dependency were remove
 - Share cards per route (added 2026-11-12, user asked for OG images for every route and every short link):
   | Route | Card |
   |---|---|
-  | `/` and every route without its own (admin) | `src/app/opengraph-image.tsx` ("Learn. Build. / Deploy. Scale.", mint) |
+  | `/` and every route without its own (admin) | `src/app/opengraph-image.tsx` ("Learn. Build. / Deploy. Scale.", orange) |
   | `/links` | `src/app/links/opengraph-image.tsx` ("Every link. / One tap.", purple) |
   | 404 / `/press-start` (any unknown path) | `/og/game` via `not-found.tsx` metadata ("Packet run. / Press start.", amber) |
   | `/{slug}` short links | `src/app/warp/[slug]/opengraph-image.tsx`: kicker = destination name (Google Forms, WhatsApp group, ...) or host; headline = the link's title (or `/slug`) wrapped to 3 lines of 18 chars at word boundaries, plus an "on {destination}" accent line when the title is one line and does not already name it; destination logo on a tilted paper tile in the accent colour (`accentFor`: Google purple, WhatsApp mint, Instagram magenta, AWS/LinkedIn/Discord/X blue, YouTube/Unstop/Devfolio/Luma amber, else mint); ended/unknown links get "This link / has ended." |
@@ -449,7 +449,7 @@ This repo deliberately uses the **club's** GitHub account, not the maintainer's 
 | Vercel project + domain | Not started | Club Vercel account |
 | 768px verification | Not done | |
 | Reduced-motion browser pass of the new hero | Not done | Logic is gated, but not visually verified |
-| Mid-range phone performance of the hero | Not measured | Pixel rain + three.js on real hardware |
+| Mid-range phone performance | Not measured | Glyph mosaics, team/heads holds and the dot-matrix canvas on real hardware |
 
 ### 16.1 Link shortener (as built)
 
@@ -510,6 +510,12 @@ Template:
 ```
 
 ### 17.2 Entries
+
+#### 2026-12-07: Builder favicon and app icons; reference sections updated
+- Agent/tool: Claude Code (Claude Opus 5.5)
+- Requested by user: part of the full AWS Builder rebuild.
+- Files changed: `src/app/icon.svg` (the weave instead of the mint chip), `src/app/apple-icon.png` (180px), `public/icons/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (the weave; maskable at 60% on black), rendered with rsvg-convert; `AGENTS.md` sections 2, 4, 5, 6, 8, 9.2, 9.4, 9.5, 10, 11, 13, 16 rewritten or corrected for the Builder system (earlier changelog entries keep the old wording as history).
+- Verified: icons checked visually.
 
 #### 2026-12-07: AWS Builder rebrand, phase 4: /links, warp, 404, admin, share cards
 - Agent/tool: Claude Code (Claude Opus 5.5), with three parallel sub-agents (one per area, each limited to its own files; the main session verified and integrated).
