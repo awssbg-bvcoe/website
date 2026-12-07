@@ -4,9 +4,11 @@ import { site } from "@/content/site";
 import { isNonProductionDeploy } from "@/lib/seo";
 import "./globals.css";
 
+// Amazon Ember Display: only for dense interface text (`font-ui`), so it is not preloaded
 const emberDisplay = localFont({
   variable: "--font-ember-display",
   display: "swap",
+  preload: false,
   src: [
     { path: "./fonts/ember-display-300.woff2", weight: "300", style: "normal" },
     { path: "./fonts/ember-display-500.woff2", weight: "500", style: "normal" },

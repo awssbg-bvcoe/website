@@ -12,9 +12,9 @@ import { siteOrigin } from "@/lib/site-origin";
 const fmt = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
 
 function status(link: LinkWithStats) {
-  if (!link.enabled) return { text: "Off", tone: "text-grey-300 border-grey-500" };
-  if (link.expires_at && new Date(link.expires_at) <= new Date()) return { text: "Expired", tone: "text-orange border-orange" };
-  return { text: "Live", tone: "text-accent border-accent" };
+  if (!link.enabled) return { text: "Off", tone: "border border-grey-500 text-grey-300" };
+  if (link.expires_at && new Date(link.expires_at) <= new Date()) return { text: "Expired", tone: "bg-orange text-black" };
+  return { text: "Live", tone: "bg-green text-black" };
 }
 
 async function Dashboard() {
@@ -29,25 +29,25 @@ async function Dashboard() {
       <AdminHeader login={admin} />
       <main id="main" className="mx-auto max-w-6xl px-4 py-10 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <h1 className="font-mono text-4xl font-bold tracking-tight sm:text-5xl">Short links</h1>
+          <h1 className="font-mono text-4xl sm:text-5xl">Short links</h1>
           <dl className="flex gap-8 font-mono">
             <div>
-              <dt className="text-xs text-grey-300 uppercase">Links</dt>
-              <dd className="text-3xl font-bold">{links.length}</dd>
+              <dt className="text-xs text-grey-300">Links</dt>
+              <dd className="text-3xl">{links.length}</dd>
             </div>
             <div>
-              <dt className="text-xs text-grey-300 uppercase">Clicks, 7 days</dt>
-              <dd className="text-3xl font-bold text-accent">{totals.week.toLocaleString("en-IN")}</dd>
+              <dt className="text-xs text-grey-300">Clicks, 7 days</dt>
+              <dd className="text-3xl text-accent">{totals.week.toLocaleString("en-IN")}</dd>
             </div>
             <div>
-              <dt className="text-xs text-grey-300 uppercase">All time</dt>
-              <dd className="text-3xl font-bold">{totals.all.toLocaleString("en-IN")}</dd>
+              <dt className="text-xs text-grey-300">All time</dt>
+              <dd className="text-3xl">{totals.all.toLocaleString("en-IN")}</dd>
             </div>
           </dl>
         </div>
 
         <section aria-labelledby="new-link" className="mt-10 bg-grey-850 p-6 outline outline-1 outline-grey-700 sm:p-8">
-          <h2 id="new-link" className="mb-6 font-mono text-xl font-bold">
+          <h2 id="new-link" className="mb-6 font-mono text-xl">
             New link
           </h2>
           <LinkForm origin={origin} />
@@ -55,10 +55,10 @@ async function Dashboard() {
 
         <section aria-labelledby="page-order" className="mt-10 bg-grey-850 p-6 outline outline-1 outline-grey-700 sm:p-8">
           <div className="flex flex-wrap items-baseline justify-between gap-4">
-            <h2 id="page-order" className="font-mono text-xl font-bold">
-              On <span className="text-accent">/links</span>
+            <h2 id="page-order" className="font-mono text-xl">
+              On <span className="bg-accent px-1 text-accent-ink">/links</span>
             </h2>
-            <a href="/links" target="_blank" rel="noopener" className="link-draw text-sm font-bold [--u-bottom:-2px] [--u-inset:0]">
+            <a href="/links" target="_blank" rel="noopener" className="link-draw text-sm [--u-bottom:-2px] [--u-inset:0]">
               Open the page<span className="sr-only"> (opens in a new tab)</span>
             </a>
           </div>
@@ -73,10 +73,10 @@ async function Dashboard() {
                 const canDown = Boolean(next && next.featured === l.featured);
                 const live = l.enabled && (!l.expires_at || new Date(l.expires_at) > new Date());
                 return (
-                  <li key={l.id} className="flex items-center gap-3 bg-grey-800 py-2 pr-2 pl-4">
+                  <li key={l.id} className="flex items-center gap-3 border border-grey-700 py-2 pr-2 pl-4">
                     <span className="w-6 font-mono text-sm text-grey-300">{String(i + 1).padStart(2, "0")}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-bold">{l.title}</span>
+                      <span className="block truncate">{l.title}</span>
                       <span className="block truncate font-mono text-xs text-grey-300">
                         /{l.slug}
                         {l.featured && <span className="ml-2 text-accent">featured</span>}
@@ -90,7 +90,7 @@ async function Dashboard() {
                         <button
                           type="submit"
                           disabled={dir === "up" ? !canUp : !canDown}
-                          className="pressable grid size-11 place-items-center border border-grey-500 font-mono font-bold hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-30"
+                          className="pressable grid size-11 place-items-center border border-grey-500 font-mono hover:border-paper hover:bg-paper hover:text-black disabled:pointer-events-none disabled:opacity-30"
                         >
                           <span aria-hidden="true">{dir === "up" ? "\u2191" : "\u2193"}</span>
                           <span className="sr-only">
@@ -123,11 +123,11 @@ async function Dashboard() {
                   <li key={link.id} className="grid gap-4 bg-grey-850 p-5 outline outline-1 outline-grey-700 md:grid-cols-[1fr_auto] md:items-center">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-3">
-                        <Link href={`/admin/links/${link.id}`} className="link-draw font-mono text-lg font-bold text-paper [--u-bottom:-2px] [--u-inset:0]">
+                        <Link href={`/admin/links/${link.id}`} className="link-draw font-mono text-lg text-paper [--u-bottom:-2px] [--u-inset:0]">
                           {host}/{link.slug}
                         </Link>
-                        <span className={`border px-2 py-0.5 text-xs font-bold uppercase ${st.tone}`}>{st.text}</span>
-                        {link.listed && <span className="bg-purple px-2 py-0.5 text-xs font-bold text-grey-850 uppercase">{link.featured ? "Featured on /links" : "On /links"}</span>}
+                        <span className={`px-2 py-1 font-mono text-xs ${st.tone}`}>{st.text}</span>
+                        {link.listed && <span className="bg-purple px-2 py-1 font-mono text-xs text-black">{link.featured ? "Featured on /links" : "On /links"}</span>}
                       </div>
                       <p className="mt-1 truncate text-sm text-grey-300" title={link.url}>
                         {link.url}
@@ -136,7 +136,7 @@ async function Dashboard() {
                     </div>
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                       <p className="font-mono text-sm">
-                        <span className="text-xl font-bold text-paper">{link.last7}</span> <span className="text-grey-300">7d</span>
+                        <span className="text-xl text-paper">{link.last7}</span> <span className="text-grey-300">7d</span>
                         <span className="mx-2 text-grey-500">/</span>
                         <span className="text-paper">{link.total}</span> <span className="text-grey-300">total</span>
                       </p>
@@ -145,7 +145,7 @@ async function Dashboard() {
                         <CopyButton text={short} />
                         <form action={toggleLinkAction}>
                           <input type="hidden" name="id" value={link.id} />
-                          <button type="submit" className="pressable inline-flex h-11 items-center border border-grey-500 px-3 text-xs font-bold uppercase hover:border-paper">
+                          <button type="submit" className="pressable inline-flex h-11 items-center gap-2 border border-grey-500 px-3 font-mono text-xs text-paper hover:border-paper hover:bg-paper hover:text-black">
                             {link.enabled ? "Turn off" : "Turn on"}
                           </button>
                         </form>
@@ -153,11 +153,11 @@ async function Dashboard() {
                           href={`/warp/${link.slug}?preview`}
                           target="_blank"
                           rel="noopener"
-                          className="pressable inline-flex h-11 items-center border border-grey-500 px-3 text-xs font-bold uppercase hover:border-accent hover:text-accent"
+                          className="pressable inline-flex h-11 items-center gap-2 border border-grey-500 px-3 font-mono text-xs text-paper hover:border-paper hover:bg-paper hover:text-black"
                         >
                           Preview<span className="sr-only"> the warp page for /{link.slug} (opens in a new tab)</span>
                         </a>
-                        <Link href={`/admin/links/${link.id}`} className="pressable inline-flex h-11 items-center bg-grey-700 px-3 text-xs font-bold uppercase hover:bg-accent hover:text-accent-ink">
+                        <Link href={`/admin/links/${link.id}`} className="pressable inline-flex h-11 items-center gap-2 bg-paper px-3 font-mono text-xs text-black hover:bg-accent hover:text-accent-ink">
                           Stats and edit
                         </Link>
                       </div>

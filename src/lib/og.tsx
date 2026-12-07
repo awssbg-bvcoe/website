@@ -4,203 +4,205 @@ import { ImageResponse } from "next/og";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
+/** AWS Builder palette (from the Builder design tool) */
 const C = {
   bg: "#000000",
-  panel: "#141418",
-  line: "rgba(169,180,192,0.14)",
+  line: "#3a3a40",
   paper: "#FFFFFF",
   grey: "#A3A3AD",
-  green: "#6EE750",
   ink: "#000000",
   orange: "#FF6200",
+  pink: "#FF4D8B",
   purple: "#B052FF",
   blue: "#0578FF",
-  pink: "#FF4D8B",
+  green: "#6EE750",
 };
 
 export type OgAccent = "green" | "orange" | "purple" | "blue" | "pink";
 
-/** Program icon on its native 9x9 grid (same cells as the 3D hero chip). */
-function chipCells() {
-  const cells: [number, number][] = [];
-  for (let i = 2; i <= 6; i++) cells.push([i, 1], [i, 7], [1, i], [7, i]);
-  for (const i of [2, 4, 6]) cells.push([i, 0], [i, 8], [0, i], [8, i]);
-  return cells;
-}
+const BRIGHTS = [C.orange, C.pink, C.purple, C.blue, C.green];
+const GLYPHS = ["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "C3", "D1", "D2", "D3"];
 
-const CELL = 70; // background grid cell, matches the kit's banner rhythm
+/** Layout cell: header band, gutter column and bottom band are one cell each (as in the Builder templates). */
+const U = 90;
+const W = OG_SIZE.width;
+const H = OG_SIZE.height;
+
+const dataUri = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 
 async function fonts() {
   const dir = join(process.cwd(), "src/assets/og");
-  const [mono, display500, display700] = await Promise.all([
-    readFile(join(dir, "ember-mono-700.ttf")),
-    readFile(join(dir, "ember-display-500.ttf")),
-    readFile(join(dir, "ember-display-700.ttf")),
-  ]);
+  const [mono, sans] = await Promise.all([readFile(join(dir, "ember-modern-mono-400.ttf")), readFile(join(dir, "ember-modern-display-400.ttf"))]);
   return [
-    { name: "Ember Mono", data: mono, weight: 700 as const, style: "normal" as const },
-    { name: "Ember", data: display500, weight: 500 as const, style: "normal" as const },
-    { name: "Ember", data: display700, weight: 700 as const, style: "normal" as const },
+    { name: "Ember Modern Mono", data: mono, weight: 400 as const, style: "normal" as const },
+    { name: "Ember Modern Display", data: sans, weight: 400 as const, style: "normal" as const },
   ];
 }
 
-/** AWS logo from the official SBG template, recoloured single-colour paper (never redrawn). */
-async function awsLogo() {
-  const svg = await readFile(join(process.cwd(), "public/brand/mark/aws.svg"), "utf8");
-  // Drop the template's theme stylesheet and class (its fill overrides attributes), then set one fill
-  const paper = svg
-    .replace(/<style>[\s\S]*?<\/style>/g, "")
-    .replace(/\sclass="[^"]*"/g, "")
-    .replace(/fill="#[0-9A-Fa-f]{6}"/g, `fill="${C.paper}"`);
-  return `data:image/svg+xml;base64,${Buffer.from(paper).toString("base64")}`;
+/** Official Builder artwork: AWS logo (white wordmark, orange smile), the weave, and the 12 glyphs (black). */
+async function art() {
+  const dir = join(process.cwd(), "public/brand/builder");
+  const [aws, weave, ...glyphs] = await Promise.all([
+    readFile(join(dir, "aws-logo.svg"), "utf8"),
+    readFile(join(dir, "weave.svg"), "utf8"),
+    ...GLYPHS.map((g) => readFile(join(dir, "glyphs", `${g}.svg`), "utf8")),
+  ]);
+  return {
+    aws: dataUri(aws.replaceAll("currentColor", C.paper)),
+    weave: dataUri(weave),
+    glyphs: glyphs.map((g) => dataUri(g.replace("<svg ", '<svg width="150" height="150" '))),
+  };
 }
 
-const AWS_RATIO = 300.73 / 179.82;
+/** Small stable hash so each card picks its own glyphs and colours (same text, same card). */
+function hash(s: string) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
 
 /**
- * Shared Open Graph card: brand pixel grid, a stepped block staircase in the
- * route's accent, a big pixel chip and mono display type.
- * `lines` are the headline rows (max 3, short); the second row is set in the accent.
+ * Shared Open Graph card in the AWS Builder system, after the Builder tool's LinkedIn "Event" and
+ * "Headline and image" templates: black canvas; hairlines rule off a header band, a gutter column and
+ * a bottom band; the kicker on a bright chip; an Ember Modern Mono headline; a cluster of glyph tiles
+ * on the right (or the destination's logo on a white tile, for short links); and the sign-off band:
+ * AWS logo, weave, "Student Builder Group" and the place.
+ * `lines` are the headline rows (max 3, short). With exactly two rows the second sits on the accent chip.
  */
 export async function renderOg({
   lines,
   kicker,
-  accent = "green",
-  footer = "AWS Student Builder Group",
+  accent = "orange",
+  footer = "Student Builder Group",
   icon = null,
 }: {
   lines: string[];
   kicker: string;
   accent?: OgAccent;
   footer?: string;
-  /** Destination logo (PNG/JPEG/SVG data URI) shown on a tilted paper tile instead of the pixel chip */
+  /** Destination logo (PNG/JPEG/SVG data URI) shown on a white tile in place of the glyph cluster */
   icon?: string | null;
 }) {
   const a = C[accent];
-  const longest = Math.max(...lines.map((l) => l.length));
-  // Mono glyphs are ~0.62em wide; fit the longest row inside ~640px
-  const size = Math.min(104, Math.floor(640 / (longest * 0.62)));
-  const chip = chipCells();
-  const px = 26;
-  const [fontData, aws] = await Promise.all([fonts(), awsLogo()]);
-  const awsH = 52;
+  const rows = lines.slice(0, 3);
+  const longest = Math.max(...rows.map((l) => l.length));
+  // Ember Modern Mono advance is about 0.6em; keep the longest row (plus the chip's 0.3em padding) inside ~600px
+  const size = Math.min(86, Math.floor(600 / ((longest + 0.5) * 0.62)));
+  const [fontData, { aws, weave, glyphs }] = await Promise.all([fonts(), art()]);
 
-  // Stepped blocks (cols, rows in grid units) echoing the kit's banner/backgrounds
-  const blocks: { c: number; r: number; w: number; h: number; color: string }[] = [
-    { c: 15, r: 0, w: 2, h: 1, color: a },
-    { c: 13, r: 1, w: 1, h: 1, color: C.purple },
-    { c: 16, r: 1, w: 1, h: 2, color: a },
-    { c: 14, r: 7, w: 3, h: 2, color: a },
-    { c: 11, r: 8, w: 1, h: 1, color: C.orange },
-  ];
+  // Pick glyphs and colours for this card (k * 2 steps through the five brights, so neighbours differ)
+  const seed = hash(kicker + rows.join("|"));
+  const pick = (k: number) => ({ g: glyphs[(seed + k * 7) % glyphs.length], c: BRIGHTS[((seed >>> 3) + k * 2) % BRIGHTS.length] });
+  // Tile cells on the U grid, counted from the right edge (col 1 = rightmost) and from the header band (row 1)
+  const cells: [number, number][] = icon
+    ? [
+        [1, 1],
+        [5, 1],
+        [1, 3],
+        [2, 4],
+        [4, 4],
+      ]
+    : [
+        [1, 1],
+        [2, 1],
+        [3, 1],
+        [1, 2],
+        [2, 2],
+        [3, 2],
+        [4, 2],
+        [1, 3],
+        [2, 3],
+        [1, 4],
+        [3, 4],
+      ];
+  const tiles = cells.map(([col, row], k) => ({ x: W - col * U, y: row * U, ...pick(k) }));
+
+  const hairline = { position: "absolute" as const, backgroundColor: C.line, display: "flex" };
 
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          position: "relative",
-          backgroundColor: C.bg,
-          backgroundImage: `linear-gradient(to right, ${C.line} 1px, transparent 1px), linear-gradient(to bottom, ${C.line} 1px, transparent 1px)`,
-          backgroundSize: `${CELL}px ${CELL}px`,
-          fontFamily: "Ember",
-          color: C.paper,
-        }}
-      >
-        {blocks.map((b, i) => (
-          <div
-            key={i}
-            style={{
-              position: "absolute",
-              left: b.c * CELL,
-              top: b.r * CELL,
-              width: b.w * CELL,
-              height: b.h * CELL,
-              backgroundColor: b.color,
-              display: "flex",
-            }}
-          />
+      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", backgroundColor: C.bg, fontFamily: "Ember Modern Display", color: C.paper }}>
+        {/* Hairlines: header band, bottom band, gutter column */}
+        <div style={{ ...hairline, left: 0, top: U, width: W, height: 1 }} />
+        <div style={{ ...hairline, left: 0, top: H - U, width: W, height: 1 }} />
+        <div style={{ ...hairline, left: U, top: 0, width: 1, height: H }} />
+
+        {/* Header band: a glyph tile in the gutter cell, then the kicker chip */}
+        <div style={{ position: "absolute", left: 0, top: 0, width: U, height: U, backgroundColor: a, display: "flex" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={glyphs[seed % glyphs.length]} alt="" width={U} height={U} />
+        </div>
+        <div style={{ position: "absolute", left: U + 40, top: 0, height: U, display: "flex", alignItems: "center" }}>
+          <div style={{ display: "flex", backgroundColor: a, color: C.ink, padding: "10px 16px", fontFamily: "Ember Modern Mono", fontSize: 22 }}>{kicker}</div>
+        </div>
+
+        {/* Glyph cluster on the right */}
+        {tiles.map((t, i) => (
+          <div key={i} style={{ position: "absolute", left: t.x, top: t.y, width: U, height: U, backgroundColor: t.c, display: "flex" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={t.g} alt="" width={U} height={U} />
+          </div>
         ))}
 
-        {icon ? (
-          /* Destination logo on a paper tile with the accent's hard shadow, tilted like the site's stickers */
+        {icon && (
+          /* Destination logo on a white tile, three cells square */
           <div
             style={{
               position: "absolute",
-              right: 110,
-              top: 190,
-              width: 250,
-              height: 250,
+              left: W - 4 * U,
+              top: U,
+              width: 3 * U,
+              height: 3 * U,
               backgroundColor: C.paper,
-              boxShadow: `14px 14px 0 0 ${a}`,
-              transform: "rotate(-6deg)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={icon} alt="" width={156} height={156} style={{ objectFit: "contain" }} />
-          </div>
-        ) : (
-          /* Pixel chip, slightly tilted like the sticker cards on the site */
-          <div
-            style={{
-              position: "absolute",
-              right: 92,
-              top: 176,
-              width: px * 9 + 48,
-              height: px * 9 + 48,
-              backgroundColor: C.panel,
-              border: `2px solid ${C.line}`,
-              transform: "rotate(-6deg)",
-              display: "flex",
-            }}
-          >
-            {chip.map(([c, r]) => (
-              <div
-                key={`${c}-${r}`}
-                style={{
-                  position: "absolute",
-                  left: 24 + c * px,
-                  top: 24 + r * px,
-                  width: px - 2,
-                  height: px - 2,
-                  backgroundColor: a,
-                  display: "flex",
-                }}
-              />
-            ))}
+            <img src={icon} alt="" width={160} height={160} style={{ objectFit: "contain" }} />
           </div>
         )}
 
-        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "56px 64px", width: "100%" }}>
-          {/* Top row: AWS logo, thin divider, kicker (logo first, as on the kit banner) */}
-          <div style={{ display: "flex", alignItems: "center" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={aws} alt="AWS" width={Math.round(awsH * AWS_RATIO)} height={awsH} style={{ display: "flex" }} />
-            <div style={{ display: "flex", width: 2, height: 48, backgroundColor: C.grey, opacity: 0.5, marginLeft: 26, marginRight: 26 }} />
-            <div style={{ display: "flex", backgroundColor: a, color: C.ink, padding: "8px 14px", fontSize: 22, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase" }}>
-              {kicker}
-            </div>
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", fontFamily: "Ember Mono", fontWeight: 700, fontSize: size, lineHeight: 0.98, letterSpacing: -2 }}>
-            {lines.slice(0, 3).map((line, i) => (
-              <div key={i} style={{ display: "flex", color: i === 1 ? a : C.paper }}>
+        {/* Headline */}
+        <div
+          style={{
+            position: "absolute",
+            left: U + 40,
+            top: U,
+            height: H - 2 * U,
+            width: W - U - 40 - 5 * U,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            fontFamily: "Ember Modern Mono",
+            fontSize: size,
+            lineHeight: 1.15,
+          }}
+        >
+          {rows.map((line, i) =>
+            rows.length === 2 && i === 1 ? (
+              <div key={i} style={{ display: "flex" }}>
+                <div style={{ display: "flex", backgroundColor: a, color: C.ink, padding: "0 0.15em", whiteSpace: "nowrap" }}>{line}</div>
+              </div>
+            ) : (
+              <div key={i} style={{ display: "flex", color: C.paper }}>
                 {line}
               </div>
-            ))}
-          </div>
+            ),
+          )}
+        </div>
 
-          <div style={{ display: "flex", flexDirection: "column", fontFamily: "Ember Mono", fontWeight: 700 }}>
-            <div style={{ display: "flex", fontSize: 28 }}>{footer}</div>
-            <div style={{ display: "flex", fontSize: 20, color: C.grey, marginTop: 6 }}>
-              at Bharati Vidyapeeth&apos;s College of Engineering, New Delhi
-            </div>
-          </div>
+        {/* Sign-off band: AWS logo cell, weave, label and place */}
+        <div style={{ position: "absolute", left: 0, top: H - U, width: U, height: U, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={aws} alt="AWS" width={58} height={35} />
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={weave} alt="" width={U} height={U} style={{ position: "absolute", left: U + 1, top: H - U + 1 }} />
+        <div style={{ position: "absolute", left: 2 * U + 28, top: H - U, height: U, display: "flex", flexDirection: "column", justifyContent: "center", fontFamily: "Ember Modern Mono" }}>
+          <div style={{ display: "flex", fontSize: 24, color: C.paper }}>{footer}</div>
+          <div style={{ display: "flex", fontSize: 18, color: C.grey, marginTop: 4 }}>BVCOE, New Delhi</div>
         </div>
       </div>
     ),

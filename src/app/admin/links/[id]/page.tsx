@@ -38,20 +38,20 @@ async function LinkDetail({ params }: { params: PageProps<"/admin/links/[id]">["
           All links
         </Link>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-          <h1 className="font-mono text-3xl font-bold tracking-tight break-all sm:text-4xl">/{link.slug}</h1>
+          <h1 className="font-mono text-3xl break-all sm:text-4xl">/{link.slug}</h1>
           <div className="flex flex-wrap gap-2">
             <CopyButton text={short} label="Copy link" />
             <a
               href={`/warp/${link.slug}?preview`}
               target="_blank"
               rel="noopener"
-              className="pressable inline-flex h-11 items-center bg-grey-700 px-4 text-sm font-bold uppercase hover:bg-accent hover:text-accent-ink"
+              className="pressable inline-flex h-11 items-center gap-2 bg-paper px-4 font-mono text-sm text-black hover:bg-accent hover:text-accent-ink"
             >
               Preview warp<span className="sr-only"> (opens in a new tab)</span>
             </a>
             <form action={toggleLinkAction}>
               <input type="hidden" name="id" value={link.id} />
-              <button type="submit" className="pressable inline-flex h-11 items-center border border-grey-500 px-4 text-sm font-bold uppercase hover:border-paper">
+              <button type="submit" className="pressable inline-flex h-11 items-center gap-2 border border-grey-500 px-4 font-mono text-sm text-paper hover:border-paper hover:bg-paper hover:text-black">
                 {link.enabled ? "Turn off" : "Turn on"}
               </button>
             </form>
@@ -75,14 +75,14 @@ async function LinkDetail({ params }: { params: PageProps<"/admin/links/[id]">["
           </section>
 
           <section aria-labelledby="qr" className="bg-grey-850 p-6 outline outline-1 outline-grey-700">
-            <h2 id="qr" className="font-mono text-lg font-bold">
+            <h2 id="qr" className="font-mono text-lg">
               QR code
             </h2>
             <div className="mt-4 bg-paper p-3 [&_svg]:h-auto [&_svg]:w-full" role="img" aria-label={`QR code for ${short}`} dangerouslySetInnerHTML={{ __html: qr }} />
             <a
               href={`/api/admin/qr/${link.slug}`}
               download={`${link.slug}-qr.svg`}
-              className="pressable mt-4 flex h-11 items-center justify-center bg-accent px-4 text-sm font-bold text-accent-ink uppercase hover:bg-paper"
+              className="pressable mt-4 flex h-11 items-center justify-center bg-paper px-4 font-mono text-sm text-black hover:bg-accent hover:text-accent-ink"
             >
               Download SVG
             </a>
@@ -90,7 +90,7 @@ async function LinkDetail({ params }: { params: PageProps<"/admin/links/[id]">["
         </div>
 
         <section aria-labelledby="edit" className="mt-6 bg-grey-850 p-6 outline outline-1 outline-grey-700 sm:p-8">
-          <h2 id="edit" className="mb-6 font-mono text-xl font-bold">
+          <h2 id="edit" className="mb-6 font-mono text-xl">
             Edit
           </h2>
           <LinkForm

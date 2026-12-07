@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { BRIGHT_HEX, BRIGHTS, GLYPHS, type Bright, type GlyphId } from "@/components/builder/Glyph";
+import { getAccent } from "@/lib/accent";
 import { sfx } from "@/lib/sound";
 
 const COLS = 21;
@@ -19,10 +21,18 @@ const KEYS: Record<string, Dir> = {
   ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right",
 };
 
-// Program icon cells (9x9) drawn as the pickup, scaled into one game cell
-const CHIP: [number, number][] = [];
-for (let i = 2; i <= 6; i++) CHIP.push([i, 1], [i, 7], [1, i], [7, i]);
-for (const i of [2, 4, 6]) CHIP.push([i, 0], [i, 8], [0, i], [8, i]);
+// The pickup is a Builder glyph tile; glyph images are loaded once per page
+const glyphImages = new Map<GlyphId, HTMLImageElement>();
+function glyphImage(id: GlyphId) {
+  let img = glyphImages.get(id);
+  if (!img) {
+    img = new Image();
+    img.src = `/brand/builder/glyphs/${id}.svg`;
+    glyphImages.set(id, img);
+  }
+  return img;
+}
+const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
 
 const BEST_EVENT = "sbg-packet-best";
 
@@ -55,6 +65,8 @@ export function PacketGame() {
     dir: "right" as Dir,
     queue: [] as Dir[],
     food: { x: 0, y: 0 } as Pt,
+    foodGlyph: "C1" as GlyphId,
+    foodColor: "orange" as Bright,
     speed: START_SPEED,
     acc: 0,
     last: 0,
@@ -73,6 +85,8 @@ export function PacketGame() {
       for (let x = 0; x < COLS; x++) if (!s.snake.some((p) => p.x === x && p.y === y)) free.push({ x, y });
     if (free.length === 0) return false;
     s.food = free[Math.floor(Math.random() * free.length)];
+    s.foodGlyph = pick(GLYPHS);
+    s.foodColor = pick(BRIGHTS);
     return true;
   }, []);
 
@@ -85,7 +99,7 @@ export function PacketGame() {
 
     ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, c.width, c.height);
-    ctx.strokeStyle = "rgba(169,180,192,0.12)";
+    ctx.strokeStyle = "rgba(255,255,255,0.07)";
     ctx.lineWidth = 1;
     for (let x = 1; x < COLS; x++) {
       ctx.beginPath();
@@ -100,14 +114,17 @@ export function PacketGame() {
       ctx.stroke();
     }
 
-    // Chip pickup
-    const u = cell / 11;
-    ctx.fillStyle = "#FF6200";
-    for (const [cx, cy] of CHIP) ctx.fillRect(s.food.x * cell + u + cx * u, s.food.y * cell + u + cy * u, u, u);
+    // Pickup: a glyph tile in a Builder bright
+    const fx = s.food.x * cell, fy = s.food.y * cell;
+    ctx.fillStyle = BRIGHT_HEX[s.foodColor];
+    ctx.fillRect(fx + 1, fy + 1, cell - 2, cell - 2);
+    const img = glyphImage(s.foodGlyph);
+    if (img.complete && img.naturalWidth) ctx.drawImage(img, fx + 1, fy + 1, cell - 2, cell - 2);
 
-    // Packet trail
+    // Packet trail: white head, accent body
+    const accent = getAccent();
     s.snake.forEach((p, i) => {
-      ctx.fillStyle = i === 0 ? "#FFFFFF" : "#FF6200";
+      ctx.fillStyle = i === 0 ? "#FFFFFF" : accent;
       const inset = i === 0 ? 1 : 2;
       ctx.fillRect(p.x * cell + inset, p.y * cell + inset, cell - inset * 2, cell - inset * 2);
     });
@@ -205,6 +222,14 @@ export function PacketGame() {
     if (d !== lastQueued && d !== OPPOSITE[lastQueued] && s.queue.length < 3) s.queue.push(d);
   }, []);
 
+  // Load every glyph once and redraw as each arrives, so the first pickup is never blank
+  useEffect(() => {
+    const imgs = GLYPHS.map(glyphImage);
+    const redraw = () => draw();
+    imgs.forEach((img) => img.addEventListener("load", redraw));
+    return () => imgs.forEach((img) => img.removeEventListener("load", redraw));
+  }, [draw]);
+
   // Size the canvas to its box at device resolution
   useEffect(() => {
     const c = canvas.current;
@@ -292,7 +317,7 @@ export function PacketGame() {
         if (state.current.phase !== "playing") start();
         turn(d);
       }}
-      className={`pressable grid size-14 place-items-center bg-grey-800 font-mono text-xl text-accent outline outline-1 outline-grey-700 active:bg-grey-700 ${area}`}
+      className={`pressable grid size-14 place-items-center bg-black font-mono text-xl text-paper outline outline-1 -outline-offset-1 outline-grey-700 active:bg-paper active:text-black ${area}`}
     >
       <span aria-hidden="true">{{ up: "↑", down: "↓", left: "←", right: "→" }[d]}</span>
     </button>
@@ -300,12 +325,13 @@ export function PacketGame() {
 
   return (
     <div className="w-full">
-      <div className="mb-3 flex items-end justify-between font-mono text-sm">
-        <p>
-          Deployed <span className="text-accent tabular-nums">{String(score).padStart(3, "0")}</span>
+      {/* HUD band, as on a Builder slide header */}
+      <div className="flex h-12 items-stretch border border-b-0 border-grey-700 font-mono text-sm">
+        <p className="flex flex-1 items-center gap-2 px-4">
+          Deployed <span className="bg-accent px-1.5 py-0.5 text-accent-ink tabular-nums">{String(score).padStart(3, "0")}</span>
         </p>
-        <p className="text-grey-300">
-          Best <span className="tabular-nums">{String(best).padStart(3, "0")}</span>
+        <p className="flex items-center gap-2 border-l border-grey-700 px-4 text-grey-300">
+          Best <span className="text-paper tabular-nums">{String(best).padStart(3, "0")}</span>
         </p>
       </div>
       <div
@@ -325,9 +351,9 @@ export function PacketGame() {
           {phase === "over" ? `Build failed. You deployed ${score}.` : phase === "playing" ? "Game running." : "Ready."}
         </p>
         {phase !== "playing" && (
-          <div className="absolute inset-0 grid place-items-center bg-grey-850/80 p-6 text-center">
+          <div className="absolute inset-0 grid place-items-center bg-black/80 p-6 text-center">
             <div>
-              <p className="font-mono text-2xl font-bold sm:text-3xl">{phase === "over" ? "Build failed." : "Packet run"}</p>
+              <p className="font-mono text-2xl sm:text-3xl">{phase === "over" ? "Build failed." : "Packet run"}</p>
               <p className="mx-auto mt-3 max-w-[34ch] text-grey-300">
                 {phase === "over"
                   ? `You deployed ${score} ${score === 1 ? "chip" : "chips"}. Try again?`
@@ -336,8 +362,11 @@ export function PacketGame() {
               <button
                 type="button"
                 onClick={start}
-                className="pressable mt-6 inline-flex h-12 items-center bg-accent px-6 font-bold text-accent-ink uppercase hover:bg-paper"
+                className="pressable group mt-6 inline-flex h-12 items-center gap-3 bg-paper px-5 font-mono text-sm text-black hover:bg-accent hover:text-accent-ink"
               >
+                <span aria-hidden="true" className="text-[0.7em]">
+                  ▶
+                </span>
                 {phase === "over" ? "Redeploy" : "Press start"}
               </button>
             </div>

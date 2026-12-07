@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { BrandIcon } from "@/components/brand/BrandIcon";
 import { Lockup } from "@/components/brand/Lockup";
-import { PixelRain } from "@/components/hero/PixelRain";
-import { Tapes } from "@/components/hero/Tapes";
+import { AwsLogo } from "@/components/builder/AwsLogo";
+import { BRIGHT_HEX, BRIGHTS, GLYPHS, GlyphTile, type Bright } from "@/components/builder/Glyph";
+import { GlyphMosaic } from "@/components/builder/GlyphMosaic";
+import { Weave } from "@/components/builder/Weave";
 import { PixelTrail } from "@/components/motion/PixelTrail";
 import { SoundFx } from "@/components/motion/SoundFx";
 import { Music } from "@/components/motion/Music";
@@ -24,27 +25,9 @@ export type PageLinkCard = {
   icon: string;
 };
 
-// The title: one solid brand block per letter, as on the kit's banner
-const LETTERS = [
-  { ch: "L", tile: "bg-accent text-accent-ink", rot: -6 },
-  { ch: "I", tile: "bg-purple text-grey-850", rot: 4 },
-  { ch: "N", tile: "bg-orange text-grey-850", rot: -3 },
-  { ch: "K", tile: "bg-blue text-grey-850", rot: 5 },
-  { ch: "S", tile: "bg-pink text-grey-850", rot: -4 },
-];
-const BURST = ["#FF6200", "#B052FF", "#FF6200", "#0578FF", "#FF4D8B", "#FFFFFF"];
-
-/** 6x6 pixel arrow (decorative), drawn with cells so it steps like everything else. */
-const ARROW = ["..xx..", "...xx.", "xxxxxx", "xxxxxx", "...xx.", "..xx.."];
-function PixelArrow() {
-  return (
-    <span aria-hidden="true" className="grid grid-cols-6">
-      {ARROW.join("").split("").map((c, i) => (
-        <span key={i} className={`size-[3px] sm:size-1 ${c === "x" ? "bg-current" : ""}`} />
-      ))}
-    </span>
-  );
-}
+// Desktop: a stepped cluster beside the title (AWS logo and weave in its top row); phones: a band
+const DESKTOP_MAP = ["..ttaw", ".ttttt", "tttt.t", "...ttt"];
+const MOBILE_MAP = ["aw.ttt", "tttt.t"];
 
 function SiteIcon({ src, letter, className = "" }: { src: string; letter: string; className?: string }) {
   const img = useRef<HTMLImageElement>(null);
@@ -59,7 +42,7 @@ function SiteIcon({ src, letter, className = "" }: { src: string; letter: string
         // eslint-disable-next-line @next/next/no-img-element
         <img ref={img} src={src} alt="" width={40} height={40} loading="lazy" decoding="async" onError={() => setOk(false)} className="size-[62%] object-contain" />
       ) : (
-        <span className="font-mono text-xl font-bold text-grey-850 uppercase">{letter.replace(/[^a-z0-9]/gi, "").charAt(0) || "?"}</span>
+        <span className="font-mono text-xl text-black uppercase">{letter.replace(/[^a-z0-9]/gi, "").charAt(0) || "?"}</span>
       )}
     </span>
   );
@@ -69,48 +52,46 @@ function LinkCard({ link, index }: { link: PageLinkCard; index: number }) {
   const num = String(index + 1).padStart(2, "0");
   if (link.featured) {
     return (
-      <li data-card data-featured className="relative [perspective:900px]">
+      <li data-card data-featured className="relative">
         <a
           href={link.href}
-          data-tilt
-          className="group dash-march relative flex items-center gap-4 bg-accent px-5 pt-7 pb-6 text-accent-ink shadow-[8px_8px_0_0_var(--paper)] transition-shadow duration-200 hover:shadow-[12px_12px_0_0_var(--paper)] sm:gap-5 sm:p-7"
+          data-hover
+          className="group relative flex items-center gap-4 bg-paper px-5 pt-8 pb-6 text-black outline outline-1 -outline-offset-1 outline-transparent transition-[outline-color] duration-200 hover:outline-accent sm:gap-5 sm:p-7 sm:pt-9"
         >
-          <span className="absolute -top-3 right-4 -rotate-3 bg-orange px-2.5 py-1 font-mono text-xs font-bold tracking-wide text-grey-850 uppercase shadow-[3px_3px_0_0_var(--grey-850)] sm:right-6">
-            Featured
-          </span>
-          <SiteIcon src={link.icon} letter={link.title} className="size-14 self-start shadow-[5px_5px_0_0_var(--grey-850)] transition-transform duration-300 ease-[steps(4)] group-hover:-rotate-6 sm:size-20 sm:self-center" />
+          <span className="absolute top-0 right-0 bg-accent px-3 py-1.5 font-mono text-xs text-accent-ink">Featured</span>
+          <SiteIcon src={link.icon} letter={link.title} className="size-14 self-start outline outline-1 outline-black/15 sm:size-20 sm:self-center" />
           <span className="min-w-0 flex-1">
-            <span className="block font-mono text-[0.7rem] font-bold tracking-wide uppercase opacity-70">
+            <span className="block font-mono text-xs text-black/60">
               <span data-num aria-hidden="true">{num}</span> / {link.site}
             </span>
-            <span className="mt-1 block font-mono text-[1.6rem] leading-tight font-bold tracking-tight sm:text-3xl">{link.title}</span>
-            {link.description && <span className="mt-2 block text-base leading-snug">{link.description}</span>}
+            <span className="mt-1 block font-mono text-[1.6rem] leading-tight sm:text-3xl">{link.title}</span>
+            {link.description && <span className="mt-2 block text-base leading-snug text-black/75">{link.description}</span>}
           </span>
-          <span className="hidden size-14 shrink-0 place-items-center bg-grey-850 text-accent transition-transform duration-200 ease-[steps(3)] group-hover:translate-x-1 sm:grid">
-            <PixelArrow />
+          <span aria-hidden="true" className="hidden size-14 shrink-0 place-items-center bg-black font-mono text-xl text-paper transition-[transform,background-color,color] duration-200 ease-[steps(3)] group-hover:translate-x-1 group-hover:bg-accent group-hover:text-accent-ink sm:grid">
+            →
           </span>
         </a>
       </li>
     );
   }
   return (
-    <li data-card className="relative [perspective:900px]">
+    <li data-card className="relative">
       <a
         href={link.href}
-        data-tilt
-        className="group scan-hover relative flex items-center gap-4 bg-grey-850 p-4 outline outline-1 outline-grey-700 shadow-[6px_6px_0_0_var(--grey-700)] transition-[box-shadow,outline-color] duration-200 hover:shadow-[8px_8px_0_0_var(--accent)] hover:outline-accent sm:gap-5 sm:p-5"
+        data-hover
+        className="group scan-hover relative flex items-center gap-4 bg-black p-4 outline outline-1 -outline-offset-1 outline-grey-700 transition-[background-color,outline-color] duration-200 hover:bg-grey-800 hover:outline-paper sm:gap-5 sm:p-5"
       >
-        <span data-num aria-hidden="true" className="hidden w-7 font-mono text-sm font-bold text-grey-500 sm:block">
+        <span data-num aria-hidden="true" className="hidden w-7 font-mono text-sm text-grey-500 sm:block">
           {num}
         </span>
-        <SiteIcon src={link.icon} letter={link.title} className="size-12 shadow-[4px_4px_0_0_var(--accent)] transition-transform duration-300 ease-[steps(4)] group-hover:-rotate-6 sm:size-14" />
+        <SiteIcon src={link.icon} letter={link.title} className="size-12 sm:size-14" />
         <span className="min-w-0 flex-1">
-          <span className="block font-mono text-lg leading-tight font-bold tracking-tight text-paper sm:text-xl">{link.title}</span>
+          <span className="block font-mono text-lg leading-tight text-paper sm:text-xl">{link.title}</span>
           {link.description && <span className="mt-1 line-clamp-2 block text-sm leading-snug text-grey-300">{link.description}</span>}
           {link.site.toLowerCase() !== link.title.toLowerCase() && <span className="mt-1 block font-mono text-xs text-grey-500">{link.site}</span>}
         </span>
-        <span className="grid size-11 shrink-0 place-items-center bg-grey-800 text-paper transition-[background-color,color,transform] duration-200 ease-[steps(3)] group-hover:translate-x-1 group-hover:bg-accent group-hover:text-accent-ink sm:size-12">
-          <PixelArrow />
+        <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center border border-grey-700 font-mono text-lg text-paper transition-[transform,background-color,color,border-color] duration-200 ease-[steps(3)] group-hover:translate-x-1 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-ink sm:size-12">
+          →
         </span>
       </a>
     </li>
@@ -119,6 +100,7 @@ function LinkCard({ link, index }: { link: PageLinkCard; index: number }) {
 
 const noopSubscribe = () => () => {};
 
+/** Share card: a white Builder pass (AWS logo cell + weave band), the QR, and its actions. */
 function QrPass({ qrSvg, pageUrl }: { qrSvg: string; pageUrl: string }) {
   const [copied, setCopied] = useState(false);
   // Native share sheet where the browser has one (phones); false during SSR
@@ -163,39 +145,47 @@ function QrPass({ qrSvg, pageUrl }: { qrSvg: string; pageUrl: string }) {
     img.src = src;
   };
 
-  const btn = "pressable flex h-11 items-center justify-center gap-2 px-4 text-sm font-bold uppercase";
+  const btn = "pressable flex h-11 items-center justify-center gap-2 px-4 font-mono text-sm";
   return (
-    <section data-reveal aria-labelledby="qr-title" className="bg-grey-850 shadow-[8px_8px_0_0_var(--purple)] outline outline-1 outline-grey-700">
-      <div className="flex items-center justify-between gap-3 px-5 pt-5">
-        <h2 id="qr-title" className="flex items-center gap-2 font-mono text-xs font-bold tracking-wide text-grey-300 uppercase">
-          <BrandIcon name="chip" size={14} className="text-purple" />
+    <section data-reveal aria-labelledby="qr-title" className="bg-paper text-black">
+      <div className="flex h-14 items-stretch border-b border-black/15">
+        <span className="grid aspect-square h-full place-items-center bg-black text-paper">
+          <AwsLogo className="w-[62%]" label="AWS" />
+        </span>
+        <Weave className="h-full" />
+        <h2 id="qr-title" className="flex flex-1 items-center px-4 font-mono text-sm">
           Share this page
         </h2>
-        <span className="bg-purple px-2 py-1 font-mono text-[0.7rem] font-bold text-grey-850 uppercase">Scan me</span>
+        <span className="flex items-center bg-purple px-3 font-mono text-xs text-black">Scan me</span>
       </div>
       <div className="grid grid-cols-[minmax(0,9rem)_1fr] items-center gap-5 px-5 pt-5 sm:grid-cols-[10rem_1fr]">
         <div
-          className="relative bg-paper p-2 [&_svg]:block [&_svg]:h-auto [&_svg]:w-full"
+          className="relative outline outline-1 outline-black/15 [&_svg]:block [&_svg]:h-auto [&_svg]:w-full"
           role="img"
           aria-label={`QR code for ${pageUrl}`}
           dangerouslySetInnerHTML={{ __html: qrSvg }}
         />
-        <p className="min-w-0 font-mono text-sm leading-snug text-paper">
+        <p className="min-w-0 font-mono text-sm leading-snug">
           <span className="block break-all">{pageUrl.replace(/^https?:\/\//, "").replace(/\/links$/, "")}</span>
-          <span className="block text-accent">/links</span>
+          <span className="block text-black/60">/links</span>
         </p>
       </div>
-      <div aria-hidden="true" className="mx-5 mt-5 border-t-2 border-dashed border-grey-700" />
-      <div className="flex flex-wrap gap-2 p-5">
-        <button type="button" onClick={copy} className={`${btn} bg-accent text-accent-ink hover:bg-paper`}>
+      {/* Perforation: notches cut into both edges with a dashed tear line */}
+      <div aria-hidden="true" className="relative mt-5 h-6">
+        <span className="absolute top-0 -left-3 size-6 bg-black" />
+        <span className="absolute top-0 -right-3 size-6 bg-black" />
+        <span className="absolute inset-x-6 top-1/2 border-t-2 border-dashed border-black/25" />
+      </div>
+      <div className="flex flex-wrap gap-2 p-5 pt-3">
+        <button type="button" onClick={copy} className={`${btn} bg-black text-paper hover:bg-accent hover:text-accent-ink`}>
           {copied ? "Copied" : "Copy link"}
         </button>
         {canShare && (
-          <button type="button" onClick={share} className={`${btn} outline outline-1 outline-grey-500 hover:outline-paper`}>
+          <button type="button" onClick={share} className={`${btn} border border-black hover:bg-black hover:text-paper`}>
             Share
           </button>
         )}
-        <button type="button" onClick={download} className={`${btn} outline outline-1 outline-grey-500 hover:outline-paper`}>
+        <button type="button" onClick={download} className={`${btn} border border-black hover:bg-black hover:text-paper`}>
           Download QR
         </button>
         <span role="status" className="sr-only">
@@ -206,6 +196,11 @@ function QrPass({ qrSvg, pageUrl }: { qrSvg: string; pageUrl: string }) {
   );
 }
 
+/**
+ * /links in the AWS Builder system: a hairline header band, a big mono "Links" title beside a live glyph
+ * cluster (a band on phones), link cards as flat slides (featured white, the rest black and ruled),
+ * a white Builder pass for the QR and outlined mono pills for the socials.
+ */
 export function LinksPage({ links, qrSvg, pageUrl }: { links: PageLinkCard[] | null; qrSvg: string; pageUrl: string }) {
   const root = useRef<HTMLElement>(null);
   const burstLayer = useRef<HTMLDivElement>(null);
@@ -216,74 +211,33 @@ export function LinksPage({ links, qrSvg, pageUrl }: { links: PageLinkCard[] | n
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // Title tiles drop in from random heights and spins, then bob on their own clocks
-        const tiles = q("[data-tile]") as HTMLElement[];
-        const intro = gsap.timeline({ defaults: { ease: "back.out(2.2)" } });
+        const title = q("[data-title]")[0] as HTMLElement;
+        gsap.set(title, { opacity: 0 });
+        const intro = gsap.timeline({ defaults: { ease: "snap" } });
         intro
-          .from(tiles, { yPercent: () => gsap.utils.random(-260, -160), rotation: () => gsap.utils.random(-120, 120), opacity: 0, duration: 0.8, stagger: { each: 0.07, from: "random" } })
-          .from(q("[data-sub]"), { opacity: 0, y: 16, duration: 0.5, ease: "snap" }, "-=0.3")
-          .from(q("[data-card]"), { opacity: 0, x: (i: number) => (i % 2 ? 70 : -70), rotation: (i: number) => (i % 2 ? 5 : -5), duration: 0.7, stagger: 0.06 }, "-=0.35")
-          .from(q("[data-reveal]"), { opacity: 0, y: 40, rotation: 3, duration: 0.7, stagger: 0.08 }, "-=0.5");
+          .from(q("[data-kicker]"), { opacity: 0, y: 12, duration: 0.4 })
+          .set(title, { opacity: 1 }, 0.1)
+          .to(title, { duration: 0.8, scrambleText: { text: "Links", chars: SCRAMBLE_CHARS, speed: 0.6, revealDelay: 0.15 } }, 0.1)
+          .from(q("[data-sub]"), { opacity: 0, y: 16, duration: 0.5 }, 0.4)
+          .from(q("[data-card]"), { opacity: 0, y: 28, duration: 0.6, stagger: 0.06 }, 0.45)
+          .from(q("[data-reveal]"), { opacity: 0, y: 28, duration: 0.6, stagger: 0.08 }, 0.6);
 
-        const bobs = tiles.map((t, i) =>
-          gsap.to(t, { y: -7, duration: 1.2 + i * 0.17, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 1.2 + i * 0.1 }),
-        );
-
-        // Glitch: a random tile flashes paper and its letter scrambles
-        let glitch: gsap.core.Tween | null = null;
-        const tick = () => {
-          const t = tiles[(Math.random() * tiles.length) | 0];
-          const letter = t.querySelector<HTMLElement>("[data-letter]")!;
-          const ch = letter.dataset.letter!;
-          gsap.timeline()
-            .set(t, { backgroundColor: "#FFFFFF" })
-            .to(letter, { duration: 0.35, scrambleText: { text: ch, chars: "AWSLINK01", speed: 1 } }, 0)
-            .set(t, { clearProps: "backgroundColor" }, 0.12);
-          glitch = gsap.delayedCall(gsap.utils.random(0.9, 2), tick);
+        // Pressing the title decodes it again
+        const onTitle = () => {
+          sfx.spin(0);
+          gsap.to(title, { duration: 0.6, scrambleText: { text: "Links", chars: SCRAMBLE_CHARS, speed: 1 }, overwrite: true });
         };
-        glitch = gsap.delayedCall(2.2, tick);
-
-        // Clicking a tile spins it a full turn
-        const spins = tiles.map((t) => {
-          const onClick = () => {
-            sfx.spin(tiles.indexOf(t) * 2);
-            gsap.to(t, { rotation: "+=360", duration: 0.6, ease: "steps(8)" });
-          };
-          t.addEventListener("click", onClick);
-          return () => t.removeEventListener("click", onClick);
-        });
-
-        return () => {
-          bobs.forEach((b) => b.kill());
-          glitch?.kill();
-          spins.forEach((off) => off());
-        };
+        title.addEventListener("click", onTitle);
+        return () => title.removeEventListener("click", onTitle);
       });
 
-      // Fine pointers: cards tilt toward the cursor and their number scrambles on hover
+      // Fine pointers: a card's number scrambles on hover
       mm.add("(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)", () => {
-        const offs = (q("[data-tilt]") as HTMLElement[]).map((el) => {
-          const rx = gsap.quickTo(el, "rotationX", { duration: 0.4, ease: "power3" });
-          const ry = gsap.quickTo(el, "rotationY", { duration: 0.4, ease: "power3" });
+        const offs = (q("[data-hover]") as HTMLElement[]).map((el) => {
           const num = el.querySelector<HTMLElement>("[data-num]");
-          const move = (e: PointerEvent) => {
-            const r = el.getBoundingClientRect();
-            ry(((e.clientX - r.left) / r.width - 0.5) * 8);
-            rx(-((e.clientY - r.top) / r.height - 0.5) * 10);
-          };
-          const enter = () => num && gsap.to(num, { duration: 0.4, scrambleText: { text: num.textContent!, chars: SCRAMBLE_CHARS, speed: 1 } });
-          const leave = () => {
-            rx(0);
-            ry(0);
-          };
-          el.addEventListener("pointermove", move);
+          const enter = () => num && gsap.to(num, { duration: 0.4, scrambleText: { text: num.textContent!, chars: SCRAMBLE_CHARS, speed: 1 }, overwrite: true });
           el.addEventListener("pointerenter", enter);
-          el.addEventListener("pointerleave", leave);
-          return () => {
-            el.removeEventListener("pointermove", move);
-            el.removeEventListener("pointerenter", enter);
-            el.removeEventListener("pointerleave", leave);
-          };
+          return () => el.removeEventListener("pointerenter", enter);
         });
         return () => offs.forEach((off) => off());
       });
@@ -293,19 +247,23 @@ export function LinksPage({ links, qrSvg, pageUrl }: { links: PageLinkCard[] | n
     { scope: root },
   );
 
-  // Pixel burst from the tap point on every card press (the link still navigates normally)
+  // Glyph-tile burst from the tap point on every card press (the link still navigates normally)
   const burst = (e: React.PointerEvent) => {
     if (!(e.target as HTMLElement).closest("[data-card] a") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const layer = burstLayer.current;
     if (!layer) return;
-    for (let i = 0; i < 14; i++) {
-      const px = document.createElement("span");
-      const s = 6 + ((Math.random() * 3) | 0) * 3;
-      Object.assign(px.style, { position: "fixed", left: `${e.clientX}px`, top: `${e.clientY}px`, width: `${s}px`, height: `${s}px`, background: BURST[i % BURST.length] });
-      layer.appendChild(px);
-      const a = (i / 14) * Math.PI * 2 + Math.random() * 0.4;
-      const d = 50 + Math.random() * 70;
-      gsap.to(px, { x: Math.cos(a) * d, y: Math.sin(a) * d, rotation: gsap.utils.random(-180, 180), opacity: 0, duration: 0.6, ease: "steps(6)", onComplete: () => px.remove() });
+    for (let i = 0; i < 12; i++) {
+      const t = document.createElement("span");
+      const color = BRIGHT_HEX[BRIGHTS[(Math.random() * BRIGHTS.length) | 0] as Bright];
+      Object.assign(t.style, { position: "fixed", left: `${e.clientX - 10}px`, top: `${e.clientY - 10}px`, width: "20px", height: "20px", background: color });
+      const g = document.createElement("span");
+      g.className = "glyph absolute inset-0 text-black";
+      g.style.setProperty("--glyph", `url("/brand/builder/glyphs/${GLYPHS[(Math.random() * GLYPHS.length) | 0]}.svg")`);
+      t.appendChild(g);
+      layer.appendChild(t);
+      const a = (i / 12) * Math.PI * 2 + Math.random() * 0.4;
+      const d = 50 + Math.random() * 80;
+      gsap.to(t, { x: Math.round((Math.cos(a) * d) / 8) * 8, y: Math.round((Math.sin(a) * d) / 8) * 8, opacity: 0, duration: 0.6, ease: "steps(6)", onComplete: () => t.remove() });
     }
   };
 
@@ -315,68 +273,63 @@ export function LinksPage({ links, qrSvg, pageUrl }: { links: PageLinkCard[] | n
   ];
 
   return (
-    <main ref={root} id="main" onPointerDown={burst} className="relative isolate min-h-[100dvh] overflow-x-clip bg-grey-850 text-paper">
-      <div aria-hidden="true" className="fixed inset-0 -z-10 opacity-45">
-        <PixelRain />
-      </div>
-      <div aria-hidden="true" className="bg-pixel-grid pointer-events-none fixed inset-0 -z-10 opacity-60 [--cell:56px]" />
-
-      <header className="relative z-10 flex items-center justify-between gap-4 px-4 pt-5 sm:px-8">
-        <Link href="/" className="flex h-12 items-center bg-grey-850/90 px-3 text-paper">
+    <main ref={root} id="main" onPointerDown={burst} className="relative isolate min-h-[100dvh] overflow-x-clip bg-black text-paper">
+      <header className="relative z-10 flex items-center justify-between gap-4 border-b border-grey-700 px-4 py-4 sm:px-8">
+        <Link href="/" className="flex h-12 items-center text-paper">
           <Lockup compact textClassName="max-sm:sr-only" awsClassName="max-sm:hidden" />
           <span className="sr-only">Back to the main site</span>
         </Link>
-        <Link href="/" className="pressable flex h-11 items-center bg-grey-800 px-4 text-sm font-bold uppercase outline outline-1 outline-grey-700 hover:bg-accent hover:text-accent-ink">
+        <Link href="/" className="pressable group flex h-11 items-center gap-2 border border-grey-500 px-4 font-mono text-sm text-paper hover:border-paper hover:bg-paper hover:text-black">
           Main site
+          <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">
+            →
+          </span>
         </Link>
       </header>
 
-      {/* Crossing tapes under the header. No vertical clipping: the tilted ends rise and fall
-          about 3vw beyond the strip (the page clips sideways); the raised end slides behind the header. */}
-      <div className="relative -mt-4 h-[clamp(140px,11.5vw,185px)]">
-        <Tapes className="absolute inset-x-0 top-[max(0.5rem,2vw)]" />
-      </div>
-
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-6 pb-16 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:pt-8">
-        {/* Left: title, QR, socials (sticky on desktop) */}
-        <div className="flex flex-col gap-8 lg:sticky lg:top-8 lg:col-span-5 lg:self-start">
+      {/* Title band: big mono title on the left, a live glyph cluster on the right (a band on phones) */}
+      <section className="relative border-b border-grey-700 [--cell:calc((100vw-2rem)/6)] sm:[--cell:calc((100vw-4rem)/6)] lg:[--cell:clamp(3.5rem,5vw,5rem)]">
+        <div className="mx-auto flex w-full max-w-6xl items-end justify-between gap-8 px-4 pt-12 pb-10 sm:px-8 lg:pt-16 lg:pb-14">
           <div>
-            <h1 className="sr-only">AWS Student Builder Group at BVCOE: links</h1>
-            <div aria-hidden="true" className="flex gap-2 sm:gap-3">
-              {LETTERS.map((l) => (
-                <span
-                  key={l.ch}
-                  data-tile
-                  className={`grid size-[clamp(3.4rem,16vw,5.5rem)] cursor-pointer place-items-center font-mono text-[clamp(2.2rem,10vw,3.75rem)] font-bold shadow-[5px_5px_0_0_var(--paper)] select-none lg:size-[clamp(3.4rem,6.4vw,5.5rem)] lg:text-[clamp(2.2rem,4vw,3.75rem)] ${l.tile}`}
-                  style={{ rotate: `${l.rot}deg` }}
-                >
-                  <span data-letter={l.ch}>{l.ch}</span>
-                </span>
-              ))}
-            </div>
-            <p data-sub className="mt-8 max-w-[34ch] text-lg leading-relaxed text-paper sm:text-xl">
-              Every link from the <span className="font-bold text-accent">AWS Student Builder Group</span> at BVCOE. One tap away.
+            <p data-kicker className="font-mono text-xs tracking-[0.12em] text-paper uppercase sm:text-sm">
+              AWS Student Builder Group · BVCOE
+            </p>
+            <h1 className="mt-5 font-mono text-[clamp(3.5rem,16vw,8rem)] leading-none text-paper">
+              <span className="sr-only">AWS Student Builder Group at BVCOE: </span>
+              <span data-title className="cursor-pointer select-none">
+                Links
+              </span>
+            </h1>
+            <p data-sub className="mt-6 max-w-[34ch] text-lg leading-snug text-grey-300 sm:text-xl">
+              Every link from the <span className="bg-accent px-1 text-accent-ink">AWS Student Builder Group</span> at BVCOE. One tap away.
             </p>
           </div>
+          <GlyphMosaic map={DESKTOP_MAP} seed={31} controls={false} className="hidden shrink-0 lg:block" />
+        </div>
+        <GlyphMosaic map={MOBILE_MAP} seed={17} controls={false} className="px-4 pb-8 sm:px-8 lg:hidden" />
+      </section>
 
-          <div className="hidden flex-col gap-8 lg:flex">
-            <QrPass qrSvg={qrSvg} pageUrl={pageUrl} />
-            <Socials items={socials} />
-          </div>
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-10 pb-16 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:pt-14">
+        {/* Left: QR and socials (sticky on desktop) */}
+        <div className="hidden flex-col gap-8 lg:sticky lg:top-8 lg:col-span-5 lg:flex lg:self-start">
+          <QrPass qrSvg={qrSvg} pageUrl={pageUrl} />
+          <Socials items={socials} />
         </div>
 
         {/* Right: the links */}
         <div className="lg:col-span-7">
           {links === null ? (
-            <p data-reveal className="bg-grey-850 p-6 text-grey-300 outline outline-1 outline-grey-700">
+            <p data-reveal className="flex items-center gap-4 p-5 text-grey-300 outline outline-1 outline-grey-700">
+              <GlyphTile id="C1" color="orange" className="size-10 shrink-0" />
               The links are taking a breather. Try again in a moment.
             </p>
           ) : links.length === 0 ? (
-            <p data-reveal className="bg-grey-850 p-6 text-grey-300 outline outline-1 outline-grey-700">
+            <p data-reveal className="flex items-center gap-4 p-5 text-grey-300 outline outline-1 outline-grey-700">
+              <GlyphTile id="A1" color="green" className="size-10 shrink-0" />
               Links are on their way. Follow us below for now.
             </p>
           ) : (
-            <ul aria-label="Links" className="flex flex-col gap-4 sm:gap-5">
+            <ul aria-label="Links" className="flex flex-col gap-3 sm:gap-4">
               {links.map((link, i) => (
                 <LinkCard key={link.id} link={link} index={i} />
               ))}
@@ -390,10 +343,11 @@ export function LinksPage({ links, qrSvg, pageUrl }: { links: PageLinkCard[] | n
         </div>
       </div>
 
-      <footer className="relative border-t border-grey-700 bg-grey-850/90 px-4 py-6 text-center text-sm text-grey-300 sm:px-8">
+      {/* Extra room at the bottom right for the floating sound button */}
+      <footer className="relative border-t border-grey-700 px-4 pt-6 pb-24 text-center font-mono text-sm text-grey-300 sm:px-8 sm:pb-6">
         Made with <span aria-hidden="true" className="text-accent">&lt;3</span>
         <span className="sr-only">love</span> by{" "}
-        <a href={site.maker.href} target="_blank" rel="noreferrer" className="link-draw font-bold text-paper [--u-bottom:-2px] [--u-inset:0]">
+        <a href={site.maker.href} target="_blank" rel="noreferrer" className="link-draw text-paper [--u-bottom:-2px] [--u-inset:0]">
           {site.maker.name}
         </a>
       </footer>
@@ -405,25 +359,6 @@ export function LinksPage({ links, qrSvg, pageUrl }: { links: PageLinkCard[] | n
         <Music />
         <SoundToggle />
       </div>
-
-      <style>{`
-        /* Featured cards: a dashed paper border marches round the card in hard steps */
-        .dash-march::before {
-          content: ""; position: absolute; inset: 6px; pointer-events: none;
-          background:
-            linear-gradient(90deg, var(--accent-ink) 50%, transparent 0) repeat-x top / 14px 2px,
-            linear-gradient(90deg, var(--accent-ink) 50%, transparent 0) repeat-x bottom / 14px 2px,
-            linear-gradient(0deg, var(--accent-ink) 50%, transparent 0) repeat-y left / 2px 14px,
-            linear-gradient(0deg, var(--accent-ink) 50%, transparent 0) repeat-y right / 2px 14px;
-          opacity: 0.35;
-        }
-        @media (prefers-reduced-motion: no-preference) {
-          .dash-march::before { animation: dash-march 0.8s steps(4) infinite; }
-        }
-        @keyframes dash-march {
-          to { background-position: 14px 0, -14px 100%, 0 -14px, 100% 14px; }
-        }
-      `}</style>
     </main>
   );
 }
@@ -436,7 +371,7 @@ function Socials({ items }: { items: { label: string; href: string; external: bo
           key={s.label}
           href={s.href}
           {...(s.external ? { target: "_blank", rel: "noreferrer" } : {})}
-          className="pressable flex h-11 items-center bg-grey-800 px-4 font-mono text-sm font-bold uppercase outline outline-1 outline-grey-700 hover:bg-paper hover:text-grey-850"
+          className="pressable inline-flex h-11 items-center gap-2 border border-grey-500 px-4 font-mono text-sm text-paper hover:border-paper hover:bg-paper hover:text-black"
         >
           {s.label}
         </a>

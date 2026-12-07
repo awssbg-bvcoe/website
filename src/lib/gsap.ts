@@ -42,7 +42,8 @@ export function reducedMotion() {
 /** Resolves once the intro has cleared the screen (or immediately when it never ran). */
 export function whenIntroDone(cb: () => void) {
   const root = document.documentElement;
-  if (root.dataset.introDone === "1") {
+  // Pages without the intro screen (/links, warp, 404) are "done" from the start
+  if (root.dataset.introDone === "1" || !document.querySelector(".preloader")) {
     cb();
     return () => {};
   }

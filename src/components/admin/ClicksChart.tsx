@@ -11,7 +11,7 @@ export function ClicksChart({ data }: { data: { day: string; clicks: number }[] 
   return (
     <figure>
       <div className="flex items-baseline justify-between gap-4">
-        <figcaption className="font-mono text-lg font-bold">Clicks per day, last 30 days</figcaption>
+        <figcaption className="font-mono text-lg">Clicks per day, last 30 days</figcaption>
         <p className="font-mono text-sm text-grey-300">
           <span className="text-paper">{total}</span> total, peak <span className="text-paper">{max}</span>
         </p>
@@ -65,7 +65,7 @@ export function Breakdown({ title, rows, empty }: { title: string; rows: { name:
   const max = Math.max(1, ...rows.map((r) => r.clicks));
   return (
     <div>
-      <h3 className="font-mono text-sm font-bold text-grey-300 uppercase">{title}</h3>
+      <h3 className="font-mono text-sm text-grey-300">{title}</h3>
       {rows.length === 0 ? (
         <p className="mt-3 text-sm text-grey-300">{empty}</p>
       ) : (

@@ -1,19 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BrandIcon } from "@/components/brand/BrandIcon";
 import { Lockup } from "@/components/brand/Lockup";
+import { GlyphTile } from "@/components/builder/Glyph";
+import { Weave } from "@/components/builder/Weave";
 import { SoundFx } from "@/components/motion/SoundFx";
+import { getAccent } from "@/lib/accent";
 import { gsap } from "@/lib/gsap";
 import { createWarpEngine, sfx } from "@/lib/sound";
 
 const DURATION = 5000; // ms until the redirect
-const FLASH = 450; // ms of the closing green flash, inside DURATION
+const FLASH = 450; // ms of the closing accent flash, inside DURATION
 const BLOCKS = 40;
 
-// Green is the one accent (brand rule); paper for depth; other kit colours only as rare sparks
-const STAR_COLOURS = ["#FF6200", "#FF6200", "#FF6200", "#FF6200", "#FFFFFF", "#FFFFFF", "#FFFFFF", "#5C5C66", "#5C5C66"];
-const SPARKS = ["#B052FF", "#0578FF", "#FF4D8B", "#FF6200"];
+// Builder palette: white and grey streaks, the five Builder brights only as rare sparks; the tunnel takes the accent
+const STAR_COLOURS = ["#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF", "#A3A3AD", "#A3A3AD", "#5C5C66", "#5C5C66"];
+const SPARKS = ["#FF6200", "#FF4D8B", "#B052FF", "#0578FF", "#6EE750"];
 
 type Star = { x: number; y: number; z: number; c: string; w: number };
 type Ring = { z: number };
@@ -21,8 +23,9 @@ type Ring = { z: number };
 /**
  * Five-second pixel hyperspace jump, then `location.replace` to the destination.
  * Canvas: square star streaks and a twisting tunnel of square rings that speed up on a cubic
- * curve, split into pink/blue at high speed and shake near the end. HUD: a giant digit that
- * fills with green as each second passes, warp factor, 40-block bar, Jump now and Hold.
+ * curve, split into pink/blue at high speed and shake near the end. HUD in the AWS Builder system:
+ * a giant mono digit in a hairline frame, warp factor, a black Builder pass with a header band,
+ * ruled From/To rows, a 40-block accent bar, Jump now and Hold.
  */
 export function WarpRedirect({
   url,
@@ -205,7 +208,7 @@ export function WarpRedirect({
       // digit kicks. (Random "glitch" digits here read as the count jumping back and forth.)
       el.textContent = text;
       gsap.fromTo(el, { yPercent: -35, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.24, ease: "steps(4)", overwrite: true });
-      gsap.fromTo(wrap, { scale: 1.25, rotation: rand(-6, 6) }, { scale: 1, rotation: 0, duration: 0.45, ease: "back.out(2.6)", overwrite: true });
+      gsap.fromTo(wrap, { scale: 1.12 }, { scale: 1, duration: 0.3, ease: "steps(4)", overwrite: true });
     };
 
     const draw = (dt: number) => {
@@ -223,7 +226,7 @@ export function WarpRedirect({
       const fast = Math.min(1, speed / 8);
 
       // Persistence: longer streaks as speed rises
-      ctx.fillStyle = `rgba(22,29,38,${0.55 - 0.33 * fast})`;
+      ctx.fillStyle = `rgba(0,0,0,${0.55 - 0.33 * fast})`;
       ctx.fillRect(0, 0, w, h);
 
       ctx.save();
@@ -233,7 +236,8 @@ export function WarpRedirect({
         ctx.translate(snap(rand(-k, k), 2), snap(rand(-k, k), 2));
       }
 
-      // Tunnel of square rings, twisting more the faster it goes
+      // Tunnel of square rings in the accent, twisting more the faster it goes
+      const accent = getAccent();
       rot += speed * dt * 0.22;
       for (const ring of rings) {
         ring.z -= speed * dt * 0.16;
@@ -260,7 +264,7 @@ export function WarpRedirect({
           drawRing(-off, "#FF4D8B", alpha * 0.35);
           drawRing(off, "#0578FF", alpha * 0.35);
         }
-        drawRing(0, "#FF6200", alpha);
+        drawRing(0, accent, alpha);
       }
       ctx.globalAlpha = 1;
 
@@ -294,8 +298,10 @@ export function WarpRedirect({
 
       // Core glow, growing toward the jump
       const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, f * (0.25 + p * 0.6));
-      g.addColorStop(0, `rgba(0,229,130,${0.06 + 0.22 * p * p})`);
-      g.addColorStop(1, "rgba(0,229,130,0)");
+      const glow = /^#[0-9a-f]{6}$/i.test(accent) ? accent : "#ff6200";
+      const alphaHex = (a: number) => Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, "0");
+      g.addColorStop(0, `${glow}${alphaHex(0.06 + 0.2 * p * p)}`);
+      g.addColorStop(1, `${glow}00`);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
 
@@ -318,7 +324,7 @@ export function WarpRedirect({
         shakeRef.current.style.transform = k ? `translate(${snap(rand(-k, k), 1)}px, ${snap(rand(-k, k), 1)}px)` : "";
       }
 
-      // Closing flash: a green square opens from the centre in hard steps
+      // Closing flash: an accent square opens from the centre in hard steps
       if (!reduce && c.running && !c.flashing && remaining <= FLASH && flashRef.current) {
         c.flashing = true;
         sfx.warpJump();
@@ -354,65 +360,65 @@ export function WarpRedirect({
 
   const short = `/${slug}`;
 
+  const status = arrived ? "Arrived" : held ? "On hold" : "In transit";
+  const chip = arrived ? "bg-green text-black" : held ? "bg-paper text-black" : "bg-accent text-accent-ink";
+
   return (
-    <main id="main" className="relative isolate min-h-[100dvh] overflow-hidden bg-grey-850 text-paper">
+    <main id="main" className="relative isolate min-h-[100dvh] overflow-hidden bg-black text-paper">
       <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full" />
       <SoundFx />
 
-      {/* Pixel corner brackets */}
-      {(["top-2 left-2 sm:top-3 sm:left-3", "top-2 right-2 rotate-90 sm:top-3 sm:right-3", "bottom-2 right-2 rotate-180 sm:right-3 sm:bottom-3", "bottom-2 left-2 -rotate-90 sm:bottom-3 sm:left-3"] as const).map((pos) => (
-        <span key={pos} aria-hidden="true" className={`pointer-events-none absolute size-5 sm:size-8 ${pos}`}>
-          <span className="absolute top-0 left-0 h-1.5 w-full bg-accent" />
-          <span className="absolute top-0 left-0 h-full w-1.5 bg-accent" />
-        </span>
-      ))}
+      {/* Builder corner tiles in place of brackets */}
+      <span aria-hidden="true" className="pointer-events-none absolute right-0 bottom-0 hidden size-10 sm:block">
+        <GlyphTile id="D2" color="orange" className="size-full" />
+      </span>
+      <span aria-hidden="true" className="pointer-events-none absolute right-10 bottom-0 hidden size-10 sm:block">
+        <GlyphTile id="C3" color="blue" className="size-full" />
+      </span>
+      <span aria-hidden="true" className="pointer-events-none absolute right-0 bottom-10 hidden size-10 sm:block">
+        <GlyphTile id="A1" color="pink" className="size-full" />
+      </span>
 
-      <div ref={shakeRef} className="relative flex min-h-[100dvh] flex-col px-8 pt-7 pb-11 sm:px-14 sm:py-10 [@media(max-height:700px)]:pt-5 [@media(max-height:700px)]:pb-9">
+      <div ref={shakeRef} className="relative flex min-h-[100dvh] flex-col px-5 pt-5 pb-8 sm:px-12 sm:py-8 [@media(max-height:700px)]:pt-4 [@media(max-height:700px)]:pb-6">
         {/* Top bar */}
         <header className="flex items-center justify-between gap-4">
           <Lockup compact textClassName="max-sm:sr-only" awsClassName="max-sm:hidden" />
-          <p className="font-mono text-xs font-bold tracking-wide text-grey-300 uppercase sm:text-sm">
-            Warp <span ref={factorRef} className="inline-block w-[3ch] text-right text-accent">1.0</span>
+          <p className="flex h-9 items-center gap-2 border border-grey-700 bg-black px-3 font-mono text-xs text-grey-300 sm:text-sm">
+            Warp <span ref={factorRef} className="inline-block w-[3ch] text-right text-paper">1.0</span>
           </p>
         </header>
 
-        {/* Countdown: solid digit with the brand's hard offset shadow */}
+        {/* Countdown: a big mono digit in a hairline frame, with an accent bar under it */}
         <div className="flex flex-1 items-center justify-center py-4 [@media(max-height:700px)]:py-2">
-          <span
-            ref={numWrap}
-            aria-hidden="true"
-            className="block font-mono text-[clamp(6rem,min(40vw,30dvh),17rem)] leading-[0.8] font-bold text-paper [text-shadow:0.06em_0.06em_0_var(--accent)]"
-          >
-            <span ref={numText} className="inline-block">5</span>
+          <span ref={numWrap} aria-hidden="true" className="relative block border border-grey-700 bg-black/70 px-[0.18em] pt-[0.06em] pb-[0.12em]">
+            <span className="block font-mono text-[clamp(6rem,min(36vw,28dvh),15rem)] leading-[0.9] text-paper">
+              <span ref={numText} className="inline-block">5</span>
+            </span>
+            <span className="absolute inset-x-0 bottom-0 h-[0.07em] bg-accent text-[clamp(6rem,min(36vw,28dvh),15rem)]" />
           </span>
         </div>
 
-        {/* The warp pass */}
-        <section
-          aria-label="Destination"
-          className="mx-auto w-full max-w-xl bg-grey-850 text-paper shadow-[6px_6px_0_0_var(--accent)] outline outline-1 outline-grey-700 sm:shadow-[8px_8px_0_0_var(--accent)]"
-        >
-          <div className="flex items-center justify-between gap-3 px-5 pt-5 sm:px-7 sm:pt-6">
-            <span className="flex items-center gap-2 font-mono text-xs font-bold tracking-wide text-grey-300 uppercase">
-              <BrandIcon name="chip" size={14} className="text-accent" />
+        {/* The warp pass: a black Builder pass */}
+        <section aria-label="Destination" className="mx-auto w-full max-w-xl bg-black text-paper outline outline-1 outline-grey-700">
+          <div className="flex h-12 items-stretch border-b border-grey-700">
+            <Weave className="h-full shrink-0" />
+            <span className="flex flex-1 items-center gap-2 border-l border-grey-700 px-4 font-mono text-xs text-paper sm:text-sm">
               Warp pass
-              {preview && <span className="text-orange">Preview</span>}
+              {preview && <span className="bg-paper px-1.5 py-0.5 text-[0.7rem] text-black">Preview</span>}
             </span>
-            <span
-              className={`px-2 py-1 font-mono text-[0.7rem] font-bold tracking-wide uppercase ${held || arrived ? "bg-orange text-grey-850" : "bg-accent text-accent-ink"}`}
-            >
-              {arrived ? "Arrived" : held ? "On hold" : "In transit"}
+            <span className="flex items-center border-l border-grey-700 px-3">
+              <span className={`px-2 py-1 font-mono text-[0.7rem] sm:text-xs ${chip}`}>{status}</span>
             </span>
           </div>
 
-          <dl className="grid grid-cols-[3.25rem_1fr] items-baseline gap-x-3 gap-y-2 px-5 pt-5 sm:grid-cols-[4rem_1fr] sm:px-7 [@media(max-height:700px)]:pt-3">
-            <dt className="font-mono text-xs text-grey-300 uppercase">From</dt>
-            <dd className="font-mono text-sm text-grey-300">{short}</dd>
-            <dt className="self-center font-mono text-xs text-grey-300 uppercase">To</dt>
-            <dd className="flex min-w-0 items-center gap-3 sm:gap-4">
+          <dl className="grid grid-cols-[3.5rem_1fr] sm:grid-cols-[4.5rem_1fr]">
+            <dt className="flex items-center border-b border-grey-700 px-4 py-3 font-mono text-xs text-grey-300 sm:px-5">From</dt>
+            <dd className="flex items-center border-b border-l border-grey-700 px-4 py-3 font-mono text-sm text-grey-300 sm:px-5">{short}</dd>
+            <dt className="flex items-center border-b border-grey-700 px-4 py-3 font-mono text-xs text-grey-300 sm:px-5">To</dt>
+            <dd className="flex min-w-0 items-center gap-3 border-b border-l border-grey-700 px-4 py-3 sm:gap-4 sm:px-5 [@media(max-height:700px)]:py-2">
               <DestinationIcon src={icon} ok={iconOk} onFail={() => setIconOk(false)} imgRef={iconRef} letter={label} />
               <span className="min-w-0">
-                <span className="block font-mono text-[clamp(1.35rem,5.5vw,2.1rem)] leading-tight font-bold tracking-tight break-words">{label}</span>
+                <span className="block font-mono text-[clamp(1.25rem,5vw,1.9rem)] leading-tight break-words">{label}</span>
                 <span className="mt-1 block truncate font-mono text-xs text-grey-300" title={url}>
                   {name ? host : url}
                 </span>
@@ -420,22 +426,19 @@ export function WarpRedirect({
             </dd>
           </dl>
 
-          {/* Perforation */}
-          <div aria-hidden="true" className="mx-5 mt-5 border-t-2 border-dashed border-grey-700 sm:mx-7 [@media(max-height:700px)]:mt-3" />
-
-          <div className="px-5 pt-4 pb-5 sm:px-7 sm:pb-6">
+          <div className="px-4 pt-4 pb-4 sm:px-5 sm:pb-5">
             <div className="flex items-center gap-3">
               <div ref={barRef} aria-hidden="true" className="warp-bar grid h-3 flex-1 grid-cols-[repeat(40,1fr)] gap-[2px]">
                 {Array.from({ length: BLOCKS }, (_, i) => (
-                  <span key={i} className="block bg-grey-700" />
+                  <span key={i} className="block bg-grey-800" />
                 ))}
               </div>
-              <span className="w-[4ch] text-right font-mono text-xs font-bold tabular-nums">
+              <span className="w-[4ch] text-right font-mono text-xs tabular-nums">
                 <span ref={pctRef}>000</span>%
               </span>
             </div>
 
-            <div className="mt-5 grid grid-cols-[1fr_auto] gap-3 [@media(max-height:700px)]:mt-3">
+            <div className="mt-4 grid grid-cols-[1fr_auto] gap-3 [@media(max-height:700px)]:mt-3">
               <a
                 href={url}
                 rel="nofollow"
@@ -443,15 +446,18 @@ export function WarpRedirect({
                   clock.current.done = true;
                   engine.current?.stop(0.05);
                 }}
-                className="pressable flex h-12 items-center justify-center bg-accent px-4 font-bold whitespace-nowrap text-accent-ink uppercase hover:bg-paper sm:px-5"
+                className="pressable group flex h-12 items-center justify-center gap-3 bg-paper px-4 font-mono text-sm whitespace-nowrap text-black hover:bg-accent hover:text-accent-ink sm:px-5"
               >
                 Jump now
+                <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">
+                  →
+                </span>
               </a>
               <button
                 type="button"
                 onClick={arrived ? replay : held ? resume : hold}
                 aria-pressed={arrived ? undefined : held}
-                className="pressable flex h-12 min-w-[6.5rem] items-center justify-center px-4 font-bold whitespace-nowrap text-paper uppercase sm:min-w-[7.5rem] sm:px-5 outline outline-1 outline-grey-500 hover:outline-paper"
+                className="pressable flex h-12 min-w-[6.5rem] items-center justify-center border border-paper px-4 font-mono text-sm whitespace-nowrap text-paper hover:bg-paper hover:text-black sm:min-w-[7.5rem] sm:px-5"
               >
                 {arrived ? "Replay" : held ? "Resume" : "Hold"}
               </button>
@@ -476,12 +482,12 @@ export function WarpRedirect({
       {/* Closing flash */}
       <div ref={flashRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-10 grid place-items-center bg-accent text-accent-ink [clip-path:inset(50%_50%_50%_50%)]">
         {iconOk ? (
-          <span className="grid size-28 place-items-center bg-paper p-4 shadow-[8px_8px_0_0_var(--accent-ink)] sm:size-36">
+          <span className="grid size-28 place-items-center bg-paper p-4 sm:size-36">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={icon} alt="" className="size-full object-contain [image-rendering:auto]" />
           </span>
         ) : (
-          <BrandIcon name="chip" size={96} />
+          <span className="grid size-28 place-items-center bg-paper font-mono text-6xl text-black sm:size-36">{label.replace(/[^a-z0-9]/gi, "").charAt(0).toUpperCase() || "?"}</span>
         )}
       </div>
 
@@ -492,7 +498,7 @@ export function WarpRedirect({
   );
 }
 
-/** Paper tile with the destination's own icon (or its first letter) and a hard green shadow. */
+/** White tile with the destination's own icon (or its first letter). */
 function DestinationIcon({
   src,
   ok,
@@ -507,12 +513,12 @@ function DestinationIcon({
   letter: string;
 }) {
   return (
-    <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center bg-paper shadow-[4px_4px_0_0_var(--accent)] sm:size-14">
+    <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center bg-paper sm:size-14">
       {ok ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img ref={imgRef} src={src} alt="" width={40} height={40} decoding="async" onError={onFail} className="size-8 object-contain sm:size-9" />
       ) : (
-        <span className="font-mono text-2xl font-bold text-grey-850 uppercase">{letter.replace(/[^a-z0-9]/gi, "").charAt(0) || "?"}</span>
+        <span className="font-mono text-2xl text-black uppercase">{letter.replace(/[^a-z0-9]/gi, "").charAt(0) || "?"}</span>
       )}
     </span>
   );

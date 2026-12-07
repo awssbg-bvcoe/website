@@ -11,7 +11,7 @@ export function DeleteButton({ id, slug }: { id: number; slug: string }) {
       }}
     >
       <input type="hidden" name="id" value={id} />
-      <button type="submit" className="pressable inline-flex h-11 items-center border border-pink px-4 text-sm font-bold text-pink uppercase hover:bg-pink hover:text-grey-850">
+      <button type="submit" className="pressable inline-flex h-11 items-center border border-pink px-4 font-mono text-sm text-pink hover:bg-pink hover:text-black">
         Delete link
       </button>
     </form>
