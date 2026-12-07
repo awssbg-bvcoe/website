@@ -213,11 +213,6 @@ html.lenis body {
   }
 }
 
-/* Preloader is skipped on repeat visits within a session (flag set before paint) */
-html[data-seen="1"] .preloader {
-  display: none;
-}
-
 /* Core team select: the square on the selected tile blinks like an arcade select cursor */
 @keyframes team-blink {
   50% {
@@ -232,9 +227,6 @@ html[data-seen="1"] .preloader {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .preloader {
-    display: none;
-  }
   *,
   *::before,
   *::after {

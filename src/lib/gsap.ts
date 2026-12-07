@@ -39,7 +39,7 @@ export function reducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Resolves once the intro has cleared the screen (or immediately when it never ran). */
+/** Runs `cb` once any intro screen has cleared. The site has no intro screen any more (removed 2026-12-07), so this fires at once; kept as the single hook in case one returns. */
 export function whenIntroDone(cb: () => void) {
   const root = document.documentElement;
   // Pages without the intro screen (/links, warp, 404) are "done" from the start

@@ -97,8 +97,8 @@ db/migrations/*.sql            plain SQL migrations (001 links/clicks/sessions, 
 scripts/migrate.mjs            migration runner (Neon Pool over WebSocket, one transaction per file, schema_migrations table)
 src/proxy.ts                   short links: people get a rewrite to /warp/{slug} (countdown page), bots/HEAD/?direct get a 307; click recording via waitUntil; cookie gate for /admin
 src/app/
-  layout.tsx                   root: fonts (next/font/local), metadata, skip link, seen-session inline script
-  (site)/layout.tsx            public site only: accent boot script, Preloader, SmoothScroll, PixelTrail, ThemePicker, SoundFx (admin, 404, /links and warp skip them)
+  layout.tsx                   root: fonts (next/font/local), metadata, skip link
+  (site)/layout.tsx            public site only: accent boot script, SmoothScroll, PixelTrail, ThemePicker, SoundFx (admin, 404, /links and warp skip them)
   (site)/page.tsx              Nav + main(Hero, About, Programs, Team, Heads, Advisor, Join, Partner) + Footer
   admin/                       links admin: layout (noindex), page (dashboard), login/, links/[id]/ (stats, QR, edit, delete), actions.ts (server actions)
   api/auth/github|callback|logout   hand-written GitHub OAuth (state cookie, allowlist, DB sessions)
@@ -145,7 +145,6 @@ src/components/
   admin/                       LinkForm (useActionState, per-field errors), CopyButton, DeleteButton, AdminHeader, ClicksChart + Breakdown
   brand/BrandIcon.tsx          renders kit icons as CSS masks (inherit currentColor); holds aspect ratios
   brand/Lockup.tsx             chip + mono wordmark lockup, then divider + AWS logo, then divider + college crest; iconClassName, awsClassName, collegeClassName, textClassName props
-  motion/Preloader.tsx         first-visit intro with the "Press start" / "Enter without sound" gate (starts audio), inert page while showing, dispatches PRELOADER_DONE
   motion/SmoothScroll.tsx      Lenis + ScrollTrigger sync; holds scroll until intro is done
   motion/PixelTrail.tsx        global accent pixel cursor trail (desktop fine pointer only)
   builder/Glyph.tsx            Glyph, GlyphTile, GLYPHS, BRIGHTS, BRIGHT_HEX
@@ -312,12 +311,9 @@ Legal line in the footer: "AWS Student Builder Groups exist exclusively for educ
 - `gsap.quickTo` needs real property names: `rotation`, not the `rotate` alias (G8). The alias produced hundreds of "rotate not eligible for reset" warnings.
 - One element, one owner per transform channel. When two systems move the same element, split them across nested wrappers or across channels (`x/y` vs `xPercent/yPercent`). Example: stickers use outer `[data-sticker]` (mouse parallax `x/y` and scroll scatter `xPercent/yPercent`) > `[data-sticker-drag]` (Draggable `x/y` and click spin) > `[data-sticker-inner]` (burst-in and idle float).
 
-### 9.2 Intro handoff
+### 9.2 Intro (removed 2026-12-07)
 
-1. Inline script in `<head>` sets `html[data-seen="1"]` when `sessionStorage["sbg-seen"]` exists; CSS hides `.preloader` then (and under reduced motion).
-2. `Preloader` marks the rest of `<body>` `inert`, plays: a 3x3 Builder cluster (AWS logo cell, weave, four glyph tiles popping in) > the label "Student Builder Group" decoding + 000 to 100 counter (waits for `document.fonts.ready`) > **"Press start" gate** > wipe up. The gate (user, 2026-11-29, so sound can play from the start: browsers only allow audio after a real press, and a scripted click does not count) shows a mint "Press start" button (blinking square, hard paper shadow, focused automatically, so Enter/Space work) and an "Enter without sound" link-button under it; the timeline pauses (`addPause`) until one is pressed. Press start turns sound on and plays `sfx.boot()` inside the press; Enter without sound stores `sbg-sound=off` (the speaker button can turn it back on). The overlay is a `role="dialog"` `aria-modal` named "AWS Student Builder Group" (decorative parts `aria-hidden`). If fonts stall, a 5s fallback jumps to the gate (it no longer skips the intro, because the gate needs a press). Shown only on the first visit in a browser session and never under reduced motion, as before.
-3. `finishIntro()` (idempotent) clears `inert`, sets `html[data-intro-done="1"]`, stores the session flag and dispatches `PRELOADER_DONE` (`"sbg:preloader-done"`). It runs during the wipe after the gate and from the cleanup.
-4. Components wait with `whenIntroDone(cb)` (fires immediately if already done). `SmoothScroll` calls `lenis.stop()` until then.
+The loading screen and the "Press start" / "Enter without sound" gate (`Preloader.tsx`) were removed at the user's request ("let's remove the loading animation and enter button, let's make it open directly"). The page now opens straight on the hero: no `inert` page, no `sbg-seen` session flag, no `html[data-seen]` script. `whenIntroDone(cb)` in `src/lib/gsap.ts` is kept as the single hook and fires at once (no `.preloader` exists); the hero intro (decode, fades) runs on load. Sound: browsers still allow audio only after a real gesture, so effects and music start on the visitor's first tap, click or key (the unlock in `sound.ts` dispatches `sbg:audio-ready`, which starts the music); the hero sound (`heroIn`) is deferred to that first gesture if it comes within 6s. Earlier text in this file and the changelog describing the Press start gate is history.
 
 ### 9.3 Lenis
 
@@ -523,6 +519,14 @@ Template:
 ```
 
 ### 17.2 Entries
+
+#### 2026-12-07: Loading screen and Press start gate removed; site opens directly
+- Agent/tool: Claude Code (Claude Opus 5.5)
+- Requested by user: "let's remove the loading animation and enter button, let's make it open directly".
+- Files removed: `src/components/motion/Preloader.tsx`.
+- Files changed: `src/app/(site)/layout.tsx` (Preloader unmounted); `src/app/layout.tsx` (the `sbg-seen` before-paint script and the empty `<head>` removed); `src/app/globals.css` (`.preloader` rules removed); `src/components/sections/Hero.tsx` (`heroIn` plays on every load, deferred to the first gesture, instead of only on repeat visits); `src/lib/gsap.ts` (comment: `whenIntroDone` now always fires at once). Details in 9.2.
+- Consequence: without the Press start press, sound and music can only begin on the visitor's first tap/click/key (browser rule); "Enter without sound" is gone, the speaker button is the only way to mute.
+- Verified (production build): 1440x900 and 390x844 fresh loads show the hero copy at full opacity within 1.5s with Lenis running and the page not inert; wheel scrolling works at once; after the takeover scroll and back to the top the headline, body and buttons are all back (screenshots); no console warnings or errors; lint and build clean.
 
 #### 2026-12-07: Links page in the nav
 - Agent/tool: Claude Code (Claude Opus 5.5)

@@ -109,15 +109,9 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-// Runs before paint: skip the intro on repeat visits in the same session
-const seenScript = `try{if(sessionStorage.getItem("sbg-seen"))document.documentElement.dataset.seen="1"}catch(e){}`;
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-IN" className={`${emberDisplay.variable} ${builderMono.variable} ${builderSans.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: seenScript }} />
-      </head>
       {/* Extensions (e.g. Video Speed Controller adds `vsc-initialized`) edit <body> before hydration */}
       <body suppressHydrationWarning>
         <a

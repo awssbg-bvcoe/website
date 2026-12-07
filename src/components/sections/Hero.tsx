@@ -43,7 +43,7 @@ export function Hero() {
         gsap.set([...kicker, ...fades], { opacity: 0, y: 14 });
         gsap.set(lines, { opacity: 0 });
         return whenIntroDone(() => {
-          if (document.documentElement.dataset.seen === "1") sfx.heroIn();
+          sfx.heroIn();
           const tl = gsap.timeline();
           tl.to(kicker, { opacity: 1, y: 0, duration: 0.4, ease: "snap" });
           lines.forEach((l, i) => {
