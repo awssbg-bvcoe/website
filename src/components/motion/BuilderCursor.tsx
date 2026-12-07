@@ -181,7 +181,7 @@ export function BuilderCursor() {
   }, []);
 
   return (
-    <div aria-hidden="true" className="builder-cursor pointer-events-none fixed inset-0 hidden [@media(hover:hover)_and_(pointer:fine)]:block" style={{ zIndex: 90 }}>
+    <div aria-hidden="true" className="builder-cursor pointer-events-none fixed inset-0 hidden [@media(hover:hover)_and_(pointer:fine)]:block" style={{ zIndex: "calc(var(--z-preloader) + 10)" }}>
       <div ref={ring} className="cursor-ring absolute top-0 left-0 opacity-0">
         <span className="absolute top-0 left-0 h-2 w-2 border-t-2 border-l-2 border-current" />
         <span className="absolute top-0 right-0 h-2 w-2 border-t-2 border-r-2 border-current" />
