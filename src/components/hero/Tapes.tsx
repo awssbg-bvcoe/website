@@ -9,7 +9,7 @@ const TAPES: { words: string[]; icon: BrandIconName | "chip"; className: string;
   {
     words: ["Cloud", "Serverless", "Generative AI", "Hands-on labs", "Certifications", "Career sessions"],
     icon: "bolt",
-    className: "bg-mint text-mint-ink",
+    className: "bg-accent text-accent-ink",
     rotate: -3,
     dir: -1,
   },

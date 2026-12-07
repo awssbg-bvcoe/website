@@ -17,8 +17,8 @@ function parseStat(value: string) {
 // Decorative pixel staircases at the section edges (cells in a 24px grid)
 const STAIRS = [
   { side: "left-0 top-24", speed: -120, cells: [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2], [2, 3], [3, 3]], tone: "bg-purple" },
-  { side: "right-0 bottom-16", speed: 160, cells: [[3, 0], [2, 0], [2, 1], [1, 1], [1, 2], [0, 2], [0, 3]], tone: "bg-mint" },
-  { side: "right-[38%] top-10", speed: -60, cells: [[0, 0], [1, 0], [1, 1]], tone: "bg-amber" },
+  { side: "right-0 bottom-16", speed: 160, cells: [[3, 0], [2, 0], [2, 1], [1, 1], [1, 2], [0, 2], [0, 3]], tone: "bg-accent" },
+  { side: "right-[38%] top-10", speed: -60, cells: [[0, 0], [1, 0], [1, 1]], tone: "bg-orange" },
 ];
 
 export function About() {
@@ -45,7 +45,7 @@ export function About() {
             }),
         });
 
-        // "AWS." gets a mint block wiped in behind it, in hard steps
+        // "AWS." gets a green block wiped in behind it, in hard steps
         gsap.fromTo(
           q("[data-aws-block]"),
           { scaleX: 0 },
@@ -129,7 +129,7 @@ export function About() {
         };
       });
 
-      // Mint spotlight follows the cursor over the bento
+      // Green spotlight follows the cursor over the bento
       mm.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
         const bento = q("[data-bento]")[0] as HTMLElement;
         const light = q("[data-spotlight]")[0] as HTMLElement;
@@ -176,8 +176,8 @@ export function About() {
             {/* "build on AWS." stays one line so no word is ever stranded */}
             <span className="mt-1 inline-block whitespace-nowrap">
               build on{" "}
-              <span data-aws className="relative isolate inline-block px-[0.12em] text-mint-ink">
-                <span data-aws-block aria-hidden="true" className="absolute inset-0 -z-10 origin-left bg-mint" />
+              <span data-aws className="relative isolate inline-block px-[0.12em] text-accent-ink">
+                <span data-aws-block aria-hidden="true" className="absolute inset-0 -z-10 origin-left bg-accent" />
                 <span data-aws-word>AWS.</span>
               </span>
             </span>
@@ -193,7 +193,7 @@ export function About() {
 
         {/* Pixel bento: mirrors the kit's banner grid of colour blocks */}
         <div data-bento className="relative grid grid-cols-2 gap-px bg-grey-700 outline outline-1 outline-grey-700 sm:grid-cols-4 lg:col-span-6">
-          <div data-cell className="col-span-2 flex min-h-48 flex-col justify-between bg-mint p-6 text-mint-ink sm:min-h-56">
+          <div data-cell className="col-span-2 flex min-h-48 flex-col justify-between bg-accent p-6 text-accent-ink sm:min-h-56">
             <BrandIcon name="teams" size={36} />
             <p className="font-mono text-2xl leading-tight font-bold sm:text-3xl">Open to every discipline, year and major.</p>
           </div>
@@ -216,17 +216,17 @@ export function About() {
               <p className="mt-3 text-sm leading-snug text-grey-300 sm:text-base">{stat.label}</p>
             </div>
           ))}
-          <div data-cell aria-hidden="true" className="hidden place-items-center bg-amber text-grey-850 sm:grid">
+          <div data-cell aria-hidden="true" className="hidden place-items-center bg-orange text-grey-850 sm:grid">
             <span className="key-spin block">
               <BrandIcon name="key" size={30} />
             </span>
           </div>
-          <div data-cell aria-hidden="true" className="hidden place-items-center bg-grey-850 text-mint sm:grid">
+          <div data-cell aria-hidden="true" className="hidden place-items-center bg-grey-850 text-accent sm:grid">
             <span className="chip-pulse block">
               <BrandIcon name="chip" size={44} />
             </span>
           </div>
-          <div data-cell className="col-span-2 hidden min-h-28 bg-mint p-5 text-mint-ink sm:block">
+          <div data-cell className="col-span-2 hidden min-h-28 bg-accent p-5 text-accent-ink sm:block">
             <DeployBar />
           </div>
 

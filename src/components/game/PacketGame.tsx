@@ -83,7 +83,7 @@ export function PacketGame() {
     const cell = c.width / COLS;
     const s = state.current;
 
-    ctx.fillStyle = "#161d26";
+    ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, c.width, c.height);
     ctx.strokeStyle = "rgba(169,180,192,0.12)";
     ctx.lineWidth = 1;
@@ -102,12 +102,12 @@ export function PacketGame() {
 
     // Chip pickup
     const u = cell / 11;
-    ctx.fillStyle = "#ff9900";
+    ctx.fillStyle = "#FF6200";
     for (const [cx, cy] of CHIP) ctx.fillRect(s.food.x * cell + u + cx * u, s.food.y * cell + u + cy * u, u, u);
 
     // Packet trail
     s.snake.forEach((p, i) => {
-      ctx.fillStyle = i === 0 ? "#f2f4f5" : "#00e582";
+      ctx.fillStyle = i === 0 ? "#FFFFFF" : "#FF6200";
       const inset = i === 0 ? 1 : 2;
       ctx.fillRect(p.x * cell + inset, p.y * cell + inset, cell - inset * 2, cell - inset * 2);
     });
@@ -292,7 +292,7 @@ export function PacketGame() {
         if (state.current.phase !== "playing") start();
         turn(d);
       }}
-      className={`pressable grid size-14 place-items-center bg-grey-800 font-mono text-xl text-mint outline outline-1 outline-grey-700 active:bg-grey-700 ${area}`}
+      className={`pressable grid size-14 place-items-center bg-grey-800 font-mono text-xl text-accent outline outline-1 outline-grey-700 active:bg-grey-700 ${area}`}
     >
       <span aria-hidden="true">{{ up: "↑", down: "↓", left: "←", right: "→" }[d]}</span>
     </button>
@@ -302,7 +302,7 @@ export function PacketGame() {
     <div className="w-full">
       <div className="mb-3 flex items-end justify-between font-mono text-sm">
         <p>
-          Deployed <span className="text-mint tabular-nums">{String(score).padStart(3, "0")}</span>
+          Deployed <span className="text-accent tabular-nums">{String(score).padStart(3, "0")}</span>
         </p>
         <p className="text-grey-300">
           Best <span className="tabular-nums">{String(best).padStart(3, "0")}</span>
@@ -336,7 +336,7 @@ export function PacketGame() {
               <button
                 type="button"
                 onClick={start}
-                className="pressable mt-6 inline-flex h-12 items-center bg-mint px-6 font-bold text-mint-ink uppercase hover:bg-paper"
+                className="pressable mt-6 inline-flex h-12 items-center bg-accent px-6 font-bold text-accent-ink uppercase hover:bg-paper"
               >
                 {phase === "over" ? "Redeploy" : "Press start"}
               </button>

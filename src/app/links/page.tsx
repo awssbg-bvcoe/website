@@ -20,7 +20,7 @@ export default async function Page() {
   const pageUrl = `${site.url}/links`;
   const [rows, qr] = await Promise.all([
     getPageLinks(),
-    QRCode.toString(pageUrl, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#161d26", light: "#f2f4f5" } }),
+    QRCode.toString(pageUrl, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#000000", light: "#FFFFFF" } }),
   ]);
 
   const links =

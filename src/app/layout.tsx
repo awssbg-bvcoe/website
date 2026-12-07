@@ -16,14 +16,20 @@ const emberDisplay = localFont({
   fallback: ["system-ui", "Arial", "sans-serif"],
 });
 
-const emberMono = localFont({
-  variable: "--font-ember-mono",
+// AWS Builder type (from the official Builder design tool): headlines and labels
+const builderMono = localFont({
+  variable: "--font-builder-mono",
   display: "swap",
-  src: [
-    { path: "./fonts/ember-mono-400.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/ember-mono-700.woff2", weight: "700", style: "normal" },
-  ],
+  src: [{ path: "./fonts/builder/EmberModernMono-Regular.woff2", weight: "400", style: "normal" }],
   fallback: ["ui-monospace", "Menlo", "monospace"],
+});
+
+// AWS Builder type: body text
+const builderSans = localFont({
+  variable: "--font-builder-sans",
+  display: "swap",
+  src: [{ path: "./fonts/builder/EmberModernDisplay-Regular.woff2", weight: "400", style: "normal" }],
+  fallback: ["system-ui", "Arial", "sans-serif"],
 });
 
 export const metadata: Metadata = {
@@ -97,7 +103,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   // Discord colours the embed side bar with theme-color
-  themeColor: "#00e582",
+  themeColor: "#FF6200",
   colorScheme: "dark",
 };
 
@@ -106,7 +112,7 @@ const seenScript = `try{if(sessionStorage.getItem("sbg-seen"))document.documentE
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${emberDisplay.variable} ${emberMono.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`${emberDisplay.variable} ${builderMono.variable} ${builderSans.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: seenScript }} />
       </head>
@@ -114,7 +120,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body suppressHydrationWarning>
         <a
           href="#main"
-          className="fixed top-3 left-3 -translate-y-24 bg-mint px-4 py-2 font-bold text-mint-ink focus:translate-y-0"
+          className="fixed top-3 left-3 -translate-y-24 bg-accent px-4 py-2 font-bold text-accent-ink focus:translate-y-0"
           style={{ zIndex: "var(--z-preloader)" }}
         >
           Skip to content

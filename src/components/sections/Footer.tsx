@@ -50,14 +50,14 @@ export function Footer() {
   );
 
   return (
-    <footer ref={root} className="relative overflow-hidden bg-mint text-mint-ink">
+    <footer ref={root} className="relative overflow-hidden bg-accent text-accent-ink">
       <div className="flex items-start justify-between gap-6 px-4 pt-8 sm:px-8 sm:pt-10">
-        <button type="button" onClick={toTop} className="pressable inline-flex h-11 items-center gap-2 bg-mint-ink px-4 text-sm whitespace-nowrap font-bold text-mint uppercase hover:bg-grey-850">
+        <button type="button" onClick={toTop} className="pressable inline-flex h-11 items-center gap-2 bg-accent-ink px-4 text-sm whitespace-nowrap font-bold text-accent uppercase hover:bg-grey-850">
           <span aria-hidden="true">↑</span> Back to top
         </button>
         <span className="hidden sm:block">
           {/* Full-strength second line: the footer block takes the site accent, and 70% ink fails contrast on purple */}
-          <Lockup compact iconClassName="text-mint-ink" textClassName="[&>span:last-child]:text-current" />
+          <Lockup compact iconClassName="text-accent-ink" textClassName="[&>span:last-child]:text-current" />
         </span>
       </div>
 
@@ -80,13 +80,13 @@ export function Footer() {
         <li>
           <a
             href={`mailto:${site.contactEmail}`}
-            className="pressable inline-flex h-11 items-center border-2 border-mint-ink bg-mint-ink px-4 font-mono text-sm font-bold text-mint hover:bg-grey-850"
+            className="pressable inline-flex h-11 items-center border-2 border-accent-ink bg-accent-ink px-4 font-mono text-sm font-bold text-accent hover:bg-grey-850"
           >
             {site.contactEmail}
           </a>
         </li>
         <li>
-          <a href="#partner" className="pressable inline-flex h-11 items-center border-2 border-mint-ink px-4 text-sm font-bold uppercase hover:bg-mint-ink hover:text-mint">
+          <a href="#partner" className="pressable inline-flex h-11 items-center border-2 border-accent-ink px-4 text-sm font-bold uppercase hover:bg-accent-ink hover:text-accent">
             Partner with us
           </a>
         </li>
@@ -96,7 +96,7 @@ export function Footer() {
               href={link.href}
               target="_blank"
               rel="noreferrer"
-              className="pressable inline-flex h-11 items-center border-2 border-mint-ink px-4 text-sm font-bold uppercase hover:bg-mint-ink hover:text-mint"
+              className="pressable inline-flex h-11 items-center border-2 border-accent-ink px-4 text-sm font-bold uppercase hover:bg-accent-ink hover:text-accent"
             >
               {link.label}
             </a>
@@ -104,7 +104,7 @@ export function Footer() {
         ))}
       </ul>
 
-      <div className="mt-16 flex flex-col gap-4 border-t-2 border-mint-ink/20 px-4 py-6 text-sm sm:px-8 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mt-16 flex flex-col gap-4 border-t-2 border-accent-ink/20 px-4 py-6 text-sm sm:px-8 lg:flex-row lg:items-center lg:justify-between">
         <p className="max-w-[80ch] leading-snug">
           © 2026 AWS Student Builder Group at {site.campus}, {site.city}. AWS Student Builder Groups
           exist exclusively for educational purposes. Amazon Web Services, AWS and related marks are trademarks of
@@ -117,7 +117,7 @@ export function Footer() {
             {site.maker.name}
           </a>
         </p>
-        <Link href="/press-start" prefetch={false} className="pressable inline-flex h-10 shrink-0 items-center gap-2 bg-mint-ink px-4 font-bold text-mint uppercase hover:bg-grey-850">
+        <Link href="/press-start" prefetch={false} className="pressable inline-flex h-10 shrink-0 items-center gap-2 bg-accent-ink px-4 font-bold text-accent uppercase hover:bg-grey-850">
           <BrandIcon name="bolt" size={14} />
           Play the 404 game
         </Link>
@@ -126,7 +126,7 @@ export function Footer() {
       <style>{`
         .marquee-ch { transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), color 120ms ease; }
         @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-          .marquee-ch:hover { transform: translateY(-14%) rotate(-6deg); color: #f2f4f5; transition-duration: 60ms; }
+          .marquee-ch:hover { transform: translateY(-14%) rotate(-6deg); color: #FFFFFF; transition-duration: 60ms; }
         }
       `}</style>
     </footer>

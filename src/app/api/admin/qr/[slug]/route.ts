@@ -11,7 +11,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/api/a
   const svg = await QRCode.toString(new URL(`/${slug}`, request.url).toString(), {
     type: "svg",
     margin: 2,
-    color: { dark: "#161d26", light: "#ffffff" },
+    color: { dark: "#000000", light: "#ffffff" },
   });
   return new NextResponse(svg, {
     headers: {

@@ -13,8 +13,8 @@ const fmt = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "
 
 function status(link: LinkWithStats) {
   if (!link.enabled) return { text: "Off", tone: "text-grey-300 border-grey-500" };
-  if (link.expires_at && new Date(link.expires_at) <= new Date()) return { text: "Expired", tone: "text-amber border-amber" };
-  return { text: "Live", tone: "text-mint border-mint" };
+  if (link.expires_at && new Date(link.expires_at) <= new Date()) return { text: "Expired", tone: "text-orange border-orange" };
+  return { text: "Live", tone: "text-accent border-accent" };
 }
 
 async function Dashboard() {
@@ -37,7 +37,7 @@ async function Dashboard() {
             </div>
             <div>
               <dt className="text-xs text-grey-300 uppercase">Clicks, 7 days</dt>
-              <dd className="text-3xl font-bold text-mint">{totals.week.toLocaleString("en-IN")}</dd>
+              <dd className="text-3xl font-bold text-accent">{totals.week.toLocaleString("en-IN")}</dd>
             </div>
             <div>
               <dt className="text-xs text-grey-300 uppercase">All time</dt>
@@ -56,7 +56,7 @@ async function Dashboard() {
         <section aria-labelledby="page-order" className="mt-10 bg-grey-850 p-6 outline outline-1 outline-grey-700 sm:p-8">
           <div className="flex flex-wrap items-baseline justify-between gap-4">
             <h2 id="page-order" className="font-mono text-xl font-bold">
-              On <span className="text-mint">/links</span>
+              On <span className="text-accent">/links</span>
             </h2>
             <a href="/links" target="_blank" rel="noopener" className="link-draw text-sm font-bold [--u-bottom:-2px] [--u-inset:0]">
               Open the page<span className="sr-only"> (opens in a new tab)</span>
@@ -79,8 +79,8 @@ async function Dashboard() {
                       <span className="block truncate font-bold">{l.title}</span>
                       <span className="block truncate font-mono text-xs text-grey-300">
                         /{l.slug}
-                        {l.featured && <span className="ml-2 text-mint">featured</span>}
-                        {!live && <span className="ml-2 text-amber">hidden: link is off or expired</span>}
+                        {l.featured && <span className="ml-2 text-accent">featured</span>}
+                        {!live && <span className="ml-2 text-orange">hidden: link is off or expired</span>}
                       </span>
                     </span>
                     {(["up", "down"] as const).map((dir) => (
@@ -90,7 +90,7 @@ async function Dashboard() {
                         <button
                           type="submit"
                           disabled={dir === "up" ? !canUp : !canDown}
-                          className="pressable grid size-11 place-items-center border border-grey-500 font-mono font-bold hover:border-mint hover:text-mint disabled:pointer-events-none disabled:opacity-30"
+                          className="pressable grid size-11 place-items-center border border-grey-500 font-mono font-bold hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-30"
                         >
                           <span aria-hidden="true">{dir === "up" ? "\u2191" : "\u2193"}</span>
                           <span className="sr-only">
@@ -153,11 +153,11 @@ async function Dashboard() {
                           href={`/warp/${link.slug}?preview`}
                           target="_blank"
                           rel="noopener"
-                          className="pressable inline-flex h-11 items-center border border-grey-500 px-3 text-xs font-bold uppercase hover:border-mint hover:text-mint"
+                          className="pressable inline-flex h-11 items-center border border-grey-500 px-3 text-xs font-bold uppercase hover:border-accent hover:text-accent"
                         >
                           Preview<span className="sr-only"> the warp page for /{link.slug} (opens in a new tab)</span>
                         </a>
-                        <Link href={`/admin/links/${link.id}`} className="pressable inline-flex h-11 items-center bg-grey-700 px-3 text-xs font-bold uppercase hover:bg-mint hover:text-mint-ink">
+                        <Link href={`/admin/links/${link.id}`} className="pressable inline-flex h-11 items-center bg-grey-700 px-3 text-xs font-bold uppercase hover:bg-accent hover:text-accent-ink">
                           Stats and edit
                         </Link>
                       </div>

@@ -5,11 +5,11 @@ import { useEffect, useRef } from "react";
 
 const CELL = 28;
 const PALETTE = [
-  { color: "#00e582", weight: 0.58 },
-  { color: "#ad5cff", weight: 0.14 },
-  { color: "#ff9900", weight: 0.1 },
-  { color: "#42b4ff", weight: 0.12 },
-  { color: "#ff57e9", weight: 0.06 },
+  { color: "#FF6200", weight: 0.58 },
+  { color: "#B052FF", weight: 0.14 },
+  { color: "#FF6200", weight: 0.1 },
+  { color: "#0578FF", weight: 0.12 },
+  { color: "#FF4D8B", weight: 0.06 },
 ];
 
 type Drop = { col: number; row: number; speed: number; len: number; color: string };
@@ -87,8 +87,8 @@ export function PixelRain({ className = "" }: { className?: string }) {
           if (r < 0 || r >= rows) continue;
           // Alpha drops in hard steps down the trail
           ctx.globalAlpha = k === 0 ? 0.9 : Math.max(0.08, Math.round((1 - k / d.len) * 4) / 4) * 0.55;
-          // Mint drops follow the site accent (the core team section can recolour the site)
-          ctx.fillStyle = k === 0 && near ? "#f2f4f5" : d.color === "#00e582" ? getAccent() : d.color;
+          // Green drops follow the site accent (the core team section can recolour the site)
+          ctx.fillStyle = k === 0 && near ? "#FFFFFF" : d.color === "#FF6200" ? getAccent() : d.color;
           ctx.fillRect(d.col * CELL + 1, r * CELL + 1, CELL - 2, CELL - 2);
         }
       }

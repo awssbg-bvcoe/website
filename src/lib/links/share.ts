@@ -25,12 +25,12 @@ export async function shareInfo(rawSlug: string) {
 // Card accent per destination, picked from the kit's block colours
 const ACCENTS: [RegExp, OgAccent][] = [
   [/^Google/, "purple"],
-  [/^WhatsApp/, "mint"],
-  [/^Instagram/, "magenta"],
+  [/^WhatsApp/, "green"],
+  [/^Instagram/, "pink"],
   [/^(AWS|LinkedIn|Discord|X)\b/, "blue"],
-  [/^(YouTube|Unstop|Devfolio|Luma)/, "amber"],
+  [/^(YouTube|Unstop|Devfolio|Luma)/, "orange"],
 ];
-export const accentFor = (name: string | null): OgAccent => ACCENTS.find(([re]) => name && re.test(name))?.[1] ?? "mint";
+export const accentFor = (name: string | null): OgAccent => ACCENTS.find(([re]) => name && re.test(name))?.[1] ?? "green";
 
 /** Wrap text into at most `max` lines of about `width` characters, breaking at spaces; ends on a whole word + "..." when cut. */
 export function wrapLines(text: string, width = 18, max = 3) {

@@ -23,14 +23,14 @@ export default function NotFound() {
           {/* Phones: no room for the crest beside the wordmark and Back home */}
           <Lockup compact collegeClassName="max-sm:hidden" />
         </Link>
-        <Link href="/" className="pressable inline-flex h-11 items-center bg-mint px-4 text-sm font-bold text-mint-ink uppercase hover:bg-paper">
+        <Link href="/" className="pressable inline-flex h-11 items-center bg-accent px-4 text-sm font-bold text-accent-ink uppercase hover:bg-paper">
           Back home
         </Link>
       </div>
 
       <div className="mx-auto mt-12 max-w-4xl sm:mt-16">
         <h1 className="font-mono text-[clamp(3rem,12vw,9rem)] leading-[0.9] font-bold tracking-tight">
-          404<span className="text-mint">.</span>
+          404<span className="text-accent">.</span>
         </h1>
         <p className="mt-4 max-w-[48ch] text-lg text-grey-300 sm:text-xl">
           This route never got deployed. While you are here, see how many chips you can collect.

@@ -72,7 +72,7 @@ export function DeployBar() {
       </p>
       <div className="grid grid-cols-16 gap-1" aria-hidden="true">
         {Array.from({ length: BLOCKS }, (_, i) => (
-          <span key={i} data-deploy-block className="block aspect-square bg-mint-ink opacity-15" />
+          <span key={i} data-deploy-block className="block aspect-square bg-accent-ink opacity-15" />
         ))}
       </div>
     </div>

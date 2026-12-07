@@ -14,7 +14,7 @@ import { sfx } from "@/lib/sound";
 
 const ChipScene = dynamic(() => import("@/components/three/ChipScene"), { ssr: false });
 
-const GLITCH_FILLS = ["#ff9900", "#ff57e9", "#42b4ff", "#f2f4f5"];
+const GLITCH_FILLS = ["#FF6200", "#FF4D8B", "#0578FF", "#FFFFFF"];
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -258,7 +258,7 @@ export function Hero() {
             0,
           )
           // End state: frame corners snap in, the tag stamps, lines type in pixel by pixel,
-          // and a mint block wipes in behind "building"
+          // and a green block wipes in behind "building"
           .fromTo(q("[data-hero-statement]"), { opacity: 0 }, { opacity: 1, duration: 0.01, ...rest }, 0.58)
           .fromTo(
             q("[data-hero-corner]"),
@@ -312,7 +312,7 @@ export function Hero() {
           <span data-hero-row className="pointer-events-auto block w-fit whitespace-nowrap text-paper">
             Learn. Build.
           </span>
-          <span data-hero-row className="pointer-events-auto block w-fit whitespace-nowrap text-mint text-outline">
+          <span data-hero-row className="pointer-events-auto block w-fit whitespace-nowrap text-accent text-outline">
             Deploy. Scale.
           </span>
         </span>
@@ -328,7 +328,7 @@ export function Hero() {
         <div
           data-hero-card
           onClick={kick}
-          className="relative z-[4] aspect-[4/3] w-full origin-center -rotate-3 cursor-pointer overflow-hidden bg-grey-800 shadow-[10px_10px_0_0_var(--mint)] lg:absolute lg:right-[5vw] lg:bottom-[9vh] lg:w-[min(46vw,44rem)] lg:-rotate-6"
+          className="relative z-[4] aspect-[4/3] w-full origin-center -rotate-3 cursor-pointer overflow-hidden bg-grey-800 shadow-[10px_10px_0_0_var(--accent)] lg:absolute lg:right-[5vw] lg:bottom-[9vh] lg:w-[min(46vw,44rem)] lg:-rotate-6"
         >
           <div className="bg-pixel-grid absolute inset-0 [--cell:40px]" />
           <ChipScene progress={progress} />
@@ -343,7 +343,7 @@ export function Hero() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-8 bottom-[12vh] z-[5] hidden opacity-0 lg:block"
         >
-          <span data-st-tag className="inline-block origin-left bg-mint px-3 py-1.5 font-mono text-sm font-bold tracking-tight text-mint-ink">
+          <span data-st-tag className="inline-block origin-left bg-accent px-3 py-1.5 font-mono text-sm font-bold tracking-tight text-accent-ink">
             AWS Student Builder Group / BVCOE
           </span>
           <p className="mt-5 font-mono text-[clamp(2rem,5.2vw,5.5rem)] leading-[1.06] font-bold tracking-tight text-paper [text-shadow:0_4px_24px_rgb(22_29_38/0.8)]">
@@ -352,8 +352,8 @@ export function Hero() {
             </span>
             <span data-st-line className="block w-fit">
               by{" "}
-              <span className="relative isolate inline-block px-[0.1em] text-mint-ink [text-shadow:none]">
-                <span data-st-block className="absolute inset-0 -z-10 origin-left bg-mint" />
+              <span className="relative isolate inline-block px-[0.1em] text-accent-ink [text-shadow:none]">
+                <span data-st-block className="absolute inset-0 -z-10 origin-left bg-accent" />
                 building
               </span>{" "}
               on it.
@@ -369,8 +369,8 @@ export function Hero() {
             aria-hidden="true"
             className={`pointer-events-none absolute z-[5] hidden size-10 opacity-0 lg:block ${pos}`}
           >
-            <span className="absolute top-0 left-0 h-2.5 w-10 bg-mint" />
-            <span className="absolute top-0 left-0 h-10 w-2.5 bg-mint" />
+            <span className="absolute top-0 left-0 h-2.5 w-10 bg-accent" />
+            <span className="absolute top-0 left-0 h-10 w-2.5 bg-accent" />
           </span>
         ))}
 
@@ -384,7 +384,7 @@ export function Hero() {
               href={site.joinUrl}
               target="_blank"
               rel="noreferrer"
-              className="pressable inline-flex h-12 items-center bg-mint px-6 font-bold text-mint-ink uppercase shadow-[5px_5px_0_0_var(--paper)] hover:bg-paper hover:shadow-[5px_5px_0_0_var(--mint)]"
+              className="pressable inline-flex h-12 items-center bg-accent px-6 font-bold text-accent-ink uppercase shadow-[5px_5px_0_0_var(--paper)] hover:bg-paper hover:shadow-[5px_5px_0_0_var(--accent)]"
             >
               Join the group
             </a>

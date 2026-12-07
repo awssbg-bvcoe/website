@@ -26,13 +26,13 @@ export type PageLinkCard = {
 
 // The title: one solid brand block per letter, as on the kit's banner
 const LETTERS = [
-  { ch: "L", tile: "bg-mint text-mint-ink", rot: -6 },
+  { ch: "L", tile: "bg-accent text-accent-ink", rot: -6 },
   { ch: "I", tile: "bg-purple text-grey-850", rot: 4 },
-  { ch: "N", tile: "bg-amber text-grey-850", rot: -3 },
+  { ch: "N", tile: "bg-orange text-grey-850", rot: -3 },
   { ch: "K", tile: "bg-blue text-grey-850", rot: 5 },
-  { ch: "S", tile: "bg-magenta text-grey-850", rot: -4 },
+  { ch: "S", tile: "bg-pink text-grey-850", rot: -4 },
 ];
-const BURST = ["#00e582", "#ad5cff", "#ff9900", "#42b4ff", "#ff57e9", "#f2f4f5"];
+const BURST = ["#FF6200", "#B052FF", "#FF6200", "#0578FF", "#FF4D8B", "#FFFFFF"];
 
 /** 6x6 pixel arrow (decorative), drawn with cells so it steps like everything else. */
 const ARROW = ["..xx..", "...xx.", "xxxxxx", "xxxxxx", "...xx.", "..xx.."];
@@ -73,9 +73,9 @@ function LinkCard({ link, index }: { link: PageLinkCard; index: number }) {
         <a
           href={link.href}
           data-tilt
-          className="group dash-march relative flex items-center gap-4 bg-mint px-5 pt-7 pb-6 text-mint-ink shadow-[8px_8px_0_0_var(--paper)] transition-shadow duration-200 hover:shadow-[12px_12px_0_0_var(--paper)] sm:gap-5 sm:p-7"
+          className="group dash-march relative flex items-center gap-4 bg-accent px-5 pt-7 pb-6 text-accent-ink shadow-[8px_8px_0_0_var(--paper)] transition-shadow duration-200 hover:shadow-[12px_12px_0_0_var(--paper)] sm:gap-5 sm:p-7"
         >
-          <span className="absolute -top-3 right-4 -rotate-3 bg-amber px-2.5 py-1 font-mono text-xs font-bold tracking-wide text-grey-850 uppercase shadow-[3px_3px_0_0_var(--grey-850)] sm:right-6">
+          <span className="absolute -top-3 right-4 -rotate-3 bg-orange px-2.5 py-1 font-mono text-xs font-bold tracking-wide text-grey-850 uppercase shadow-[3px_3px_0_0_var(--grey-850)] sm:right-6">
             Featured
           </span>
           <SiteIcon src={link.icon} letter={link.title} className="size-14 self-start shadow-[5px_5px_0_0_var(--grey-850)] transition-transform duration-300 ease-[steps(4)] group-hover:-rotate-6 sm:size-20 sm:self-center" />
@@ -86,7 +86,7 @@ function LinkCard({ link, index }: { link: PageLinkCard; index: number }) {
             <span className="mt-1 block font-mono text-[1.6rem] leading-tight font-bold tracking-tight sm:text-3xl">{link.title}</span>
             {link.description && <span className="mt-2 block text-base leading-snug">{link.description}</span>}
           </span>
-          <span className="hidden size-14 shrink-0 place-items-center bg-grey-850 text-mint transition-transform duration-200 ease-[steps(3)] group-hover:translate-x-1 sm:grid">
+          <span className="hidden size-14 shrink-0 place-items-center bg-grey-850 text-accent transition-transform duration-200 ease-[steps(3)] group-hover:translate-x-1 sm:grid">
             <PixelArrow />
           </span>
         </a>
@@ -98,18 +98,18 @@ function LinkCard({ link, index }: { link: PageLinkCard; index: number }) {
       <a
         href={link.href}
         data-tilt
-        className="group scan-hover relative flex items-center gap-4 bg-grey-850 p-4 outline outline-1 outline-grey-700 shadow-[6px_6px_0_0_var(--grey-700)] transition-[box-shadow,outline-color] duration-200 hover:shadow-[8px_8px_0_0_var(--mint)] hover:outline-mint sm:gap-5 sm:p-5"
+        className="group scan-hover relative flex items-center gap-4 bg-grey-850 p-4 outline outline-1 outline-grey-700 shadow-[6px_6px_0_0_var(--grey-700)] transition-[box-shadow,outline-color] duration-200 hover:shadow-[8px_8px_0_0_var(--accent)] hover:outline-accent sm:gap-5 sm:p-5"
       >
         <span data-num aria-hidden="true" className="hidden w-7 font-mono text-sm font-bold text-grey-500 sm:block">
           {num}
         </span>
-        <SiteIcon src={link.icon} letter={link.title} className="size-12 shadow-[4px_4px_0_0_var(--mint)] transition-transform duration-300 ease-[steps(4)] group-hover:-rotate-6 sm:size-14" />
+        <SiteIcon src={link.icon} letter={link.title} className="size-12 shadow-[4px_4px_0_0_var(--accent)] transition-transform duration-300 ease-[steps(4)] group-hover:-rotate-6 sm:size-14" />
         <span className="min-w-0 flex-1">
           <span className="block font-mono text-lg leading-tight font-bold tracking-tight text-paper sm:text-xl">{link.title}</span>
           {link.description && <span className="mt-1 line-clamp-2 block text-sm leading-snug text-grey-300">{link.description}</span>}
           {link.site.toLowerCase() !== link.title.toLowerCase() && <span className="mt-1 block font-mono text-xs text-grey-500">{link.site}</span>}
         </span>
-        <span className="grid size-11 shrink-0 place-items-center bg-grey-800 text-paper transition-[background-color,color,transform] duration-200 ease-[steps(3)] group-hover:translate-x-1 group-hover:bg-mint group-hover:text-mint-ink sm:size-12">
+        <span className="grid size-11 shrink-0 place-items-center bg-grey-800 text-paper transition-[background-color,color,transform] duration-200 ease-[steps(3)] group-hover:translate-x-1 group-hover:bg-accent group-hover:text-accent-ink sm:size-12">
           <PixelArrow />
         </span>
       </a>
@@ -149,7 +149,7 @@ function QrPass({ qrSvg, pageUrl }: { qrSvg: string; pageUrl: string }) {
       const canvas = document.createElement("canvas");
       canvas.width = canvas.height = size;
       const ctx = canvas.getContext("2d")!;
-      ctx.fillStyle = "#f2f4f5";
+      ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(0, 0, size, size);
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(img, 32, 32, size - 64, size - 64);
@@ -182,12 +182,12 @@ function QrPass({ qrSvg, pageUrl }: { qrSvg: string; pageUrl: string }) {
         />
         <p className="min-w-0 font-mono text-sm leading-snug text-paper">
           <span className="block break-all">{pageUrl.replace(/^https?:\/\//, "").replace(/\/links$/, "")}</span>
-          <span className="block text-mint">/links</span>
+          <span className="block text-accent">/links</span>
         </p>
       </div>
       <div aria-hidden="true" className="mx-5 mt-5 border-t-2 border-dashed border-grey-700" />
       <div className="flex flex-wrap gap-2 p-5">
-        <button type="button" onClick={copy} className={`${btn} bg-mint text-mint-ink hover:bg-paper`}>
+        <button type="button" onClick={copy} className={`${btn} bg-accent text-accent-ink hover:bg-paper`}>
           {copied ? "Copied" : "Copy link"}
         </button>
         {canShare && (
@@ -236,7 +236,7 @@ export function LinksPage({ links, qrSvg, pageUrl }: { links: PageLinkCard[] | n
           const letter = t.querySelector<HTMLElement>("[data-letter]")!;
           const ch = letter.dataset.letter!;
           gsap.timeline()
-            .set(t, { backgroundColor: "#f2f4f5" })
+            .set(t, { backgroundColor: "#FFFFFF" })
             .to(letter, { duration: 0.35, scrambleText: { text: ch, chars: "AWSLINK01", speed: 1 } }, 0)
             .set(t, { clearProps: "backgroundColor" }, 0.12);
           glitch = gsap.delayedCall(gsap.utils.random(0.9, 2), tick);
@@ -326,7 +326,7 @@ export function LinksPage({ links, qrSvg, pageUrl }: { links: PageLinkCard[] | n
           <Lockup compact textClassName="max-sm:sr-only" awsClassName="max-sm:hidden" />
           <span className="sr-only">Back to the main site</span>
         </Link>
-        <Link href="/" className="pressable flex h-11 items-center bg-grey-800 px-4 text-sm font-bold uppercase outline outline-1 outline-grey-700 hover:bg-mint hover:text-mint-ink">
+        <Link href="/" className="pressable flex h-11 items-center bg-grey-800 px-4 text-sm font-bold uppercase outline outline-1 outline-grey-700 hover:bg-accent hover:text-accent-ink">
           Main site
         </Link>
       </header>
@@ -355,7 +355,7 @@ export function LinksPage({ links, qrSvg, pageUrl }: { links: PageLinkCard[] | n
               ))}
             </div>
             <p data-sub className="mt-8 max-w-[34ch] text-lg leading-relaxed text-paper sm:text-xl">
-              Every link from the <span className="font-bold text-mint">AWS Student Builder Group</span> at BVCOE. One tap away.
+              Every link from the <span className="font-bold text-accent">AWS Student Builder Group</span> at BVCOE. One tap away.
             </p>
           </div>
 
@@ -391,7 +391,7 @@ export function LinksPage({ links, qrSvg, pageUrl }: { links: PageLinkCard[] | n
       </div>
 
       <footer className="relative border-t border-grey-700 bg-grey-850/90 px-4 py-6 text-center text-sm text-grey-300 sm:px-8">
-        Made with <span aria-hidden="true" className="text-mint">&lt;3</span>
+        Made with <span aria-hidden="true" className="text-accent">&lt;3</span>
         <span className="sr-only">love</span> by{" "}
         <a href={site.maker.href} target="_blank" rel="noreferrer" className="link-draw font-bold text-paper [--u-bottom:-2px] [--u-inset:0]">
           {site.maker.name}
@@ -411,10 +411,10 @@ export function LinksPage({ links, qrSvg, pageUrl }: { links: PageLinkCard[] | n
         .dash-march::before {
           content: ""; position: absolute; inset: 6px; pointer-events: none;
           background:
-            linear-gradient(90deg, var(--mint-ink) 50%, transparent 0) repeat-x top / 14px 2px,
-            linear-gradient(90deg, var(--mint-ink) 50%, transparent 0) repeat-x bottom / 14px 2px,
-            linear-gradient(0deg, var(--mint-ink) 50%, transparent 0) repeat-y left / 2px 14px,
-            linear-gradient(0deg, var(--mint-ink) 50%, transparent 0) repeat-y right / 2px 14px;
+            linear-gradient(90deg, var(--accent-ink) 50%, transparent 0) repeat-x top / 14px 2px,
+            linear-gradient(90deg, var(--accent-ink) 50%, transparent 0) repeat-x bottom / 14px 2px,
+            linear-gradient(0deg, var(--accent-ink) 50%, transparent 0) repeat-y left / 2px 14px,
+            linear-gradient(0deg, var(--accent-ink) 50%, transparent 0) repeat-y right / 2px 14px;
           opacity: 0.35;
         }
         @media (prefers-reduced-motion: no-preference) {

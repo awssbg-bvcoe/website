@@ -51,7 +51,7 @@ export type Program = {
   body: string;
   tags: string[];
   icon: BrandIconName;
-  tone: "mint" | "paper" | "purple" | "dark";
+  tone: "green" | "paper" | "purple" | "dark";
 };
 
 export const programs: Program[] = [
@@ -62,7 +62,7 @@ export const programs: Program[] = [
     body: "Laptops open, consoles live. We build real things on AWS together, from your first deploy to serverless and generative AI.",
     tags: ["Cloud fundamentals", "Serverless", "Generative AI"],
     icon: "wrench",
-    tone: "mint",
+    tone: "green",
   },
   {
     id: "certification",
@@ -99,12 +99,12 @@ export const stats = [
   { value: "6+", label: "Events planned this term" },
 ] as const;
 
-export type PartnerWay = { title: string; body: string; icon: BrandIconName; tone: "mint" | "amber" | "purple" | "blue" };
+export type PartnerWay = { title: string; body: string; icon: BrandIconName; tone: "green" | "orange" | "purple" | "blue" };
 
 /** Ways to work with the group (all within what the programme does: events, sessions, careers, club collabs). */
 export const partnerWays: PartnerWay[] = [
-  { title: "Sponsor an event", body: "Put your name on a hands-on workshop or a certification study series.", icon: "trophy", tone: "amber" },
-  { title: "Run a session", body: "Teach a workshop, demo your product or walk students through a live lab.", icon: "speaker", tone: "mint" },
+  { title: "Sponsor an event", body: "Put your name on a hands-on workshop or a certification study series.", icon: "trophy", tone: "orange" },
+  { title: "Run a session", body: "Teach a workshop, demo your product or walk students through a live lab.", icon: "speaker", tone: "green" },
   { title: "Meet builders", body: "Talk careers, mentor a project and meet students for internships.", icon: "ladder", tone: "purple" },
   { title: "Co-host with us", body: "Clubs and communities: plan joint events and build something together.", icon: "teams", tone: "blue" },
 ];

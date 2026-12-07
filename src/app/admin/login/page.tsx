@@ -13,7 +13,7 @@ async function ErrorNote({ searchParams }: { searchParams: PageProps<"/admin/log
   const text = typeof error === "string" ? ERRORS[error] : undefined;
   if (!text) return null;
   return (
-    <p role="alert" className="mt-6 border-l-4 border-magenta bg-grey-800 px-4 py-3 text-sm text-paper">
+    <p role="alert" className="mt-6 border-l-4 border-pink bg-grey-800 px-4 py-3 text-sm text-paper">
       {text}
     </p>
   );
@@ -22,7 +22,7 @@ async function ErrorNote({ searchParams }: { searchParams: PageProps<"/admin/log
 export default function LoginPage({ searchParams }: PageProps<"/admin/login">) {
   return (
     <main id="main" className="grid min-h-[100dvh] place-items-center px-4">
-      <div className="w-full max-w-md bg-grey-850 p-8 shadow-[10px_10px_0_0_var(--mint)] outline outline-1 outline-grey-700 sm:p-10">
+      <div className="w-full max-w-md bg-grey-850 p-8 shadow-[10px_10px_0_0_var(--accent)] outline outline-1 outline-grey-700 sm:p-10">
         <Lockup compact collegeClassName="max-sm:hidden" />
         <h1 className="mt-10 font-mono text-3xl leading-tight font-bold tracking-tight">Links admin</h1>
         <p className="mt-3 text-grey-300">Sign in with a core team GitHub account to manage short links.</p>
@@ -31,7 +31,7 @@ export default function LoginPage({ searchParams }: PageProps<"/admin/login">) {
         </Suspense>
         <a
           href="/api/auth/github"
-          className="pressable mt-8 flex h-12 items-center justify-center bg-mint px-6 font-bold text-mint-ink uppercase hover:bg-paper"
+          className="pressable mt-8 flex h-12 items-center justify-center bg-accent px-6 font-bold text-accent-ink uppercase hover:bg-paper"
         >
           Sign in with GitHub
         </a>

@@ -9,9 +9,9 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="w-full min-w-0 bg-grey-850 font-mono text-paper shadow-[8px_8px_0_0_rgb(4_23_14/0.45)] outline outline-1 outline-grey-700">
       <div className="flex items-center gap-1.5 border-b border-grey-700 px-3 py-2 text-xs">
-        <span className="size-2.5 bg-magenta" />
-        <span className="size-2.5 bg-amber" />
-        <span className="size-2.5 bg-mint" />
+        <span className="size-2.5 bg-pink" />
+        <span className="size-2.5 bg-orange" />
+        <span className="size-2.5 bg-accent" />
         <span className="ml-2 text-grey-300">{title}</span>
       </div>
       <div className="p-4 sm:p-5">{children}</div>
@@ -56,13 +56,13 @@ function DeployFlow() {
       const nodes = q("[data-node]");
       const pulse = q("[data-pulse]")[0];
       const step = nodes[1].offsetTop - nodes[0].offsetTop;
-      tl.set(pulse, { y: 0, backgroundColor: "#00e582", opacity: 1 });
+      tl.set(pulse, { y: 0, backgroundColor: "#FF6200", opacity: 1 });
       nodes.forEach((node, i) => {
-        tl.to(node, { backgroundColor: "#00e582", color: "#04170e", duration: 0.01 }, i === 0 ? 0 : ">")
-          .to(node, { backgroundColor: "#1d2631", color: "#f2f4f5", duration: 0.01 }, ">0.22");
+        tl.to(node, { backgroundColor: "#FF6200", color: "#000000", duration: 0.01 }, i === 0 ? 0 : ">")
+          .to(node, { backgroundColor: "#141418", color: "#FFFFFF", duration: 0.01 }, ">0.22");
         if (i < nodes.length - 1) tl.to(pulse, { y: step * (i + 1), duration: 0.32, ease: "steps(4)" }, "<");
       });
-      tl.set(pulse, { backgroundColor: "#ff9900" }).to(pulse, { y: 0, duration: 0.7, ease: "steps(10)" }).to(nodes[0], { backgroundColor: "#ff9900", color: "#161d26", duration: 0.01 }, ">").to(nodes[0], { backgroundColor: "#1d2631", color: "#f2f4f5", duration: 0.01 }, ">0.4");
+      tl.set(pulse, { backgroundColor: "#FF6200" }).to(pulse, { y: 0, duration: 0.7, ease: "steps(10)" }).to(nodes[0], { backgroundColor: "#FF6200", color: "#000000", duration: 0.01 }, ">").to(nodes[0], { backgroundColor: "#141418", color: "#FFFFFF", duration: 0.01 }, ">0.4");
     },
     (q) => gsap.set(q("[data-pulse]"), { opacity: 0 }),
   );
@@ -71,7 +71,7 @@ function DeployFlow() {
       <Panel title="request.flow">
         <div className="relative flex flex-col gap-4 pl-7">
           <span aria-hidden="true" className="absolute top-3 bottom-3 left-[9px] w-0.5 bg-grey-700" />
-          <span data-pulse aria-hidden="true" className="absolute top-[9px] left-[5px] size-2.5 bg-mint" />
+          <span data-pulse aria-hidden="true" className="absolute top-[9px] left-[5px] size-2.5 bg-accent" />
           {STACK.map((name) => (
             <div key={name} data-node className="bg-grey-800 px-3 py-2.5 text-sm font-bold outline outline-1 outline-grey-700">
               {name}
@@ -112,15 +112,15 @@ function ExamDomains() {
             <li key={d.name}>
               <div className="flex justify-between gap-3 text-xs sm:text-sm">
                 <span>{d.name}</span>
-                <span className="text-mint">{d.weight}%</span>
+                <span className="text-accent">{d.weight}%</span>
               </div>
               <div className="mt-1.5 h-2.5 bg-grey-800">
-                <div data-bar className="h-full origin-left bg-mint" style={{ width: `${(d.weight / 34) * 100}%` }} />
+                <div data-bar className="h-full origin-left bg-accent" style={{ width: `${(d.weight / 34) * 100}%` }} />
               </div>
             </li>
           ))}
         </ul>
-        <p data-stamp className="mt-4 inline-block bg-mint px-2 py-1 text-xs font-bold text-mint-ink">
+        <p data-stamp className="mt-4 inline-block bg-accent px-2 py-1 text-xs font-bold text-accent-ink">
           Exam weights, AWS CLF-C02
         </p>
       </Panel>
@@ -136,22 +136,22 @@ function CareerLadder() {
       const rungs = q("[data-rung]");
       const climber = q("[data-climber]")[0];
       const h = rungs[0].offsetHeight + 8;
-      tl.set(rungs, { color: "#a9b4c0", borderColor: "#2a3542" }).set(climber, { y: 0 });
+      tl.set(rungs, { color: "#A3A3AD", borderColor: "#3A3A40" }).set(climber, { y: 0 });
       // rungs are listed top to bottom; climb from the last (bottom) to the first
       for (let k = rungs.length - 1; k >= 0; k--) {
         const up = rungs.length - 1 - k;
-        tl.to(climber, { y: -h * up, duration: 0.18, ease: "steps(3)" }, ">0.12").to(rungs[k], { color: "#00e582", borderColor: "#00e582", duration: 0.01 }, "<0.1");
+        tl.to(climber, { y: -h * up, duration: 0.18, ease: "steps(3)" }, ">0.12").to(rungs[k], { color: "#FF6200", borderColor: "#FF6200", duration: 0.01 }, "<0.1");
       }
       tl.to({}, { duration: 0.9 });
     },
-    (q) => gsap.set(q("[data-rung]"), { color: "#00e582", borderColor: "#00e582" }),
+    (q) => gsap.set(q("[data-rung]"), { color: "#FF6200", borderColor: "#FF6200" }),
   );
   return (
     <div ref={root}>
       <Panel title="career.path">
         <div className="relative flex gap-4">
           <div className="relative w-8 shrink-0">
-            <span data-climber aria-hidden="true" className="absolute bottom-1.5 left-1 text-mint">
+            <span data-climber aria-hidden="true" className="absolute bottom-1.5 left-1 text-accent">
               <BrandIcon name="chip" size={24} />
             </span>
           </div>
@@ -194,7 +194,7 @@ function LabTerminal() {
           {LAB.map((l) => (
             <div key={l.cmd} className="contents">
               <p data-lab-line className="truncate">
-                <span className="text-mint">$ </span>
+                <span className="text-accent">$ </span>
                 {l.cmd}
               </p>
               <p data-lab-line className="mb-1.5 truncate text-grey-300">

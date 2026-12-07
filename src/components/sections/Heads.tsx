@@ -8,11 +8,11 @@ import { Draggable, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { sfx } from "@/lib/sound";
 
 const tones: Record<Head["tone"], string> = {
-  mint: "bg-mint text-mint-ink",
+  green: "bg-accent text-accent-ink",
   purple: "bg-purple text-grey-850",
-  amber: "bg-amber text-grey-850",
+  orange: "bg-orange text-grey-850",
   blue: "bg-blue text-grey-850",
-  magenta: "bg-magenta text-grey-850",
+  pink: "bg-pink text-grey-850",
 };
 
 /** Scattered layout on the desktop board: left/top in %, rotation in deg. */
@@ -194,7 +194,7 @@ export function Heads() {
       <h2 id="heads-title" className="px-4 font-mono text-[clamp(2.75rem,9vw,9rem)] leading-[0.9] font-bold tracking-tight uppercase sm:px-8 lg:px-0">
         The
         <br />
-        <span className="text-mint text-outline">Heads</span>
+        <span className="text-accent text-outline">Heads</span>
       </h2>
       <p className="mt-8 max-w-[46ch] px-4 text-lg leading-relaxed text-grey-300 sm:px-8 sm:text-xl lg:px-0">
         Working under the core team, the heads run our events, content, design, outreach and social media.
@@ -207,13 +207,13 @@ export function Heads() {
         className="bg-pixel-grid relative overflow-hidden bg-grey-800 lg:h-[58rem] lg:overflow-hidden lg:outline lg:outline-1 lg:outline-grey-700"
       >
         <p className="absolute right-6 bottom-5 hidden items-center gap-2 font-mono text-sm text-grey-300 lg:flex">
-          <BrandIcon name="double-bracket-smile" size={14} className="text-mint" />
+          <BrandIcon name="double-bracket-smile" size={14} className="text-accent" />
           Drag the cards around
         </p>
         <div
           data-team-progress
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-mint motion-reduce:hidden lg:hidden"
+          className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-accent motion-reduce:hidden lg:hidden"
         />
         <ul
           data-track

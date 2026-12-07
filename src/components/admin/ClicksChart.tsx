@@ -1,5 +1,5 @@
 /**
- * Daily clicks, last 30 days. One series in mint, so no legend (the heading names it).
+ * Daily clicks, last 30 days. One series in green, so no legend (the heading names it).
  * Bars are thin with a 2px surface gap; each bar is a hover/focus target with a tooltip;
  * a visually hidden table carries the same data for screen readers.
  */
@@ -25,7 +25,7 @@ export function ClicksChart({ data }: { data: { day: string; clicks: number }[] 
           {data.map((d) => (
             <div key={d.day} tabIndex={-1} className="group relative flex h-full flex-1 items-end">
               <div
-                className="w-full bg-mint transition-colors group-hover:bg-paper"
+                className="w-full bg-accent transition-colors group-hover:bg-paper"
                 style={{ height: d.clicks ? `${Math.max(3, (d.clicks / max) * 100)}%` : "2px", opacity: d.clicks ? 1 : 0.35 }}
               />
               <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 bg-paper px-2 py-1 font-mono text-xs whitespace-nowrap text-grey-850 group-hover:block">
@@ -77,7 +77,7 @@ export function Breakdown({ title, rows, empty }: { title: string; rows: { name:
                 <span className="font-mono text-paper">{r.clicks}</span>
               </div>
               <div className="mt-1 h-1.5 bg-grey-800" aria-hidden="true">
-                <div className="h-full bg-mint" style={{ width: `${(r.clicks / max) * 100}%` }} />
+                <div className="h-full bg-accent" style={{ width: `${(r.clicks / max) * 100}%` }} />
               </div>
             </li>
           ))}

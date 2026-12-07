@@ -8,7 +8,7 @@ const ROWS = 11;
 const STEP_MS = 150;
 
 /**
- * Conway's Game of Life on a tiny pixel grid, in mint. Reseeds when the
+ * Conway's Game of Life on a tiny pixel grid, in green. Reseeds when the
  * pattern dies out or stalls. Pauses off screen; one static frame under
  * reduced motion.
  */

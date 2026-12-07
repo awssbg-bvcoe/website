@@ -132,14 +132,14 @@ export function Preloader() {
         {(["top-0 left-0", "top-0 right-0 rotate-90", "bottom-0 right-0 rotate-180", "bottom-0 left-0 -rotate-90"] as const).map(
           (pos) => (
             <span key={pos} data-corner className={`absolute ${pos} block size-6`}>
-              <span className="absolute top-0 left-0 h-2 w-6 bg-mint" />
-              <span className="absolute top-0 left-0 h-6 w-2 bg-mint" />
+              <span className="absolute top-0 left-0 h-2 w-6 bg-accent" />
+              <span className="absolute top-0 left-0 h-6 w-2 bg-accent" />
             </span>
           ),
         )}
         <div className="flex flex-col items-center gap-6 text-center">
           <span data-chip>
-            <BrandIcon name="chip" size={72} className="text-mint" />
+            <BrandIcon name="chip" size={72} className="text-accent" />
           </span>
           <p data-word className="font-mono text-sm font-bold tracking-tight text-paper sm:text-base">
             AWS Student Builder Group
@@ -153,9 +153,9 @@ export function Preloader() {
           type="button"
           data-start
           onClick={() => enter.current(true)}
-          className="pressable group flex h-14 items-center gap-3 bg-mint px-7 font-mono text-lg font-bold tracking-tight text-mint-ink uppercase shadow-[6px_6px_0_0_#f2f4f5] hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
+          className="pressable group flex h-14 items-center gap-3 bg-accent px-7 font-mono text-lg font-bold tracking-tight text-accent-ink uppercase shadow-[6px_6px_0_0_#FFFFFF] hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
         >
-          <span aria-hidden="true" className="block h-3 w-3 bg-mint-ink motion-safe:animate-[team-blink_1s_steps(1)_infinite]" />
+          <span aria-hidden="true" className="block h-3 w-3 bg-accent-ink motion-safe:animate-[team-blink_1s_steps(1)_infinite]" />
           Press start
         </button>
         <button

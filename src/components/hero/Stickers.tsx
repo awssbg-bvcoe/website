@@ -19,14 +19,14 @@ type Sticker = {
 };
 
 const STICKERS: Sticker[] = [
-  { icon: "bolt", x: 50, y: 3, size: 76, rotate: 12, depth: 40, tone: "bg-amber text-grey-850", mobile: { x: 80, y: 31 } },
+  { icon: "bolt", x: 50, y: 3, size: 76, rotate: 12, depth: 40, tone: "bg-orange text-grey-850", mobile: { x: 80, y: 31 } },
   { icon: "key", x: 86, y: 15, size: 84, rotate: -10, depth: 26, tone: "bg-purple text-grey-850" },
   { icon: "clock", x: 3, y: 46, size: 70, rotate: -14, depth: 34, tone: "bg-blue text-grey-850", mobile: { x: -4, y: 47 } },
-  { icon: "double-bracket-smile", x: 27, y: 50, size: 92, rotate: 8, depth: 18, tone: "bg-mint text-mint-ink" },
+  { icon: "double-bracket-smile", x: 27, y: 50, size: 92, rotate: 8, depth: 18, tone: "bg-accent text-accent-ink" },
   { icon: "trophy", x: 92, y: 62, size: 68, rotate: 16, depth: 44, tone: "bg-paper text-grey-850", mobile: { x: 76, y: 76 } },
-  { icon: "drop", x: 58, y: 46, size: 60, rotate: -8, depth: 52, tone: "bg-magenta text-grey-850" },
-  { icon: "speaker", x: 70, y: 6, size: 64, rotate: 6, depth: 30, tone: "bg-grey-800 text-mint outline outline-1 outline-grey-700" },
-  { icon: "ladder", x: 38, y: 83, size: 58, rotate: -18, depth: 36, tone: "bg-amber text-grey-850", mobile: { x: 58, y: 89 } },
+  { icon: "drop", x: 58, y: 46, size: 60, rotate: -8, depth: 52, tone: "bg-pink text-grey-850" },
+  { icon: "speaker", x: 70, y: 6, size: 64, rotate: 6, depth: 30, tone: "bg-grey-800 text-accent outline outline-1 outline-grey-700" },
+  { icon: "ladder", x: 38, y: 83, size: 58, rotate: -18, depth: 36, tone: "bg-orange text-grey-850", mobile: { x: 58, y: 89 } },
 ];
 
 /**

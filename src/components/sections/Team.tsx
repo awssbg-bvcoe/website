@@ -10,21 +10,21 @@ import { team, type TeamMember } from "@/content/team";
 import { gsap, SCRAMBLE_CHARS, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 const TONE_HEX: Record<TeamMember["tone"], string> = {
-  mint: "#00e582",
-  purple: "#ad5cff",
-  amber: "#ff9900",
-  blue: "#42b4ff",
-  magenta: "#ff57e9",
-  paper: "#f2f4f5",
+  green: "#6EE750",
+  purple: "#B052FF",
+  orange: "#FF6200",
+  blue: "#0578FF",
+  pink: "#FF4D8B",
+  paper: "#FFFFFF",
 };
-// Role badge per tone (mint carries mint-ink text; paper gets a mint shadow so it does not melt into its own)
+// Role badge per tone (green carries accent-ink text; paper gets a green shadow so it does not melt into its own)
 const BADGE: Record<TeamMember["tone"], string> = {
-  mint: "bg-mint text-mint-ink shadow-[4px_4px_0_0_#f2f4f5]",
-  purple: "bg-purple text-grey-850 shadow-[4px_4px_0_0_#f2f4f5]",
-  amber: "bg-amber text-grey-850 shadow-[4px_4px_0_0_#f2f4f5]",
-  blue: "bg-blue text-grey-850 shadow-[4px_4px_0_0_#f2f4f5]",
-  magenta: "bg-magenta text-grey-850 shadow-[4px_4px_0_0_#f2f4f5]",
-  paper: "bg-paper text-grey-850 shadow-[4px_4px_0_0_#00e582]",
+  green: "bg-accent text-accent-ink shadow-[4px_4px_0_0_#FFFFFF]",
+  purple: "bg-purple text-grey-850 shadow-[4px_4px_0_0_#FFFFFF]",
+  orange: "bg-orange text-grey-850 shadow-[4px_4px_0_0_#FFFFFF]",
+  blue: "bg-blue text-grey-850 shadow-[4px_4px_0_0_#FFFFFF]",
+  pink: "bg-pink text-grey-850 shadow-[4px_4px_0_0_#FFFFFF]",
+  paper: "bg-paper text-grey-850 shadow-[4px_4px_0_0_#FF6200]",
 };
 
 /** Scroll distance (in viewport heights) each member holds the stage; phones need a longer swipe per member */
@@ -143,7 +143,7 @@ export function Team() {
     { scope: root },
   );
 
-  // Site theme: the member on stage while held; afterwards (above or below) the kept colour, else the visitor's palette colour (mint by default)
+  // Site theme: the member on stage while held; afterwards (above or below) the kept colour, else the visitor's palette colour (green by default)
   const tone = TONE_HEX[team[active].tone];
   useEffect(() => {
     setAccent(holding ? tone : kept);
@@ -219,7 +219,7 @@ export function Team() {
             </span>
           </span>
           <span className="block overflow-hidden pb-[0.06em]">
-            <span data-team-title-row className="block text-mint text-outline">
+            <span data-team-title-row className="block text-accent text-outline">
               Team
             </span>
           </span>
@@ -233,7 +233,7 @@ export function Team() {
         {/* Roster: pick a head (tabs) */}
         <div className="lg:order-2 lg:col-span-4">
           {/* Which member of how many: one block per member, lit up to the current one */}
-          <div data-team-fade className="mb-3 flex items-center justify-between gap-4 font-mono text-sm font-bold tracking-tight text-mint uppercase sm:mb-4">
+          <div data-team-fade className="mb-3 flex items-center justify-between gap-4 font-mono text-sm font-bold tracking-tight text-accent uppercase sm:mb-4">
             <span>
               {pad(active + 1)} <span className="text-grey-300">/ {pad(n)}</span>
             </span>
@@ -266,7 +266,7 @@ export function Team() {
                   onKeyDown={(e) => onTabKey(e, i)}
                   data-team-tile
                   className={`group relative flex flex-col p-1 text-left outline outline-2 transition-[background-color,outline-color] duration-200 sm:p-1.5 lg:flex-row lg:items-center lg:gap-4 lg:p-2 ${
-                    selected ? "bg-grey-800 outline-mint" : "bg-grey-850 outline-grey-700 hover:bg-grey-800 hover:outline-grey-500"
+                    selected ? "bg-grey-800 outline-accent" : "bg-grey-850 outline-grey-700 hover:bg-grey-800 hover:outline-grey-500"
                   }`}
                   style={selected ? { boxShadow: `6px 6px 0 0 ${TONE_HEX[h.tone]}` } : undefined}
                 >
@@ -283,7 +283,7 @@ export function Team() {
                     <span
                       data-team-p1
                       aria-hidden="true"
-                      className="absolute -top-1.5 -right-1.5 z-10 block h-3 w-3 bg-mint motion-safe:animate-[team-blink_1s_steps(1)_infinite]"
+                      className="absolute -top-1.5 -right-1.5 z-10 block h-3 w-3 bg-accent motion-safe:animate-[team-blink_1s_steps(1)_infinite]"
                     />
                   )}
                 </button>
@@ -319,7 +319,7 @@ export function Team() {
                   <span aria-hidden="true" data-team-scan className="pointer-events-none absolute inset-x-0 -top-full h-full bg-[linear-gradient(to_bottom,transparent_0,rgb(0_229_130/0.55)_46%,transparent_54%)]" />
                 </div>
                 {(["-top-2 -left-2 border-t-4 border-l-4", "-top-2 -right-2 border-t-4 border-r-4", "-bottom-2 -left-2 border-b-4 border-l-4", "-bottom-2 -right-2 border-r-4 border-b-4"] as const).map((c) => (
-                  <span key={c} aria-hidden="true" data-team-corner className={`pointer-events-none absolute h-6 w-6 border-mint ${c}`} />
+                  <span key={c} aria-hidden="true" data-team-corner className={`pointer-events-none absolute h-6 w-6 border-accent ${c}`} />
                 ))}
               </div>
 

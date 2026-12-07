@@ -7,20 +7,20 @@ import { advisor } from "@/content/team";
 import { gsap, SCRAMBLE_CHARS, SplitText, useGSAP } from "@/lib/gsap";
 
 const chipTone = {
-  amber: "bg-amber text-grey-850",
-  mint: "bg-mint text-mint-ink",
+  orange: "bg-orange text-grey-850",
+  green: "bg-accent text-accent-ink",
   blue: "bg-blue text-grey-850",
   purple: "bg-purple text-grey-850",
 } as const;
 
 // Small stickers round the portrait, one per credential (position in % of the portrait column)
 const STICKERS = [
-  { icon: "trophy", tone: "bg-amber text-grey-850", x: "-8%", y: "64%", size: 56, rotate: -12, depth: 26 },
-  { icon: "bolt", tone: "bg-mint text-mint-ink", x: "88%", y: "-6%", size: 50, rotate: 14, depth: 40 },
+  { icon: "trophy", tone: "bg-orange text-grey-850", x: "-8%", y: "64%", size: 56, rotate: -12, depth: 26 },
+  { icon: "bolt", tone: "bg-accent text-accent-ink", x: "88%", y: "-6%", size: 50, rotate: 14, depth: 40 },
   { icon: "speaker", tone: "bg-blue text-grey-850", x: "92%", y: "72%", size: 52, rotate: 8, depth: 18 },
 ] as const;
 
-const GLITCH_FILLS = ["#ff9900", "#42b4ff", "#00e582", "#ff57e9"];
+const GLITCH_FILLS = ["#FF6200", "#0578FF", "#FF6200", "#FF4D8B"];
 
 export function Advisor() {
   const root = useRef<HTMLElement>(null);
@@ -62,15 +62,15 @@ export function Advisor() {
             // words + chars: each word stays whole when the name wraps (chars alone can break "Pu / ri")
             split = SplitText.create(q("[data-adv-name]"), { type: "words,chars", aria: "none" });
             glitch();
-            // A mint highlight walks across the credential tiles, one at a time
+            // A green highlight walks across the credential tiles, one at a time
             const tiles = q("[data-adv-tile]") as HTMLElement[];
             cycle = gsap.timeline({ repeat: -1 });
             tiles.forEach((t) => {
               cycle!
                 // Inline var() so the highlight follows the site accent (core team colours)
-                .call(() => void (t.style.outlineColor = "var(--mint)"))
+                .call(() => void (t.style.outlineColor = "var(--accent)"))
                 .fromTo(t.querySelector("[data-adv-icon]"), { scale: 1 }, { scale: 1.15, duration: 0.3, ease: "steps(3)", yoyo: true, repeat: 1 }, "<")
-                .to(t, { outlineColor: "#2a3542", duration: 0.01 }, "+=1.4");
+                .to(t, { outlineColor: "#3A3A40", duration: 0.01 }, "+=1.4");
             });
           },
         });
@@ -147,7 +147,7 @@ export function Advisor() {
 
           {/* Resting tilt lives on this wrapper; GSAP only animates the frame inside it */}
           <div className="-rotate-3">
-            <div data-adv-frame className="group relative bg-paper p-3 shadow-[12px_12px_0_0_var(--mint)]">
+            <div data-adv-frame className="group relative bg-paper p-3 shadow-[12px_12px_0_0_var(--accent)]">
               <div data-adv-photo className="scan-hover relative aspect-[4/5] overflow-hidden bg-grey-800">
                 <Image
                   src={advisor.photo}
@@ -157,16 +157,16 @@ export function Advisor() {
                   className="object-cover"
                 />
               </div>
-              {/* Mint pixel corner brackets snap round the frame */}
+              {/* Green pixel corner brackets snap round the frame */}
               {(["-top-3 -right-3 rotate-90", "-right-3 -bottom-3 rotate-180", "-bottom-3 -left-3 -rotate-90"] as const).map((pos) => (
                 <span key={pos} data-adv-corner aria-hidden="true" className={`pointer-events-none absolute size-7 ${pos}`}>
-                  <span className="absolute top-0 left-0 h-2 w-7 bg-mint" />
-                  <span className="absolute top-0 left-0 h-7 w-2 bg-mint" />
+                  <span className="absolute top-0 left-0 h-2 w-7 bg-accent" />
+                  <span className="absolute top-0 left-0 h-7 w-2 bg-accent" />
                 </span>
               ))}
               <span
                 data-adv-stamp
-                className="absolute -top-5 -left-4 inline-flex -rotate-6 items-center gap-2 bg-grey-850 px-4 py-2.5 font-mono text-sm font-bold tracking-tight text-mint uppercase shadow-[4px_4px_0_0_rgb(0_229_130/0.35)] sm:text-base"
+                className="absolute -top-5 -left-4 inline-flex -rotate-6 items-center gap-2 bg-grey-850 px-4 py-2.5 font-mono text-sm font-bold tracking-tight text-accent uppercase shadow-[4px_4px_0_0_rgb(0_229_130/0.35)] sm:text-base"
               >
                 <BrandIcon name="chip" size={18} />
                 Faculty Advisor
@@ -193,7 +193,7 @@ export function Advisor() {
 
         {/* Details */}
         <div className="lg:col-span-8">
-          <h2 id="advisor-title" data-adv-fade className="font-mono text-sm font-bold tracking-tight text-mint uppercase sm:text-base">
+          <h2 id="advisor-title" data-adv-fade className="font-mono text-sm font-bold tracking-tight text-accent uppercase sm:text-base">
             Our faculty advisor
           </h2>
           <p data-adv-name className="mt-4 font-mono text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.95] font-bold tracking-tight text-paper">

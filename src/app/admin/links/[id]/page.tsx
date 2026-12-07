@@ -28,7 +28,7 @@ async function LinkDetail({ params }: { params: PageProps<"/admin/links/[id]">["
   if (!link) notFound();
   const stats = await linkStats(id);
   const short = `${origin}/${link.slug}`;
-  const qr = await QRCode.toString(short, { type: "svg", margin: 1, color: { dark: "#161d26", light: "#f2f4f5" } });
+  const qr = await QRCode.toString(short, { type: "svg", margin: 1, color: { dark: "#000000", light: "#FFFFFF" } });
 
   return (
     <>
@@ -45,7 +45,7 @@ async function LinkDetail({ params }: { params: PageProps<"/admin/links/[id]">["
               href={`/warp/${link.slug}?preview`}
               target="_blank"
               rel="noopener"
-              className="pressable inline-flex h-11 items-center bg-grey-700 px-4 text-sm font-bold uppercase hover:bg-mint hover:text-mint-ink"
+              className="pressable inline-flex h-11 items-center bg-grey-700 px-4 text-sm font-bold uppercase hover:bg-accent hover:text-accent-ink"
             >
               Preview warp<span className="sr-only"> (opens in a new tab)</span>
             </a>
@@ -82,7 +82,7 @@ async function LinkDetail({ params }: { params: PageProps<"/admin/links/[id]">["
             <a
               href={`/api/admin/qr/${link.slug}`}
               download={`${link.slug}-qr.svg`}
-              className="pressable mt-4 flex h-11 items-center justify-center bg-mint px-4 text-sm font-bold text-mint-ink uppercase hover:bg-paper"
+              className="pressable mt-4 flex h-11 items-center justify-center bg-accent px-4 text-sm font-bold text-accent-ink uppercase hover:bg-paper"
             >
               Download SVG
             </a>

@@ -16,7 +16,7 @@ type Initial = {
   featured?: boolean;
 };
 
-const field = "h-11 w-full bg-grey-850 px-3 text-paper outline outline-1 outline-grey-500 placeholder:text-grey-500 focus-visible:outline-2 focus-visible:outline-mint";
+const field = "h-11 w-full bg-grey-850 px-3 text-paper outline outline-1 outline-grey-500 placeholder:text-grey-500 focus-visible:outline-2 focus-visible:outline-accent";
 
 function Field({ id, label, error, hint, children }: { id: string; label: string; error?: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -27,7 +27,7 @@ function Field({ id, label, error, hint, children }: { id: string; label: string
       {children}
       {hint && !error && <p className="text-xs text-grey-300">{hint}</p>}
       {error && (
-        <p id={`${id}-error`} className="text-sm text-magenta">
+        <p id={`${id}-error`} className="text-sm text-pink">
           {error}
         </p>
       )}
@@ -96,7 +96,7 @@ export function LinkForm({ initial, origin }: { initial?: Initial; origin: strin
       <fieldset className="grid gap-5 border-t border-grey-700 pt-5 sm:col-span-2 sm:grid-cols-2">
         <legend className="sr-only">Card on the /links page</legend>
         <p className="font-mono text-sm font-bold text-paper sm:col-span-2">
-          Card on <span className="text-mint">/links</span>
+          Card on <span className="text-accent">/links</span>
         </p>
         <Field id="title" label="Title" error={state.errors?.title} hint="Needed to show it on /links.">
           <input
@@ -122,11 +122,11 @@ export function LinkForm({ initial, origin }: { initial?: Initial; origin: strin
         </Field>
         <div className="flex flex-wrap gap-x-8 gap-y-3 sm:col-span-2">
           <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold">
-            <input type="checkbox" name="listed" defaultChecked={initial?.listed ?? false} className="size-5 accent-mint" />
+            <input type="checkbox" name="listed" defaultChecked={initial?.listed ?? false} className="size-5 accent-accent" />
             Show on /links
           </label>
           <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold">
-            <input type="checkbox" name="featured" defaultChecked={initial?.featured ?? false} className="size-5 accent-mint" />
+            <input type="checkbox" name="featured" defaultChecked={initial?.featured ?? false} className="size-5 accent-accent" />
             Featured (pinned to the top, bigger card)
           </label>
         </div>
@@ -136,7 +136,7 @@ export function LinkForm({ initial, origin }: { initial?: Initial; origin: strin
         <button
           type="submit"
           disabled={pending}
-          className="pressable inline-flex h-11 items-center bg-mint px-6 font-bold text-mint-ink uppercase hover:bg-paper disabled:opacity-60"
+          className="pressable inline-flex h-11 items-center bg-accent px-6 font-bold text-accent-ink uppercase hover:bg-paper disabled:opacity-60"
         >
           {pending ? "Saving" : editing ? "Save changes" : "Create link"}
         </button>

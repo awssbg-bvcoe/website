@@ -8,12 +8,12 @@ import { gsap } from "@/lib/gsap";
 import { createWarpEngine, sfx } from "@/lib/sound";
 
 const DURATION = 5000; // ms until the redirect
-const FLASH = 450; // ms of the closing mint flash, inside DURATION
+const FLASH = 450; // ms of the closing green flash, inside DURATION
 const BLOCKS = 40;
 
-// Mint is the one accent (brand rule); paper for depth; other kit colours only as rare sparks
-const STAR_COLOURS = ["#00e582", "#00e582", "#00e582", "#00e582", "#f2f4f5", "#f2f4f5", "#f2f4f5", "#5b6878", "#5b6878"];
-const SPARKS = ["#ad5cff", "#42b4ff", "#ff57e9", "#ff9900"];
+// Green is the one accent (brand rule); paper for depth; other kit colours only as rare sparks
+const STAR_COLOURS = ["#FF6200", "#FF6200", "#FF6200", "#FF6200", "#FFFFFF", "#FFFFFF", "#FFFFFF", "#5C5C66", "#5C5C66"];
+const SPARKS = ["#B052FF", "#0578FF", "#FF4D8B", "#FF6200"];
 
 type Star = { x: number; y: number; z: number; c: string; w: number };
 type Ring = { z: number };
@@ -21,8 +21,8 @@ type Ring = { z: number };
 /**
  * Five-second pixel hyperspace jump, then `location.replace` to the destination.
  * Canvas: square star streaks and a twisting tunnel of square rings that speed up on a cubic
- * curve, split into magenta/blue at high speed and shake near the end. HUD: a giant digit that
- * fills with mint as each second passes, warp factor, 40-block bar, Jump now and Hold.
+ * curve, split into pink/blue at high speed and shake near the end. HUD: a giant digit that
+ * fills with green as each second passes, warp factor, 40-block bar, Jump now and Hold.
  */
 export function WarpRedirect({
   url,
@@ -167,7 +167,7 @@ export function WarpRedirect({
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = "#161d26";
+      ctx.fillStyle = "#000000";
       ctx.fillRect(0, 0, w, h);
     };
     resize();
@@ -257,10 +257,10 @@ export function WarpRedirect({
         // A slight chromatic split only in the final stretch
         if (p > 0.75 && c.running) {
           const off = (p - 0.75) * 24;
-          drawRing(-off, "#ff57e9", alpha * 0.35);
-          drawRing(off, "#42b4ff", alpha * 0.35);
+          drawRing(-off, "#FF4D8B", alpha * 0.35);
+          drawRing(off, "#0578FF", alpha * 0.35);
         }
-        drawRing(0, "#00e582", alpha);
+        drawRing(0, "#FF6200", alpha);
       }
       ctx.globalAlpha = 1;
 
@@ -318,7 +318,7 @@ export function WarpRedirect({
         shakeRef.current.style.transform = k ? `translate(${snap(rand(-k, k), 1)}px, ${snap(rand(-k, k), 1)}px)` : "";
       }
 
-      // Closing flash: a mint square opens from the centre in hard steps
+      // Closing flash: a green square opens from the centre in hard steps
       if (!reduce && c.running && !c.flashing && remaining <= FLASH && flashRef.current) {
         c.flashing = true;
         sfx.warpJump();
@@ -362,8 +362,8 @@ export function WarpRedirect({
       {/* Pixel corner brackets */}
       {(["top-2 left-2 sm:top-3 sm:left-3", "top-2 right-2 rotate-90 sm:top-3 sm:right-3", "bottom-2 right-2 rotate-180 sm:right-3 sm:bottom-3", "bottom-2 left-2 -rotate-90 sm:bottom-3 sm:left-3"] as const).map((pos) => (
         <span key={pos} aria-hidden="true" className={`pointer-events-none absolute size-5 sm:size-8 ${pos}`}>
-          <span className="absolute top-0 left-0 h-1.5 w-full bg-mint" />
-          <span className="absolute top-0 left-0 h-full w-1.5 bg-mint" />
+          <span className="absolute top-0 left-0 h-1.5 w-full bg-accent" />
+          <span className="absolute top-0 left-0 h-full w-1.5 bg-accent" />
         </span>
       ))}
 
@@ -372,7 +372,7 @@ export function WarpRedirect({
         <header className="flex items-center justify-between gap-4">
           <Lockup compact textClassName="max-sm:sr-only" awsClassName="max-sm:hidden" />
           <p className="font-mono text-xs font-bold tracking-wide text-grey-300 uppercase sm:text-sm">
-            Warp <span ref={factorRef} className="inline-block w-[3ch] text-right text-mint">1.0</span>
+            Warp <span ref={factorRef} className="inline-block w-[3ch] text-right text-accent">1.0</span>
           </p>
         </header>
 
@@ -381,7 +381,7 @@ export function WarpRedirect({
           <span
             ref={numWrap}
             aria-hidden="true"
-            className="block font-mono text-[clamp(6rem,min(40vw,30dvh),17rem)] leading-[0.8] font-bold text-paper [text-shadow:0.06em_0.06em_0_var(--mint)]"
+            className="block font-mono text-[clamp(6rem,min(40vw,30dvh),17rem)] leading-[0.8] font-bold text-paper [text-shadow:0.06em_0.06em_0_var(--accent)]"
           >
             <span ref={numText} className="inline-block">5</span>
           </span>
@@ -390,16 +390,16 @@ export function WarpRedirect({
         {/* The warp pass */}
         <section
           aria-label="Destination"
-          className="mx-auto w-full max-w-xl bg-grey-850 text-paper shadow-[6px_6px_0_0_var(--mint)] outline outline-1 outline-grey-700 sm:shadow-[8px_8px_0_0_var(--mint)]"
+          className="mx-auto w-full max-w-xl bg-grey-850 text-paper shadow-[6px_6px_0_0_var(--accent)] outline outline-1 outline-grey-700 sm:shadow-[8px_8px_0_0_var(--accent)]"
         >
           <div className="flex items-center justify-between gap-3 px-5 pt-5 sm:px-7 sm:pt-6">
             <span className="flex items-center gap-2 font-mono text-xs font-bold tracking-wide text-grey-300 uppercase">
-              <BrandIcon name="chip" size={14} className="text-mint" />
+              <BrandIcon name="chip" size={14} className="text-accent" />
               Warp pass
-              {preview && <span className="text-amber">Preview</span>}
+              {preview && <span className="text-orange">Preview</span>}
             </span>
             <span
-              className={`px-2 py-1 font-mono text-[0.7rem] font-bold tracking-wide uppercase ${held || arrived ? "bg-amber text-grey-850" : "bg-mint text-mint-ink"}`}
+              className={`px-2 py-1 font-mono text-[0.7rem] font-bold tracking-wide uppercase ${held || arrived ? "bg-orange text-grey-850" : "bg-accent text-accent-ink"}`}
             >
               {arrived ? "Arrived" : held ? "On hold" : "In transit"}
             </span>
@@ -443,7 +443,7 @@ export function WarpRedirect({
                   clock.current.done = true;
                   engine.current?.stop(0.05);
                 }}
-                className="pressable flex h-12 items-center justify-center bg-mint px-4 font-bold whitespace-nowrap text-mint-ink uppercase hover:bg-paper sm:px-5"
+                className="pressable flex h-12 items-center justify-center bg-accent px-4 font-bold whitespace-nowrap text-accent-ink uppercase hover:bg-paper sm:px-5"
               >
                 Jump now
               </a>
@@ -474,9 +474,9 @@ export function WarpRedirect({
       </p>
 
       {/* Closing flash */}
-      <div ref={flashRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-10 grid place-items-center bg-mint text-mint-ink [clip-path:inset(50%_50%_50%_50%)]">
+      <div ref={flashRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-10 grid place-items-center bg-accent text-accent-ink [clip-path:inset(50%_50%_50%_50%)]">
         {iconOk ? (
-          <span className="grid size-28 place-items-center bg-paper p-4 shadow-[8px_8px_0_0_var(--mint-ink)] sm:size-36">
+          <span className="grid size-28 place-items-center bg-paper p-4 shadow-[8px_8px_0_0_var(--accent-ink)] sm:size-36">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={icon} alt="" className="size-full object-contain [image-rendering:auto]" />
           </span>
@@ -486,13 +486,13 @@ export function WarpRedirect({
       </div>
 
       <style>{`
-        .warp-bar > span.is-on { background: var(--mint); }
+        .warp-bar > span.is-on { background: var(--accent); }
       `}</style>
     </main>
   );
 }
 
-/** Paper tile with the destination's own icon (or its first letter) and a hard mint shadow. */
+/** Paper tile with the destination's own icon (or its first letter) and a hard green shadow. */
 function DestinationIcon({
   src,
   ok,
@@ -507,7 +507,7 @@ function DestinationIcon({
   letter: string;
 }) {
   return (
-    <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center bg-paper shadow-[4px_4px_0_0_var(--mint)] sm:size-14">
+    <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center bg-paper shadow-[4px_4px_0_0_var(--accent)] sm:size-14">
       {ok ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img ref={imgRef} src={src} alt="" width={40} height={40} decoding="async" onError={onFail} className="size-8 object-contain sm:size-9" />

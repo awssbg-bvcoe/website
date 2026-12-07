@@ -7,7 +7,7 @@ export type TeamMember = {
   /** Path under /public, e.g. "/team/samyak-jain.jpg". Falls back to a pixel monogram when absent. */
   photo?: string;
   links?: { linkedin?: string; github?: string };
-  tone: "mint" | "purple" | "amber" | "blue" | "magenta" | "paper";
+  tone: "green" | "purple" | "orange" | "blue" | "pink" | "paper";
   lead?: boolean;
 };
 
@@ -17,7 +17,7 @@ export const team: TeamMember[] = [
     photo: "/team/samyak-jain.jpg",
     role: "Group Leader",
     focus: "Sets the vision. Leads the group from first idea to launch.",
-    tone: "mint",
+    tone: "green",
     lead: true,
   },
   {
@@ -32,7 +32,7 @@ export const team: TeamMember[] = [
     photo: "/team/pakhshi-luthra.jpg",
     role: "Treasurer",
     focus: "Guards every rupee. Makes every event possible.",
-    tone: "magenta",
+    tone: "pink",
   },
   {
     name: "Chetna Negi",
@@ -46,7 +46,7 @@ export const team: TeamMember[] = [
     photo: "/team/tanisha-kaur.jpg",
     role: "Creative Director",
     focus: "Shapes how the group looks. Every visual starts with her.",
-    tone: "amber",
+    tone: "orange",
   },
   {
     name: "Aamir Ali Zaidi",
@@ -63,7 +63,7 @@ export type Head = {
   focus: string;
   /** Path under /public; falls back to a pixel monogram when absent. */
   photo?: string;
-  tone: "amber" | "blue" | "magenta" | "purple" | "mint";
+  tone: "orange" | "blue" | "pink" | "purple" | "green";
   icon: BrandIconName;
   /** Role not filled yet: the card shows "?" instead of initials */
   tbd?: boolean;
@@ -76,7 +76,7 @@ export const heads: Head[] = [
     photo: "/team/vansh-tyagi.jpg",
     role: "Event Operations Head",
     focus: "Runs every event on the ground. Venues, kits and timings, all sorted.",
-    tone: "amber",
+    tone: "orange",
     icon: "wrench",
   },
   {
@@ -92,7 +92,7 @@ export const heads: Head[] = [
     photo: "/team/gaurangi-chawla.jpg",
     role: "Design Head",
     focus: "Designs the posters, decks and visuals for every event.",
-    tone: "magenta",
+    tone: "pink",
     icon: "drop",
   },
   {
@@ -109,7 +109,7 @@ export const heads: Head[] = [
     name: "To be announced",
     role: "Social Media Head",
     focus: "Announced soon.",
-    tone: "mint",
+    tone: "green",
     icon: "double-bracket-smile",
     tbd: true,
   },
@@ -123,7 +123,7 @@ export type Advisor = {
   roleDetail: string;
   bio: string;
   photo: string;
-  credentials: { label: string; icon: "trophy" | "bolt" | "speaker" | "key"; tone: "amber" | "mint" | "blue" | "purple" }[];
+  credentials: { label: string; icon: "trophy" | "bolt" | "speaker" | "key"; tone: "orange" | "green" | "blue" | "purple" }[];
 };
 
 /** Faculty advisor. Credentials carried over from the BVP Optica site (same person); nothing Optica-specific is shown. */
@@ -135,8 +135,8 @@ export const advisor: Advisor = {
   bio: "Dr. Puri guides the group. As Dean of Research and Development and President of the Institute Innovation Cell, she champions research and innovation across BVCOE.",
   photo: "/team/yugnanda-puri.jpg",
   credentials: [
-    { label: "Ph.D. in Optical Communication", icon: "trophy", tone: "amber" },
-    { label: "Dean of Research and Development", icon: "bolt", tone: "mint" },
+    { label: "Ph.D. in Optical Communication", icon: "trophy", tone: "orange" },
+    { label: "Dean of Research and Development", icon: "bolt", tone: "green" },
     { label: "Associate Professor", icon: "speaker", tone: "blue" },
   ],
 };

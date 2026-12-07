@@ -5,20 +5,20 @@ import { ImageResponse } from "next/og";
 export const OG_SIZE = { width: 1200, height: 630 };
 
 const C = {
-  bg: "#161d26",
-  panel: "#1d2631",
+  bg: "#000000",
+  panel: "#141418",
   line: "rgba(169,180,192,0.14)",
-  paper: "#f2f4f5",
-  grey: "#a9b4c0",
-  mint: "#00e582",
-  ink: "#04170e",
-  amber: "#ff9900",
-  purple: "#ad5cff",
-  blue: "#42b4ff",
-  magenta: "#ff57e9",
+  paper: "#FFFFFF",
+  grey: "#A3A3AD",
+  green: "#6EE750",
+  ink: "#000000",
+  orange: "#FF6200",
+  purple: "#B052FF",
+  blue: "#0578FF",
+  pink: "#FF4D8B",
 };
 
-export type OgAccent = "mint" | "amber" | "purple" | "blue" | "magenta";
+export type OgAccent = "green" | "orange" | "purple" | "blue" | "pink";
 
 /** Program icon on its native 9x9 grid (same cells as the 3D hero chip). */
 function chipCells() {
@@ -65,7 +65,7 @@ const AWS_RATIO = 300.73 / 179.82;
 export async function renderOg({
   lines,
   kicker,
-  accent = "mint",
+  accent = "green",
   footer = "AWS Student Builder Group",
   icon = null,
 }: {
@@ -91,7 +91,7 @@ export async function renderOg({
     { c: 13, r: 1, w: 1, h: 1, color: C.purple },
     { c: 16, r: 1, w: 1, h: 2, color: a },
     { c: 14, r: 7, w: 3, h: 2, color: a },
-    { c: 11, r: 8, w: 1, h: 1, color: C.amber },
+    { c: 11, r: 8, w: 1, h: 1, color: C.orange },
   ];
 
   return new ImageResponse(

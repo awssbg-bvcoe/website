@@ -16,7 +16,7 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
           setDone(false);
         }
       }}
-      className="pressable inline-flex h-11 items-center border border-grey-500 px-3 text-xs font-bold uppercase hover:border-mint hover:text-mint"
+      className="pressable inline-flex h-11 items-center border border-grey-500 px-3 text-xs font-bold uppercase hover:border-accent hover:text-accent"
       aria-label={`${label} ${text}`}
     >
       <span aria-live="polite">{done ? "Copied" : label}</span>

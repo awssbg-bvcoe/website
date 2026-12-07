@@ -1,33 +1,32 @@
 /**
- * Site accent colour. Mint by default, or the colour a visitor picked in the palette (`ThemePicker`,
+ * Site accent colour. Orange (the AWS Builder accent) by default, or the colour a visitor picked in the palette (`ThemePicker`,
  * remembered in localStorage). The core team section overrides it with the colour of the member on
  * stage (and the hidden square on the stage can keep that colour after the section). CSS follows
- * through the `--mint` variable (every `*-mint` utility reads it); canvases and three.js read
+ * through the `--accent` variable (every `*-accent` utility reads it); canvases and three.js read
  * `getAccent()` per frame.
  */
-export const DEFAULT_ACCENT = "#00e582";
+export const DEFAULT_ACCENT = "#FF6200";
 export const ACCENT_EVENT = "sbg:accent";
 /** Fired when the visitor picks a colour in the palette */
 export const BASE_EVENT = "sbg:accent-base";
 export const ACCENT_STORAGE_KEY = "sbg-accent";
 
-/** The colours a visitor can pick: the kit's brand colours (contrast checked site-wide for each) */
+/** The colours a visitor can pick: the five AWS Builder brights (orange first, the default) */
 export const PALETTE = [
-  { name: "Mint", hex: "#00e582" },
-  { name: "Purple", hex: "#ad5cff" },
-  { name: "Amber", hex: "#ff9900" },
-  { name: "Blue", hex: "#42b4ff" },
-  { name: "Magenta", hex: "#ff57e9" },
-  { name: "Paper", hex: "#f2f4f5" },
+  { name: "Orange", hex: "#FF6200" },
+  { name: "Pink", hex: "#FF4D8B" },
+  { name: "Purple", hex: "#B052FF" },
+  { name: "Blue", hex: "#0578FF" },
+  { name: "Green", hex: "#6EE750" },
 ] as const;
 
 const isPaletteColour = (hex: unknown): hex is string => PALETTE.some((c) => c.hex === hex);
 
 /**
- * Inline script for the site layout: applies a saved colour before first paint (no mint flash).
+ * Inline script for the site layout: applies a saved colour before first paint (no orange flash).
  * Only accepts palette values.
  */
-export const accentBootScript = `try{var a=localStorage.getItem("${ACCENT_STORAGE_KEY}");if(${JSON.stringify(PALETTE.map((c) => c.hex))}.indexOf(a)>0)document.documentElement.style.setProperty("--mint",a)}catch(e){}`;
+export const accentBootScript = `try{var a=localStorage.getItem("${ACCENT_STORAGE_KEY}");if(${JSON.stringify(PALETTE.map((c) => c.hex))}.indexOf(a)>0)document.documentElement.style.setProperty("--accent",a)}catch(e){}`;
 
 let current = DEFAULT_ACCENT;
 let base = DEFAULT_ACCENT;
@@ -47,7 +46,7 @@ function boot() {
     const saved = localStorage.getItem(ACCENT_STORAGE_KEY);
     if (isPaletteColour(saved)) base = saved;
   } catch {}
-  // The boot script may already have set `--mint`; make the JS state match it
+  // The boot script may already have set `--accent`; make the JS state match it
   if (base !== current) {
     current = base;
     version += 1;
@@ -63,8 +62,8 @@ function apply() {
   current = next;
   version += 1;
   const root = document.documentElement;
-  if (next === DEFAULT_ACCENT) root.style.removeProperty("--mint");
-  else root.style.setProperty("--mint", next);
+  if (next === DEFAULT_ACCENT) root.style.removeProperty("--accent");
+  else root.style.setProperty("--accent", next);
   // Browser chrome / Discord embed colour follows too
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next);
   window.dispatchEvent(new CustomEvent(ACCENT_EVENT, { detail: next }));

@@ -6,8 +6,8 @@ import { partnerWays, site, stats, type PartnerWay } from "@/content/site";
 import { gsap, SCRAMBLE_CHARS, SplitText, useGSAP } from "@/lib/gsap";
 
 const tone: Record<PartnerWay["tone"], string> = {
-  mint: "bg-mint text-mint-ink",
-  amber: "bg-amber text-grey-850",
+  green: "bg-accent text-accent-ink",
+  orange: "bg-orange text-grey-850",
   purple: "bg-purple text-grey-850",
   blue: "bg-blue text-grey-850",
 };
@@ -57,7 +57,7 @@ export function Partner() {
   return (
     <section ref={root} id="partner" aria-labelledby="partner-title" className="bg-pixel-grid relative isolate overflow-hidden bg-grey-850 px-4 py-28 [--cell:56px] sm:px-8 lg:py-36">
       <h2 id="partner-title" data-partner-title className="max-w-5xl font-mono text-[clamp(2.6rem,8vw,8rem)] leading-[0.92] font-bold tracking-tight uppercase">
-        Partner <span className="text-mint">with us</span>
+        Partner <span className="text-accent">with us</span>
       </h2>
       <p data-partner-fade className="mt-6 max-w-[48ch] text-lg leading-relaxed text-paper sm:text-xl">
         Back a room full of builders. Sponsor an event, run a session or build something with students who ship on AWS.
@@ -66,7 +66,7 @@ export function Partner() {
       <div className="mt-14 grid items-start gap-10 lg:grid-cols-12 lg:gap-8">
         {/* The partner pass */}
         <div className="lg:col-span-5">
-          <div data-pass className="relative bg-mint text-mint-ink shadow-[10px_10px_0_0_var(--paper)]">
+          <div data-pass className="relative bg-accent text-accent-ink shadow-[10px_10px_0_0_var(--paper)]">
             <div className="flex items-center justify-between gap-4 px-6 pt-6 sm:px-8 sm:pt-8">
               <span className="font-mono text-sm font-bold tracking-tight uppercase">Partner pass</span>
               <BrandIcon name="chip" size={28} />
@@ -87,19 +87,19 @@ export function Partner() {
             <div aria-hidden="true" className="relative mt-7 h-6">
               <span className="absolute top-0 -left-3 size-6 bg-grey-850" />
               <span className="absolute top-0 -right-3 size-6 bg-grey-850" />
-              <span className="absolute inset-x-6 top-1/2 border-t-2 border-dashed border-mint-ink/40" />
+              <span className="absolute inset-x-6 top-1/2 border-t-2 border-dashed border-accent-ink/40" />
             </div>
 
             <div className="px-6 pt-4 pb-7 sm:px-8 sm:pb-8">
               <div aria-hidden="true" className="relative mx-auto flex h-12 w-fit max-w-full items-stretch gap-[3px] overflow-hidden">
                 {BARS.map((w, i) => (
-                  <span key={i} data-pass-bar className="block origin-bottom bg-mint-ink" style={{ width: w * 3 }} />
+                  <span key={i} data-pass-bar className="block origin-bottom bg-accent-ink" style={{ width: w * 3 }} />
                 ))}
                 <span data-pass-scan className="absolute inset-y-0 left-0 w-[10%] bg-paper/70 mix-blend-overlay" />
               </div>
               <a
                 href={mailto}
-                className="pressable mt-6 flex h-12 w-full items-center justify-center gap-2 bg-grey-850 px-6 font-bold text-mint uppercase hover:bg-mint-ink"
+                className="pressable mt-6 flex h-12 w-full items-center justify-center gap-2 bg-grey-850 px-6 font-bold text-accent uppercase hover:bg-accent-ink"
               >
                 Write to us
               </a>
@@ -125,7 +125,7 @@ export function Partner() {
           {partnerWays.map((w) => (
             // GSAP animates the li; hover lives on the inner div (G19)
             <li key={w.title} data-way>
-              <div className="group flex h-full flex-col bg-grey-800 p-6 outline outline-1 outline-grey-700 transition-[transform,outline-color] duration-200 ease-out-strong hover:-translate-y-1 hover:outline-mint">
+              <div className="group flex h-full flex-col bg-grey-800 p-6 outline outline-1 outline-grey-700 transition-[transform,outline-color] duration-200 ease-out-strong hover:-translate-y-1 hover:outline-accent">
                 <span className={`grid size-12 place-items-center ${tone[w.tone]}`}>
                   <span className="block transition-transform duration-300 ease-[steps(4)] group-hover:rotate-90">
                     <BrandIcon name={w.icon} size={20} />

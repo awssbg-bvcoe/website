@@ -19,10 +19,10 @@ function chipCells() {
   return cells;
 }
 
-const MINT = new THREE.Color("#00e582");
-const TILE = new THREE.Color("#2a3542");
-const TILE_HOT = new THREE.Color("#3b4a5b");
-const PACKET = new THREE.Color("#f2f4f5");
+const MINT = new THREE.Color("#FF6200");
+const TILE = new THREE.Color("#3A3A40");
+const TILE_HOT = new THREE.Color("#2A2A30");
+const PACKET = new THREE.Color("#FFFFFF");
 
 /** `value`: hero scroll progress 0..1. `kick`: timestamp of the last manual rebuild. */
 export type SceneProgress = { value: number; kick?: number };
@@ -216,7 +216,7 @@ export default function ChipScene({ progress }: { progress: MutableRefObject<Sce
     function frame() {
       raf = 0;
       syncResolution();
-      // Follow the site accent (the core team section recolours the site; the default is mint)
+      // Follow the site accent (the core team section recolours the site; the default is green)
       if (seenAccent !== accentVersion()) {
         seenAccent = accentVersion();
         MINT.set(getAccent());

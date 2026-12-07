@@ -8,10 +8,10 @@ import { gsap, useGSAP } from "@/lib/gsap";
 
 // `badge`: the label block in the card's top-left, inverted against the card for contrast
 const tones: Record<Program["tone"], { card: string; tag: string; ghost: string; badge: string }> = {
-  mint: { card: "bg-mint text-mint-ink", tag: "border-mint-ink/40", ghost: "text-mint-ink/10", badge: "bg-grey-850 text-mint shadow-[5px_5px_0_0_rgb(4_23_14/0.35)]" },
-  paper: { card: "bg-paper text-grey-850", tag: "border-grey-850/30", ghost: "text-grey-850/[0.07]", badge: "bg-grey-850 text-paper shadow-[5px_5px_0_0_var(--mint)]" },
+  green: { card: "bg-accent text-accent-ink", tag: "border-accent-ink/40", ghost: "text-accent-ink/10", badge: "bg-grey-850 text-accent shadow-[5px_5px_0_0_rgb(4_23_14/0.35)]" },
+  paper: { card: "bg-paper text-grey-850", tag: "border-grey-850/30", ghost: "text-grey-850/[0.07]", badge: "bg-grey-850 text-paper shadow-[5px_5px_0_0_var(--accent)]" },
   purple: { card: "bg-purple text-grey-850", tag: "border-grey-850/40", ghost: "text-grey-850/10", badge: "bg-grey-850 text-purple shadow-[5px_5px_0_0_rgb(22_29_38/0.35)]" },
-  dark: { card: "bg-grey-800 text-paper outline outline-1 outline-grey-700", tag: "border-grey-500", ghost: "text-mint/10", badge: "bg-mint text-mint-ink shadow-[5px_5px_0_0_rgb(0_229_130/0.25)]" },
+  dark: { card: "bg-grey-800 text-paper outline outline-1 outline-grey-700", tag: "border-grey-500", ghost: "text-accent/10", badge: "bg-accent text-accent-ink shadow-[5px_5px_0_0_rgb(0_229_130/0.25)]" },
 };
 
 function ProgramCard({ program }: { program: Program }) {
@@ -96,7 +96,7 @@ export function Programs() {
     <section ref={root} id="programs" aria-labelledby="programs-title" className="relative">
       <div className="px-4 pt-28 pb-6 sm:px-8 lg:pt-40">
         <h2 id="programs-title" className="max-w-5xl font-mono text-[clamp(2.5rem,7vw,7rem)] leading-[0.95] font-bold tracking-tight">
-          Four ways to <span className="text-mint">build</span> with us
+          Four ways to <span className="text-accent">build</span> with us
         </h2>
       </div>
       <div>

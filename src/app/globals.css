@@ -1,23 +1,30 @@
 @import "tailwindcss";
 
 /*
- * Brand tokens: AWS Student Builder Group kit.
- * The kit is dark-first (Grey 850 surfaces, pixel grid, solid colour blocks),
- * so the site is locked to one dark theme on purpose.
+ * Brand tokens: the AWS Builder design system (2026), from the official Builder design tool.
+ * Black canvas, hairline grid, one live accent (orange by default), five brights for glyph tiles
+ * and labels, and their deep tones (used by the weave mark). Dark theme only.
  */
 :root {
-  --grey-850: #161d26;
-  --grey-800: #1d2631;
-  --grey-700: #2a3542;
-  --grey-500: #5b6878;
-  --grey-300: #a9b4c0;
-  --paper: #f2f4f5;
-  --mint: #00e582;
-  --mint-ink: #04170e;
-  --purple: #ad5cff;
-  --amber: #ff9900;
-  --blue: #42b4ff;
-  --magenta: #ff57e9;
+  --grey-850: #000000; /* canvas */
+  --grey-800: #141418; /* raised surface */
+  --grey-700: #3a3a40; /* hairlines */
+  --grey-500: #5c5c66; /* secondary lines */
+  --grey-300: #a3a3ad; /* secondary text */
+  --paper: #ffffff;
+  /* Live accent: orange by default; the palette button and the core team section swap it */
+  --accent: #ff6200;
+  --accent-ink: #000000;
+  --orange: #ff6200;
+  --pink: #ff4d8b;
+  --purple: #b052ff;
+  --blue: #0578ff;
+  --green: #6ee750;
+  --orange-deep: #a6360d;
+  --pink-deep: #8f0a3e;
+  --purple-deep: #580e98;
+  --blue-deep: #013357;
+  --green-deep: #3b4400;
 
   --ease-smooth: cubic-bezier(0.5, 0, 0, 1);
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
@@ -39,23 +46,32 @@
   --color-grey-500: var(--grey-500);
   --color-grey-300: var(--grey-300);
   --color-paper: var(--paper);
-  --color-mint: var(--mint);
-  --color-mint-ink: var(--mint-ink);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-orange: var(--orange);
+  --color-pink: var(--pink);
   --color-purple: var(--purple);
-  --color-amber: var(--amber);
   --color-blue: var(--blue);
-  --color-magenta: var(--magenta);
+  --color-green: var(--green);
+  --color-orange-deep: var(--orange-deep);
+  --color-pink-deep: var(--pink-deep);
+  --color-purple-deep: var(--purple-deep);
+  --color-blue-deep: var(--blue-deep);
+  --color-green-deep: var(--green-deep);
 
-  --font-sans: var(--font-ember-display);
-  --font-mono: var(--font-ember-mono);
+  /* Builder type: Ember Modern Display for text, Ember Modern Mono for headlines and labels,
+     Amazon Ember Display for dense interface text */
+  --font-sans: var(--font-builder-sans);
+  --font-mono: var(--font-builder-mono);
+  --font-ui: var(--font-ember-display);
 
   --ease-smooth: var(--ease-smooth);
   --ease-out-strong: var(--ease-out-strong);
   --ease-in-out-strong: var(--ease-in-out-strong);
 
   --text-display: clamp(2rem, 9.4vw, 13rem);
-  --text-display--line-height: 0.92;
-  --text-display--letter-spacing: -0.04em;
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.02em;
 }
 
 /* Pinned sections are sized to innerWidth; clip so the scrollbar width never adds sideways scroll */
@@ -68,19 +84,21 @@ body {
   overflow-x: clip;
   background: var(--grey-850);
   color: var(--paper);
-  font-family: var(--font-ember-display), system-ui, sans-serif;
-  font-weight: 500;
+  font-family: var(--font-builder-sans), system-ui, sans-serif;
+  font-weight: 400;
+  /* The Builder faces ship one weight; never fake bold or italic */
+  font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: var(--mint);
-  color: var(--mint-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -110,6 +128,13 @@ html.lenis body {
   .text-outline {
     -webkit-text-fill-color: transparent;
     -webkit-text-stroke: 0.025em currentColor;
+  }
+
+  /* Builder glyphs: official shapes drawn as masks so they take currentColor */
+  .glyph {
+    background-color: currentColor;
+    mask: var(--glyph) center / contain no-repeat;
+    -webkit-mask: var(--glyph) center / contain no-repeat;
   }
 
   /* Brand icons are single-colour SVGs; render them as masks so they take currentColor */
@@ -166,7 +191,7 @@ html.lenis body {
     }
   }
 
-  /* Team portrait: a mint scanline sweeps the monogram grid on hover */
+  /* Team portrait: a green scanline sweeps the monogram grid on hover */
   .scan-hover {
     position: relative;
   }

@@ -7,7 +7,7 @@ const CELL = 28;
 const DECAY = 0.035;
 
 /**
- * Pixel-staircase cursor trail. Cells under the pointer light up in mint and
+ * Pixel-staircase cursor trail. Cells under the pointer light up in green and
  * fade out. `mix-blend-mode: difference` keeps it visible on dark and light
  * panels. Desktop with a fine pointer only; off under reduced motion.
  */

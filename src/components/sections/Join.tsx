@@ -22,12 +22,12 @@ function chipRing() {
 }
 const RING = chipRing();
 const BURST_COLOURS = [
-  "#00e582",
-  "#ff9900",
-  "#ad5cff",
-  "#42b4ff",
-  "#ff57e9",
-  "#f2f4f5",
+  "#FF6200",
+  "#FF6200",
+  "#B052FF",
+  "#0578FF",
+  "#FF4D8B",
+  "#FFFFFF",
 ];
 
 export function Join() {
@@ -155,7 +155,7 @@ export function Join() {
         <span className="sr-only">Build with us</span>
         <span aria-hidden="true">
           {titleLine("Build", "text-paper")}
-          {titleLine("with us", "text-mint")}
+          {titleLine("with us", "text-accent")}
         </span>
       </h2>
 
@@ -166,7 +166,7 @@ export function Join() {
               // GSAP animates the li; the hover nudge lives on the inner div so the two never share a transform
               <li key={perk.text} data-join-perk>
                 <div className="group flex items-center gap-4 text-lg transition-transform duration-300 ease-out-strong hover:translate-x-1.5 sm:text-xl">
-                  <span className="grid size-12 shrink-0 place-items-center bg-grey-800 text-mint outline outline-1 outline-grey-700 transition-colors duration-200 group-hover:bg-mint group-hover:text-mint-ink">
+                  <span className="grid size-12 shrink-0 place-items-center bg-grey-800 text-accent outline outline-1 outline-grey-700 transition-colors duration-200 group-hover:bg-accent group-hover:text-accent-ink">
                     <BrandIcon name={perk.icon} size={18} />
                   </span>
                   {perk.text}
@@ -196,7 +196,7 @@ export function Join() {
         <div className="relative lg:col-span-5 lg:col-start-8">
           <div
             data-join-card
-            className="march relative bg-paper p-7 text-grey-850 shadow-[10px_10px_0_0_var(--mint)] sm:p-10"
+            className="march relative bg-paper p-7 text-grey-850 shadow-[10px_10px_0_0_var(--accent)] sm:p-10"
           >
             <BrandIcon name="chip" size={44} className="text-grey-850" />
             <p className="mt-8 font-mono text-2xl leading-tight font-bold tracking-tight sm:text-3xl">
@@ -211,7 +211,7 @@ export function Join() {
               href={site.joinUrl}
               target="_blank"
               rel="noreferrer"
-              className="pressable mt-8 inline-flex h-12 items-center bg-grey-850 px-6 font-bold text-mint uppercase hover:bg-mint hover:text-mint-ink"
+              className="pressable mt-8 inline-flex h-12 items-center bg-grey-850 px-6 font-bold text-accent uppercase hover:bg-accent hover:text-accent-ink"
             >
               Join the group
             </a>
@@ -227,14 +227,14 @@ export function Join() {
 
       <style>{`
         .chip-chase span { animation: chip-chase 3.2s steps(1) infinite; }
-        @keyframes chip-chase { 0% { background: var(--mint); } 6% { background: color-mix(in srgb, var(--mint) 35%, transparent); } 12%, 100% { background: transparent; } }
+        @keyframes chip-chase { 0% { background: var(--accent); } 6% { background: color-mix(in srgb, var(--accent) 35%, transparent); } 12%, 100% { background: transparent; } }
         .march::before {
           content: ""; position: absolute; inset: -6px; pointer-events: none;
           background:
-            linear-gradient(90deg, var(--mint) 50%, transparent 0) top / 16px 3px repeat-x,
-            linear-gradient(90deg, var(--mint) 50%, transparent 0) bottom / 16px 3px repeat-x,
-            linear-gradient(0deg, var(--mint) 50%, transparent 0) left / 3px 16px repeat-y,
-            linear-gradient(0deg, var(--mint) 50%, transparent 0) right / 3px 16px repeat-y;
+            linear-gradient(90deg, var(--accent) 50%, transparent 0) top / 16px 3px repeat-x,
+            linear-gradient(90deg, var(--accent) 50%, transparent 0) bottom / 16px 3px repeat-x,
+            linear-gradient(0deg, var(--accent) 50%, transparent 0) left / 3px 16px repeat-y,
+            linear-gradient(0deg, var(--accent) 50%, transparent 0) right / 3px 16px repeat-y;
           animation: march 0.8s steps(4) infinite;
         }
         @keyframes march { to { background-position: 16px 0, -16px 100%, 0 -16px, 100% 16px; } }

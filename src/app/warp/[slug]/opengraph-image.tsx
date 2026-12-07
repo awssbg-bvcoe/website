@@ -12,7 +12,7 @@ export const contentType = "image/png";
  */
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const info = await shareInfo((await params).slug);
-  if (!info) return renderOg({ kicker: "Short link", lines: ["This link", "has ended."], accent: "amber" });
+  if (!info) return renderOg({ kicker: "Short link", lines: ["This link", "has ended."], accent: "orange" });
 
   const where = info.name ?? info.host;
   const title = info.title ?? `/${info.slug}`;

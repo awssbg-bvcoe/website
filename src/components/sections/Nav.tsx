@@ -59,7 +59,7 @@ export function Nav() {
         },
       });
 
-      // A mint block slides under the link of the section in view
+      // A green block slides under the link of the section in view
       const links = q("[data-nav-link]") as HTMLElement[];
       const marker = q("[data-nav-marker]")[0] as HTMLElement;
       const moveTo = (link: HTMLElement | null) => {
@@ -120,7 +120,7 @@ export function Nav() {
         <span
           data-nav-progress
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-mint"
+          className="pointer-events-none absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-accent"
         />
         <a
           href="#top"
@@ -129,7 +129,7 @@ export function Nav() {
         >
           <Lockup
             compact
-            iconClassName="text-mint transition-transform duration-300 ease-out-strong group-hover:rotate-90"
+            iconClassName="text-accent transition-transform duration-300 ease-out-strong group-hover:rotate-90"
             textClassName="max-sm:sr-only"
             awsClassName="max-sm:hidden"
             collegeClassName="max-[359px]:hidden sm:max-lg:hidden"
@@ -181,7 +181,7 @@ export function Nav() {
               key={item.href}
               href={item.href}
               data-nav-link
-              className="nav-link pressable relative hidden items-center px-3 text-sm font-bold text-paper uppercase aria-[current]:text-[color-mix(in_srgb,var(--mint)_72%,white)] sm:px-4 md:flex"
+              className="nav-link pressable relative hidden items-center px-3 text-sm font-bold text-paper uppercase aria-[current]:text-[color-mix(in_srgb,var(--accent)_72%,white)] sm:px-4 md:flex"
             >
               {item.label}
             </a>
@@ -191,7 +191,7 @@ export function Nav() {
             target="_blank"
             rel="noreferrer"
             onClick={() => open && close(false)}
-            className="pressable relative flex items-center bg-mint px-3 text-sm font-bold text-mint-ink uppercase transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-paper sm:px-4"
+            className="pressable relative flex items-center bg-accent px-3 text-sm font-bold text-accent-ink uppercase transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-paper sm:px-4"
           >
             Join
           </a>
@@ -216,7 +216,7 @@ export function Nav() {
                 ref={i === 0 ? firstMenuLink : undefined}
                 href={item.href}
                 onClick={() => close(false)}
-                className="menu-link block py-1 font-mono text-[clamp(2.75rem,13vw,4.5rem)] leading-none font-bold tracking-tight text-paper uppercase hover:text-mint focus-visible:text-mint"
+                className="menu-link block py-1 font-mono text-[clamp(2.75rem,13vw,4.5rem)] leading-none font-bold tracking-tight text-paper uppercase hover:text-accent focus-visible:text-accent"
                 style={{ transitionDelay: open ? `${120 + i * 60}ms` : "0ms" }}
               >
                 {item.label}

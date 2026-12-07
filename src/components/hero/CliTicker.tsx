@@ -65,18 +65,18 @@ export function CliTicker({ className = "" }: { className?: string }) {
     <div
       ref={root}
       aria-hidden="true"
-      className={`w-[min(22rem,80vw)] bg-grey-850 font-mono text-[0.8rem] text-paper shadow-[6px_6px_0_0_var(--mint)] outline outline-1 outline-grey-700 ${className}`}
+      className={`w-[min(22rem,80vw)] bg-grey-850 font-mono text-[0.8rem] text-paper shadow-[6px_6px_0_0_var(--accent)] outline outline-1 outline-grey-700 ${className}`}
     >
       <div className="flex items-center gap-1.5 border-b border-grey-700 px-3 py-2">
-        <span className="size-2.5 bg-magenta" />
-        <span className="size-2.5 bg-amber" />
-        <span className="size-2.5 bg-mint" />
+        <span className="size-2.5 bg-pink" />
+        <span className="size-2.5 bg-orange" />
+        <span className="size-2.5 bg-accent" />
         <span className="ml-2 text-grey-300">~/builders</span>
       </div>
       <p className="flex min-h-11 items-center px-3 py-2.5 whitespace-nowrap">
-        <span className="mr-2 text-mint">$</span>
+        <span className="mr-2 text-accent">$</span>
         <span data-cli-line />
-        <span className="ml-0.5 inline-block h-4 w-2 animate-pulse bg-mint motion-reduce:animate-none" />
+        <span className="ml-0.5 inline-block h-4 w-2 animate-pulse bg-accent motion-reduce:animate-none" />
       </p>
     </div>
   );
