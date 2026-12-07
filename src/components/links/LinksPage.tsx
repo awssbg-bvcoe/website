@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Lockup } from "@/components/brand/Lockup";
 import { AwsLogo } from "@/components/builder/AwsLogo";
 import { BRIGHT_HEX, BRIGHTS, GLYPHS, GlyphTile, type Bright } from "@/components/builder/Glyph";
+import { DotMatrix, GhostGlyph } from "@/components/builder/Texture";
 import { GlyphMosaic } from "@/components/builder/GlyphMosaic";
 import { Weave } from "@/components/builder/Weave";
 import { BuilderCursor } from "@/components/motion/BuilderCursor";
@@ -50,24 +51,32 @@ function SiteIcon({ src, letter, className = "" }: { src: string; letter: string
   );
 }
 
+const CARD_BRIGHTS = ["orange", "pink", "purple", "blue", "green"] as const;
+const CARD_GLYPHS = ["C3", "A2", "D3", "B3", "C2", "A3", "D2", "B2"] as const;
+
 function LinkCard({ link, index }: { link: PageLinkCard; index: number }) {
   const num = String(index + 1).padStart(2, "0");
+  const bright = CARD_BRIGHTS[index % CARD_BRIGHTS.length];
+  const ghost = CARD_GLYPHS[index % CARD_GLYPHS.length];
   if (link.featured) {
     return (
       <li data-card data-featured className="relative">
         <a
           href={link.href}
           data-hover
-          className="group relative flex items-center gap-4 bg-paper px-5 pt-8 pb-6 text-black outline outline-1 -outline-offset-1 outline-transparent transition-[outline-color] duration-200 hover:outline-accent sm:gap-5 sm:p-7 sm:pt-9"
+          className="group relative isolate flex items-center gap-4 overflow-hidden px-5 pt-8 pb-6 text-black outline outline-1 -outline-offset-1 outline-transparent transition-[outline-color] duration-200 hover:outline-paper sm:gap-5 sm:p-7 sm:pt-9"
+          style={{ backgroundColor: BRIGHT_HEX[bright] }}
         >
-          <span className="absolute top-0 right-0 bg-accent px-3 py-1.5 font-mono text-xs text-accent-ink">Featured</span>
+          <DotMatrix tone="dark" className="opacity-35" />
+          <GhostGlyph id={ghost} color="white" className="-right-[8%] -bottom-[60%] w-[45%] mix-blend-overlay" opacity={0.6} />
+          <span className="absolute top-0 right-0 bg-black px-3 py-1.5 font-mono text-xs text-paper">Featured</span>
           <SiteIcon src={link.icon} letter={link.title} className="size-14 self-start outline outline-1 outline-black/15 sm:size-20 sm:self-center" />
           <span className="min-w-0 flex-1">
-            <span className="block font-mono text-xs text-black/60">
+            <span className="block font-mono text-xs text-black/80">
               <span data-num aria-hidden="true">{num}</span> / {link.site}
             </span>
             <span className="mt-1 block font-mono text-[1.6rem] leading-tight sm:text-3xl">{link.title}</span>
-            {link.description && <span className="mt-2 block text-base leading-snug text-black/75">{link.description}</span>}
+            {link.description && <span className="mt-2 block text-base leading-snug text-black/85">{link.description}</span>}
           </span>
           <span aria-hidden="true" className="hidden size-14 shrink-0 place-items-center bg-black font-mono text-xl text-paper transition-[transform,background-color,color] duration-200 ease-[steps(3)] group-hover:translate-x-1 group-hover:bg-accent group-hover:text-accent-ink sm:grid">
             →
@@ -81,12 +90,18 @@ function LinkCard({ link, index }: { link: PageLinkCard; index: number }) {
       <a
         href={link.href}
         data-hover
-        className="group scan-hover relative flex items-center gap-4 bg-black p-4 outline outline-1 -outline-offset-1 outline-grey-700 transition-[background-color,outline-color] duration-200 hover:bg-grey-800 hover:outline-paper sm:gap-5 sm:p-5"
+        className="group scan-hover relative isolate flex items-center gap-4 overflow-hidden bg-black p-4 outline outline-1 -outline-offset-1 outline-grey-700 transition-[background-color,outline-color] duration-200 hover:bg-grey-800 hover:outline-paper sm:gap-5 sm:p-5"
       >
+        <DotMatrix />
+        <GhostGlyph id={ghost} color={bright} className="right-[6%] -bottom-[90%] w-[38%]" opacity={0.2} />
+        {/* A strip of the card's bright on its left edge, widening on hover */}
+        <span aria-hidden="true" className="absolute inset-y-0 left-0 -z-10 w-1 transition-[width] duration-300 ease-[steps(4)] group-hover:w-3" style={{ backgroundColor: BRIGHT_HEX[bright] }} />
         <span data-num aria-hidden="true" className="hidden w-7 font-mono text-sm text-grey-500 sm:block">
           {num}
         </span>
-        <SiteIcon src={link.icon} letter={link.title} className="size-12 sm:size-14" />
+        <span className="grid shrink-0 place-items-center p-1.5" style={{ backgroundColor: BRIGHT_HEX[bright] }}>
+          <SiteIcon src={link.icon} letter={link.title} className="size-11 sm:size-12" />
+        </span>
         <span className="min-w-0 flex-1">
           <span className="block font-mono text-lg leading-tight text-paper sm:text-xl">{link.title}</span>
           {link.description && <span className="mt-1 line-clamp-2 block text-sm leading-snug text-grey-300">{link.description}</span>}
@@ -149,7 +164,8 @@ function QrPass({ qrSvg, pageUrl }: { qrSvg: string; pageUrl: string }) {
 
   const btn = "pressable flex h-11 items-center justify-center gap-2 px-4 font-mono text-sm";
   return (
-    <section data-reveal aria-labelledby="qr-title" className="bg-paper text-black">
+    <section data-reveal aria-labelledby="qr-title" className="relative isolate overflow-hidden bg-purple text-black">
+      <DotMatrix tone="dark" />
       <div className="flex h-14 items-stretch border-b border-black/15">
         <span className="grid aspect-square h-full place-items-center bg-black text-paper">
           <AwsLogo className="w-[62%]" label="AWS" />
@@ -158,18 +174,18 @@ function QrPass({ qrSvg, pageUrl }: { qrSvg: string; pageUrl: string }) {
         <h2 id="qr-title" className="flex flex-1 items-center px-4 font-mono text-sm">
           Share this page
         </h2>
-        <span className="flex items-center bg-purple px-3 font-mono text-xs text-black">Scan me</span>
+        <span className="flex items-center bg-black px-3 font-mono text-xs text-paper">Scan me</span>
       </div>
       <div className="grid grid-cols-[minmax(0,9rem)_1fr] items-center gap-5 px-5 pt-5 sm:grid-cols-[10rem_1fr]">
         <div
-          className="relative outline outline-1 outline-black/15 [&_svg]:block [&_svg]:h-auto [&_svg]:w-full"
+          className="relative bg-paper p-1.5 outline outline-1 outline-black [&_svg]:block [&_svg]:h-auto [&_svg]:w-full"
           role="img"
           aria-label={`QR code for ${pageUrl}`}
           dangerouslySetInnerHTML={{ __html: qrSvg }}
         />
         <p className="min-w-0 font-mono text-sm leading-snug">
           <span className="block break-all">{pageUrl.replace(/^https?:\/\//, "").replace(/\/links$/, "")}</span>
-          <span className="block text-black/60">/links</span>
+          <span className="block text-black/80">/links</span>
         </p>
       </div>
       {/* Perforation: notches cut into both edges with a dashed tear line */}

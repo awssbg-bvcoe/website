@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { GlyphTile, type GlyphId } from "@/components/builder/Glyph";
+import { BRIGHT_HEX, GlyphTile, type GlyphId } from "@/components/builder/Glyph";
 import { SectionFrame } from "@/components/builder/SectionFrame";
+import { DotMatrix, GhostGlyph } from "@/components/builder/Texture";
 import { heads, type Head } from "@/content/team";
 import { Draggable, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { sfx } from "@/lib/sound";
@@ -42,7 +43,7 @@ function Portrait({ member }: { member: Head }) {
 function MemberCard({ member, index }: { member: Head; index: number }) {
   return (
     <article
-      className="flex h-full flex-col bg-black outline outline-1 outline-grey-700 transition-[outline-color] hover:outline-paper lg:w-[18rem]"
+      className="group flex h-full flex-col bg-black outline outline-1 outline-grey-700 transition-[outline-color] hover:outline-paper lg:w-[18rem]"
       aria-label={member.tbd ? `${member.role}, to be announced` : `${member.name}, ${member.role}`}
     >
       <header className="flex h-12 items-stretch border-b border-grey-700">
@@ -51,10 +52,16 @@ function MemberCard({ member, index }: { member: Head; index: number }) {
           <span className="truncate">{member.role}</span>
         </p>
       </header>
-      <div className="scan-hover relative aspect-[4/3] overflow-hidden border-b border-grey-700">
-        <Portrait member={member} />
+      {/* Portrait in a panel of the head's colour with a dot-matrix texture */}
+      <div className="relative isolate border-b border-grey-700 p-2" style={{ backgroundColor: BRIGHT_HEX[member.tone] }}>
+        <DotMatrix tone="dark" />
+        <div className="scan-hover relative aspect-[4/3] overflow-hidden">
+          <Portrait member={member} />
+        </div>
       </div>
-      <div className="flex flex-1 flex-col p-4">
+      <div className="relative isolate flex flex-1 flex-col overflow-hidden p-4">
+        <DotMatrix />
+        <GhostGlyph id={GLYPH_OF[index % GLYPH_OF.length]} color={member.tone} className="-right-[25%] -bottom-[45%] w-[70%]" opacity={0.2} />
         <h3 className="font-mono text-xl leading-tight text-paper">{member.name}</h3>
         <p className="mt-3 text-[0.95rem] leading-snug text-grey-300">{member.focus}</p>
       </div>

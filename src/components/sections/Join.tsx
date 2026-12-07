@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { BRIGHT_HEX, BRIGHTS, GLYPHS, GlyphTile, type Bright, type GlyphId } from "@/components/builder/Glyph";
 import { SectionFrame } from "@/components/builder/SectionFrame";
+import { DotMatrix, GhostGlyph } from "@/components/builder/Texture";
 import { site } from "@/content/site";
 import { gsap, useGSAP } from "@/lib/gsap";
 
@@ -111,7 +112,9 @@ export function Join() {
           <ul className="border-t border-grey-700 lg:col-span-6">
             {perks.map((perk) => (
               <li key={perk.text} data-join-perk className="border-b border-grey-700">
-                <div className="flex items-center gap-4 py-4 text-lg text-paper sm:text-xl">
+                {/* Hover floods the row with the perk's bright */}
+                <div className="group relative isolate flex items-center gap-4 overflow-hidden py-4 pr-4 text-lg text-paper transition-colors duration-200 hover:text-black sm:text-xl">
+                  <span aria-hidden="true" className="absolute inset-0 -z-10 origin-left scale-x-0 transition-transform duration-300 ease-[steps(6)] group-hover:scale-x-100" style={{ backgroundColor: BRIGHT_HEX[perk.color] }} />
                   <GlyphTile id={perk.glyph} color={perk.color} className="size-12 shrink-0" />
                   {perk.text}
                 </div>
@@ -120,7 +123,11 @@ export function Join() {
           </ul>
 
           <div className="relative lg:col-span-5 lg:col-start-8">
-            <div data-join-card className="relative bg-paper p-7 text-black sm:p-10">
+            <div data-join-card className="group relative isolate bg-pink p-7 text-black sm:p-10">
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+                <DotMatrix tone="dark" />
+                <GhostGlyph id="C3" color="white" className="-right-[20%] -bottom-[30%] w-[75%] mix-blend-overlay" opacity={0.6} />
+              </span>
               {/* Glyph cluster on the card's top-right corner */}
               <div aria-hidden="true" className="absolute top-0 right-0 grid -translate-y-full grid-cols-3 [--t:2.75rem]">
                 <span />
@@ -132,7 +139,7 @@ export function Join() {
                 </span>
               </div>
               <p className="font-mono text-2xl leading-tight sm:text-3xl">Membership is open to any learner aged 18+ who is ready to build.</p>
-              <p className="mt-4 text-base leading-snug text-grey-500">Every discipline, every year. No cloud experience needed, just curiosity.</p>
+              <p className="mt-4 text-base leading-snug text-black/85">Every discipline, every year. No cloud experience needed, just curiosity.</p>
               <a
                 data-burst
                 data-no-burst

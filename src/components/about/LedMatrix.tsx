@@ -1,6 +1,7 @@
 "use client";
 
 import { getAccent } from "@/lib/accent";
+const LED_BRIGHTS = ["#ff6200", "#ff4d8b", "#b052ff", "#0578ff", "#6ee750", "#ffffff"];
 import { useEffect, useRef } from "react";
 
 // 5x7 pixel font, rows top to bottom
@@ -87,7 +88,8 @@ export function LedMatrix({ className = "" }: { className?: string }) {
             ctx.fillStyle = getAccent();
             ctx.globalAlpha = Math.ceil(p * 3) / 3;
           } else if (lit) {
-            ctx.fillStyle = "#FFFFFF";
+            // Each letter (6 columns) takes the next Builder bright
+            ctx.fillStyle = LED_BRIGHTS[Math.floor(((c + offset) % message.length) / 6) % LED_BRIGHTS.length];
             ctx.globalAlpha = 1;
           } else {
             ctx.fillStyle = "#A3A3AD";

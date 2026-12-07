@@ -152,6 +152,7 @@ src/components/
   builder/GlyphMosaic.tsx      glyph-tile clusters from a text map (pop in, turn, hover flip, Pattern/Colours/Glyphs shuffle)
   builder/SectionFrame.tsx     the deck-slide frame of every home section (header band + gutter column); animated: rule draws, tile spins in and keeps turning, topic decodes
   builder/AsciiField.tsx       hero background: live ASCII field (waves + a morphing glyph drawn in characters + pointer ripples; `energy` ref)
+  builder/Texture.tsx          DotMatrix (dot texture, light or dark) and GhostGlyph (giant faint glyph that turns on `.group` hover)
   builder/TileWipe.tsx         full-width band of glyph tiles between sections, popped and flipped by scroll
   motion/SiteBling.tsx         grid spotlight (fine pointers), glyph-tile burst on every press, magnetic `[data-magnet]` buttons
   motion/BuilderCursor.tsx     desktop cursor: default reticle, lock-on, drag, glyph, view, text, hide
@@ -246,6 +247,7 @@ Live accent (`src/lib/accent.ts`): default orange; the visitor's palette pick (O
 
 - **Section frame** (`src/components/builder/SectionFrame.tsx`, from the Talk deck): every home section starts with a hairline header band (glyph tile in the gutter cell, topic in mono, optional right cell) and puts content right of a 64px gutter column ruled by a hairline (`lg` only). Sections are separated by full-width hairlines.
 - **Radius 0, no shadows, no tilts.** Life comes from glyph tiles, accent chips, hairline structure and stepped motion (pops, turns, decodes, stepped wipes).
+- **No large white surfaces** (user, 2026-12-07: "white colour looks boring", "white's not good here either"): cards and passes are black with a dot matrix, or solid Builder brights with black text, a dark dot matrix (`DotMatrix tone="dark"`) and a white ghost glyph in `mix-blend-overlay`; white stays only for small chips, primary buttons, the QR backing and icon tiles. Secondary text on brights is `text-black/80` or darker (contrast).
 - **Label chips**: `bg-paper` or a bright with black mono text (`text-xs`/`text-sm`, `px-3 py-2`). Highlighted headline words sit on an accent chip (`bg-accent text-accent-ink px-[0.15em]`).
 - **Buttons**: primary = white with black mono text and `→`; secondary = outlined (`border-paper` or `border-grey-500`) mono; on white surfaces, black buttons.
 - **Dark theme only, jet black.** No light mode.
@@ -521,6 +523,21 @@ Template:
 ```
 
 ### 17.2 Entries
+
+#### 2026-12-07: Every card richer; no white cards; About fills its right side; colour ticker
+- Agent/tool: Claude Code (Claude Opus 5.5)
+- Requested by user: "actually all cards look a little plain, fix all others as well apart from these"; then (screenshots) "this section has a lot of dead space" (About on a 1920 screen), "very plain cards" (the numbers), "white colour looks boring" (the dot-matrix ticker), "white's not good here either" (/links QR pass and featured cards).
+- Files added: `src/components/builder/Texture.tsx` (`DotMatrix`, `GhostGlyph`).
+- Files changed:
+  - `About.tsx`: a big live glyph cluster fills the right side from `xl` (the small corner cluster stays below `xl`); the three numbers are solid bright blocks (orange, blue, green) with black text, a dark dot matrix, a white overlay ghost glyph and a black corner tile turning on hover; the stats are a `ul` (a `dl` with decorative children failed axe `definition-list`).
+  - `LedMatrix.tsx`: lit dots take the Builder brights letter by letter (orange, pink, purple, blue, green, white); painted dots stay the accent.
+  - `Team.tsx`: stage header gains a live 3-tile strip (plus a cell kept for the easter-egg square); the portrait sits in a panel of the member's colour with a dark dot matrix; the details side has a dot matrix and the member's ghost glyph. The hold still fits: stage bottom at most 659 of 720 (1280x720) and 608 of 640 (360x640).
+  - `Heads.tsx`: portraits in a panel of the head's colour with a dark dot matrix; dot matrix and ghost glyph behind name and focus.
+  - `Advisor.tsx`: credential cells get a dot matrix and a ghost glyph.
+  - `Join.tsx`: perks flood with their bright on hover (stepped wipe); the CTA card is pink with a dark dot matrix and a white overlay ghost glyph (was white).
+  - `Partner.tsx`: the pass is green (was white) with stronger rules; way tiles get a dot matrix and ghost glyph and flood with their bright on hover.
+  - `LinksPage.tsx`: featured cards in brights (orange, pink...) with a black Featured chip; the QR pass is purple with the QR on a white backing and a black Scan me chip; regular cards get a dot matrix, a ghost glyph, a bright strip on the left edge that widens on hover and the icon on a bright tile.
+- Verified (production build): screenshots of About (desktop cluster, number blocks, colour ticker), the team stage, heads, advisor, Join, Partner and /links at 1440x900; axe whole home page at 1440 and 390 and /links: 0 critical/serious once animations settle (one run caught roster text mid-fade); no horizontal overflow; no console warnings; lint and build clean.
 
 #### 2026-12-07: Program cards made richer
 - Agent/tool: Claude Code (Claude Opus 5.5)

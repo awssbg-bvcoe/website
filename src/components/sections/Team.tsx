@@ -8,6 +8,8 @@ import { sfx } from "@/lib/sound";
 import { burstTiles } from "@/lib/burst";
 import { GlyphTile, type GlyphId } from "@/components/builder/Glyph";
 import { SectionFrame } from "@/components/builder/SectionFrame";
+import { GlyphMosaic } from "@/components/builder/GlyphMosaic";
+import { DotMatrix, GhostGlyph } from "@/components/builder/Texture";
 import { team, type TeamMember } from "@/content/team";
 import { gsap, SCRAMBLE_CHARS, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
@@ -307,6 +309,9 @@ export function Team() {
               <p className="flex flex-1 items-center border-l border-grey-700 px-4 font-mono text-xs text-grey-300 sm:text-sm">
                 Player {pad(active + 1)} / {pad(team.length)}
               </p>
+              {/* Live tile strip; the last cell leaves room for the easter-egg square */}
+              <GlyphMosaic map={["ttt"]} seed={61} className="hidden border-l border-grey-700 [--cell:3.5rem] sm:block" />
+              <span aria-hidden="true" className="block w-12 border-l border-grey-700" />
             </div>
             {/* Giant index number behind the stage */}
             <div aria-hidden="true" data-team-ghost className="pointer-events-none absolute -right-4 -bottom-10 -z-10 select-none sm:-bottom-16">
@@ -315,7 +320,9 @@ export function Team() {
             </div>
 
             <div className="grid sm:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] sm:items-stretch">
-              <div className="relative border-grey-700 sm:border-r">
+              {/* Portrait set in a panel of the member's colour with a dot-matrix texture */}
+              <div className="relative isolate border-grey-700 p-2 sm:border-r sm:p-3" style={{ backgroundColor: TONE_HEX[head.tone] }}>
+                <DotMatrix tone="dark" />
                 <div key={active} data-team-photo data-cursor-view className="relative aspect-[16/10] overflow-hidden bg-grey-800 sm:aspect-[4/3] [@media(max-height:680px)]:aspect-[2/1] sm:[@media(max-height:680px)]:aspect-[16/10]">
                   <Portrait member={head} sizes="(min-width: 1024px) 34rem, (min-width: 640px) 48vw, 92vw" />
                   <span
@@ -328,7 +335,9 @@ export function Team() {
               </div>
 
               {/* Details */}
-              <div key={active} className="flex min-w-0 flex-col justify-center p-4 sm:p-6 lg:p-8">
+              <div key={active} className="group relative isolate flex min-w-0 flex-col justify-center overflow-hidden p-4 sm:p-6 lg:p-8">
+                <DotMatrix />
+                <GhostGlyph id={GLYPH_OF[active % GLYPH_OF.length]} color={head.tone === "paper" ? "white" : head.tone} className="-top-[25%] -right-[30%] w-[85%]" opacity={0.16} />
                 <p data-team-name className="font-mono text-[clamp(1.75rem,4.4vw,3.5rem)] leading-[1.05] text-paper">
                   {head.name}
                 </p>

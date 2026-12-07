@@ -3,7 +3,10 @@
 import { useRef } from "react";
 import { LedMatrix } from "@/components/about/LedMatrix";
 import { GlyphTile } from "@/components/builder/Glyph";
+import { BRIGHT_HEX } from "@/components/builder/Glyph";
+import { GlyphMosaic } from "@/components/builder/GlyphMosaic";
 import { SectionFrame } from "@/components/builder/SectionFrame";
+import { DotMatrix, GhostGlyph } from "@/components/builder/Texture";
 import { stats } from "@/content/site";
 import { gsap, SCRAMBLE_CHARS, SplitText, useGSAP } from "@/lib/gsap";
 
@@ -70,7 +73,13 @@ export function About() {
       <div ref={root}>
         <div className="relative px-4 pt-14 pb-16 sm:px-8 lg:px-12 lg:pt-20 lg:pb-24">
           {/* Corner cluster, as on the deck's statement slides */}
-          <div aria-hidden="true" className="absolute top-0 right-0 hidden grid-cols-2 [--t:clamp(3rem,4.6vw,4.5rem)] sm:grid">
+          {/* Desktop: a big live glyph cluster fills the right side (flips on hover, shuffles on click) */}
+          <GlyphMosaic
+            map={["..ttttw", ".tttttt", "ttttt.t", ".ttttt.", "..tttt.", "...ttt."]}
+            seed={83}
+            className="absolute top-0 right-0 hidden [--cell:clamp(3.5rem,5.2vw,6.25rem)] xl:block"
+          />
+          <div aria-hidden="true" className="absolute top-0 right-0 hidden grid-cols-2 [--t:clamp(3rem,4.6vw,4.5rem)] sm:grid xl:hidden">
             <span className="size-[var(--t)]" />
             <span data-glyph-pop className="block size-[var(--t)]">
               <GlyphTile id="A1" color="pink" className="size-full" />
@@ -120,22 +129,29 @@ export function About() {
         </div>
 
         {/* Three numbers worth knowing */}
-        <dl data-stats className="grid border-t border-grey-700 sm:grid-cols-3">
+        <ul data-stats aria-label="The group in numbers" className="grid border-t border-grey-700 sm:grid-cols-3">
           {stats.map((stat, i) => (
-            <div key={stat.label} data-stat className={`px-4 py-10 sm:px-8 lg:px-12 lg:py-14 ${i ? "border-t border-grey-700 sm:border-t-0 sm:border-l" : ""}`}>
-              <dt className="sr-only">{stat.label}</dt>
-              <dd className="font-mono text-[clamp(3rem,6vw,5.5rem)] leading-none text-paper tabular-nums">
+            <li
+              key={stat.label}
+              data-stat
+              className={`group relative isolate overflow-hidden px-4 py-10 text-black sm:px-8 lg:px-12 lg:py-14 ${i ? "border-t border-black sm:border-t-0 sm:border-l" : ""}`}
+              style={{ backgroundColor: BRIGHT_HEX[(["orange", "blue", "green"] as const)[i % 3]] }}
+            >
+              <DotMatrix tone="dark" />
+              <GhostGlyph id={(["C3", "A2", "D3"] as const)[i % 3]} color="white" className="-right-[14%] -bottom-[40%] w-[68%] mix-blend-overlay" opacity={0.55} />
+              <span className="absolute top-0 right-0 block size-12 bg-black transition-transform duration-300 ease-[steps(3)] group-hover:rotate-90">
+                <GlyphTile id={(["C1", "B2", "D1"] as const)[i % 3]} color="black" className="size-full" />
+              </span>
+              <p className="font-mono text-[clamp(3rem,6vw,5.5rem)] leading-none text-black tabular-nums">
                 <span className="sr-only">{stat.value}</span>
                 <span data-count={stat.value} aria-hidden="true">
                   {stat.value}
                 </span>
-              </dd>
-              <dd aria-hidden="true" className="mt-4 max-w-[22ch] font-mono text-sm text-grey-300">
-                {stat.label}
-              </dd>
-            </div>
+              </p>
+              <p className="mt-4 max-w-[22ch] font-mono text-sm text-black/80">{stat.label}</p>
+            </li>
           ))}
-        </dl>
+        </ul>
 
         {/* Dot-matrix ticker strip */}
         <div className="border-t border-grey-700 px-4 py-5 sm:px-8 lg:px-12">

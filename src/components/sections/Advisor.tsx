@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRef } from "react";
 import { GlyphTile, type GlyphId } from "@/components/builder/Glyph";
 import { SectionFrame } from "@/components/builder/SectionFrame";
+import { DotMatrix, GhostGlyph } from "@/components/builder/Texture";
 import { advisor } from "@/content/team";
 import { gsap, SCRAMBLE_CHARS, useGSAP } from "@/lib/gsap";
 
@@ -104,8 +105,10 @@ export function Advisor() {
               <li
                 key={c.label}
                 data-adv-cred
-                className={`flex items-center gap-4 p-4 outline outline-1 -outline-offset-1 outline-transparent ${i ? "border-t border-grey-700 sm:border-t-0 sm:border-l" : ""}`}
+                className={`group relative isolate flex items-center gap-4 overflow-hidden p-4 outline outline-1 -outline-offset-1 outline-transparent ${i ? "border-t border-grey-700 sm:border-t-0 sm:border-l" : ""}`}
               >
+                <DotMatrix />
+                <GhostGlyph id={CRED_GLYPHS[i % CRED_GLYPHS.length]} color={c.tone} className="-right-[15%] -bottom-[60%] w-[55%]" opacity={0.2} />
                 <span data-adv-cred-glyph className="block size-12 shrink-0">
                   <GlyphTile id={CRED_GLYPHS[i % CRED_GLYPHS.length]} color={c.tone} className="size-full" />
                 </span>
