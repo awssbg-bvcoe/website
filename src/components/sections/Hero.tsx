@@ -129,7 +129,7 @@ export function Hero() {
       className="relative overflow-hidden bg-black pt-28 pb-14 [--cell:calc((100vw-2rem)/7)] sm:[--cell:calc((100vw-4rem)/7)] lg:h-[100svh] lg:pt-0 lg:pb-0 lg:[--cell:min(5.6vw,calc((100svh-9rem)/8.6))]"
     >
       {/* Live ASCII field behind everything */}
-      <AsciiField energy={energy} className="absolute inset-0 opacity-70" />
+      <AsciiField energy={energy} className="absolute inset-0 opacity-[0.77]" />
 
       <div data-hero-copy className="relative z-[2] px-4 sm:px-8 lg:flex lg:h-[100svh] lg:max-w-[52vw] lg:flex-col lg:justify-center lg:pr-0 lg:pl-16">
         <p data-hero-kicker className="inline-block w-fit bg-black font-mono text-xs tracking-[0.12em] text-paper uppercase sm:text-sm">

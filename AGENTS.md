@@ -335,7 +335,7 @@ User: "can we have an ambient audio always playing as well, following the theme 
 
 Static layer (since 2026-12-07; the mosaic maps have no interior gaps: the user read the two empty cells copied from the tool's patterns as missing tiles): kicker "AWS Student Builder Group · BVCOE", the headline "Learn. Build. / Deploy. Scale." in Ember Modern Mono decoding in line by line (an `sr-only` copy carries the name; lines, kicker and body sit on black so they read over the field), white "Join the group →" and outlined "▶ See programs"; the `GlyphMosaic` (8x8 map with the AWS logo and weave in its top row) top-right on desktop, a 7-column band under the copy on phones. No shuffle buttons (removed 2026-12-07, user: "why do we have this pattern colour and random buttons in the hero section?"): clicking the cluster reshuffles its pattern, colours or glyphs at random with a note; hovering flips single tiles; the cursor label on tiles is "Shuffle".
 
-**ASCII field** (2026-12-07, user: "the hero section lost its charm ... crazy animations"): `AsciiField` fills the hero behind everything: a canvas of mono characters (`" .:-=+*#%@"`, 15px cells, 13 on phones, ~30fps, paused off screen and in hidden tabs) whose density sums drifting waves, a big Builder glyph rasterised into the grid (right two thirds on desktop, centred on phones) that morphs to another glyph every 5.2s, a glow round the pointer and expanding ripple rings from pointer moves and presses; characters near the pointer take the accent. An `energy` ref (0..1) brightens and speeds it. Reduced motion: one still frame.
+**ASCII field** (2026-12-07, user: "the hero section lost its charm ... crazy animations"): `AsciiField` fills the hero behind everything (layer opacity 0.77, raised 10% from 0.7 on 2026-12-07 at the user's request: "a little brighter, just 10%"): a canvas of mono characters (`" .:-=+*#%@"`, 15px cells, 13 on phones, ~30fps, paused off screen and in hidden tabs) whose density sums drifting waves, a big Builder glyph rasterised into the grid (right two thirds on desktop, centred on phones) that morphs to another glyph every 5.2s, a glow round the pointer and expanding ripple rings from pointer moves and presses; characters near the pointer take the accent. An `energy` ref (0..1) brightens and speeds it. Reduced motion: one still frame.
 
 **The takeover** (desktop, `min-width: 1024px` + no-preference; user asked for "some crazy animation transition from hero to next section like there was before"): the hero pins (`end: +=230%`, `scrub: 0.7`). Timeline: the field's energy climbs to 1; the two headline lines shear apart (`xPercent ±70`, `skewX ±12`, `steps(8)`, on `[data-shear]` wrappers) as the whole copy column (`[data-hero-copy]`) fades out in steps and the mosaic scales off from its corner (the takeover only animates wrappers the intro never touches: animating the intro's own elements restored their hidden intro state when scrolling back to the top, G13); a 16 x 10 wall of glyph tiles (`makeTiles` seed 29, cells 100vw/16) floods the screen in a grid stagger from the top-right corner (`steps(3)`), with `sfx.rise()` as it starts and `sfx.impact()` as it lands (once per downward pass); the statement "Learn cloud / by building on it." ("building" on an accent chip) waits under the wall, which flips away (`scaleX` 0) in a grid stagger from the centre while the statement lines rise in steps and the chip wipes on; the field settles to 0.3; the statement holds until the pin releases and the hero scrolls away into About. The wall tiles start at an inline `transform: scale(0)` (never a Tailwind `scale-0` class: that sets the CSS `scale` property, which GSAP's transform cannot override). Phones: no pin (G21); the first `TileWipe` gives the transition. Reduced motion: no pin, no wall.
 
@@ -521,6 +521,12 @@ Template:
 ```
 
 ### 17.2 Entries
+
+#### 2026-12-07: Hero ASCII field 10% brighter
+- Agent/tool: Claude Code (Claude Opus 5.5)
+- Requested by user: "can we make the ascii art a little more prominent and visible, a little brighter, just 10% from now".
+- Files changed: `src/components/sections/Hero.tsx` (`AsciiField` layer opacity 0.7 to 0.77).
+- Verified: lint and build clean.
 
 #### 2026-12-07: More bling: grid spotlight, press bursts, magnets, ghost glyphs, tile letters, team burst
 - Agent/tool: Claude Code (Claude Opus 5.5)
