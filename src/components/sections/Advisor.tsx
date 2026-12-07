@@ -33,6 +33,9 @@ export function Advisor() {
           .from(q("[data-adv-fade]"), { opacity: 0, y: 14, duration: 0.5, stagger: 0.08, ease: "snap" }, 0.5)
           .from(q("[data-adv-cred]"), { opacity: 0, y: 18, duration: 0.5, stagger: 0.1, ease: "snap" }, 0.8);
 
+        // The ghost glyph turns in hard steps as the section scrolls by
+        gsap.fromTo(q("[data-adv-ghost]"), { rotate: -90 }, { rotate: 90, ease: "steps(8)", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true } });
+
         // A white outline walks across the credentials, its glyph turning a quarter as it lands
         const creds = q("[data-adv-cred]") as HTMLElement[];
         const walk = gsap.timeline({ repeat: -1, delay: 2.4, repeatDelay: 0 });
@@ -53,7 +56,9 @@ export function Advisor() {
     <SectionFrame id="advisor" topic="Faculty advisor" glyph="B2" color="pink" labelledBy="advisor-title">
       <div ref={root} className="grid gap-12 px-4 py-14 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:px-12 lg:py-20">
         {/* Portrait */}
-        <div className="relative w-full max-w-[16rem] sm:max-w-[18rem] lg:col-span-4 lg:max-w-[22rem]">
+        <div className="relative isolate w-full max-w-[16rem] sm:max-w-[18rem] lg:col-span-4 lg:max-w-[22rem]">
+          {/* Giant ghost glyph behind the portrait, turning with scroll */}
+          <span aria-hidden="true" data-adv-ghost className="glyph pointer-events-none absolute top-1/2 left-1/2 -z-10 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2 text-pink opacity-[0.22]" style={{ ["--glyph" as string]: 'url("/brand/builder/glyphs/B3.svg")' }} />
           <div className="relative outline outline-1 outline-grey-700">
             <div data-adv-photo className="scan-hover relative aspect-[4/5] overflow-hidden bg-grey-800">
               <Image src={advisor.photo} alt={`Portrait of ${advisor.name}`} fill sizes="(min-width: 1024px) 22rem, (min-width: 640px) 18rem, 16rem" className="object-cover" />

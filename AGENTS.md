@@ -133,6 +133,7 @@ src/lib/
   links/share.ts               shareInfo(slug) (live links only), accentFor(name), wrapLines()
   links/icon.ts                findOgIcon() (PNG/JPEG/SVG data URI for Satori, WebP/ICO fall back to Google's PNG); findIcon(): pinned icon > icons the page declares (best apple-touch-icon/SVG/sized) > /apple-touch-icon.png > Google favicon service; all server-side, private hosts never fetched, 6h per-instance memo
   links/repo.ts                link queries, 30s per-instance lookup cache, stats queries
+  burst.ts                     burstTiles(x, y, count, spread): a shower of small glyph tiles from a viewport point (fixed layer, 8px-quantised moves, `steps(7)`)
   glyph-pattern.ts             seeded RNG, makeTiles (no neighbours share colour or glyph family), otherGlyph, otherBright
   gsap.ts                      plugin registration, custom eases, SCRAMBLE_CHARS, PRELOADER_DONE event, whenIntroDone(), reducedMotion()
   sound.ts                     interface sounds synthesised with Web Audio (no files; soft glassy/tactile set through a small generated room reverb and a compressor): `sfx.hover/click/select/power/palette/open/close/grab/drop/whoosh/swoosh/loadTick/boot/heroIn/coin/fail/start`, `setSound`, `soundOn`; plays only after a user gesture and while on (localStorage `sbg-sound`="off" mutes)
@@ -152,6 +153,7 @@ src/components/
   builder/SectionFrame.tsx     the deck-slide frame of every home section (header band + gutter column); animated: rule draws, tile spins in and keeps turning, topic decodes
   builder/AsciiField.tsx       hero background: live ASCII field (waves + a morphing glyph drawn in characters + pointer ripples; `energy` ref)
   builder/TileWipe.tsx         full-width band of glyph tiles between sections, popped and flipped by scroll
+  motion/SiteBling.tsx         grid spotlight (fine pointers), glyph-tile burst on every press, magnetic `[data-magnet]` buttons
   motion/BuilderCursor.tsx     desktop cursor: default reticle, lock-on, drag, glyph, view, text, hide
   builder/Weave.tsx, AwsLogo.tsx  the weave mark and the AWS logo (inline SVG)
   motion/ThemePicker.tsx       floating controls (bottom-right): sound on/off and the site colour palette
@@ -354,6 +356,7 @@ Static layer (since 2026-12-07; the mosaic maps have no interior gaps: the user 
 - Partner: title chars rise from masks in random order; the pass rises; barcode bars switch on randomly; an accent scan line loops over the bars; the email scrambles on hover.
 - Footer: GSAP marquee whose `timeScale` follows scroll velocity (reverses on scroll up) with a velocity skew; letters step up into the accent on hover.
 - Global hover layer (`globals.css`, `@layer components`): `.pressable` steps up 2px on hover and presses on click (fine pointers); `.nav-link` / `.link-draw` underline draws in; `.scan-hover` sweeps a scanline over portraits on hover.
+- Site bling (`SiteBling`, home and /links): a **grid spotlight** (fine pointers): a fixed 48px hairline grid over the page, shown only in a 220px radial mask round the pointer (`.grid-spotlight`, `--gx/--gy`); a **press burst**: every press (not in form fields, the game, or `[data-no-burst]`) throws 8 glyph tiles (6 on touch) with `sfx.flip` (/links and the Join CTA keep their own bursts and opt out); **magnetic buttons** (`[data-magnet]`: hero CTAs, Join CTA, Write to us) lean toward the pointer. Program cards and the advisor portrait carry a giant faint ghost of a glyph (in the card's bright / pink) turning in `steps(8)` with scroll; footer marquee letters turn into a glyph tile for 0.7s when hovered; each core team switch throws 12 tiles out of the stage (`burstTiles`).
 - Global pixel trail: canvas with `mix-blend-mode: difference`, accent squares, fine pointers without reduced motion only.
 
 ## 10. three.js scene (removed)
@@ -518,6 +521,13 @@ Template:
 ```
 
 ### 17.2 Entries
+
+#### 2026-12-07: More bling: grid spotlight, press bursts, magnets, ghost glyphs, tile letters, team burst
+- Agent/tool: Claude Code (Claude Opus 5.5)
+- Requested by user: "is there any way to add even more bling??"
+- Files added: `src/lib/burst.ts`, `src/components/motion/SiteBling.tsx` (details in 9.5).
+- Files changed: `src/app/(site)/layout.tsx`, `src/components/links/LinksPage.tsx` (SiteBling mounted; /links main opts out of the global burst); `src/app/globals.css` (`.grid-spotlight`); `src/components/sections/Hero.tsx`, `Join.tsx`, `Partner.tsx` (`data-magnet`; Join CTA `data-no-burst`); `Programs.tsx` (ghost glyph per card, turning with scroll); `Advisor.tsx` (ghost glyph behind the portrait; the wrapper is `isolate` so the `-z-10` ghost is not painted behind the section); `Footer.tsx` (letters turn into glyph tiles on hover); `Team.tsx` (tile burst on each switch).
+- Verified (production build, 1440x900): screenshots of the spotlight grid and a press burst over About, a program card's ghost glyph, the advisor ghost (after the isolate fix), and a footer letter as a tile; axe 0 critical/serious; no console warnings; lint and build clean.
 
 #### 2026-12-07: Shuffle buttons removed from the glyph mosaics
 - Agent/tool: Claude Code (Claude Opus 5.5)

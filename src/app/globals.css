@@ -276,3 +276,13 @@ html[data-cursor-mode="text"] .builder-cursor .cursor-ring > span:not(.cursor-fi
   opacity: 0;
 }
 
+/* Grid spotlight: the page's hairline grid, visible only in a glow round the pointer */
+.grid-spotlight {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.13) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.13) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle 220px at var(--gx, -999px) var(--gy, -999px), #000 0, rgb(0 0 0 / 0.5) 45%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle 220px at var(--gx, -999px) var(--gy, -999px), #000 0, rgb(0 0 0 / 0.5) 45%, transparent 100%);
+}
+

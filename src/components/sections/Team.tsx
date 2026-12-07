@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Ke
 import { BASE_EVENT, setAccent } from "@/lib/accent";
 import { scrollTarget } from "@/lib/scroll";
 import { sfx } from "@/lib/sound";
+import { burstTiles } from "@/lib/burst";
 import { GlyphTile, type GlyphId } from "@/components/builder/Glyph";
 import { SectionFrame } from "@/components/builder/SectionFrame";
 import { team, type TeamMember } from "@/content/team";
@@ -177,6 +178,12 @@ export function Team() {
         return;
       }
       sfx.select(active);
+      // A burst of tiles out of the stage on every switch
+      const stage = root.current?.querySelector<HTMLElement>("[data-team-stage]");
+      if (stage && !reduced) {
+        const b = stage.getBoundingClientRect();
+        if (b.bottom > 0 && b.top < window.innerHeight) burstTiles(b.left + b.width * 0.25, b.top + b.height * 0.5, 12, 220);
+      }
       if (reduced) return;
       const q = gsap.utils.selector(root);
       gsap

@@ -98,7 +98,7 @@ export function Partner() {
                 ))}
                 <span data-pass-scan className="absolute inset-y-0 left-0 w-[10%] bg-accent/70 mix-blend-multiply" />
               </div>
-              <a href={mailto} className="pressable group mt-6 flex h-12 w-full items-center justify-center gap-3 bg-black px-6 font-mono text-sm text-paper hover:bg-accent hover:text-accent-ink">
+              <a href={mailto} data-magnet className="pressable group mt-6 flex h-12 w-full items-center justify-center gap-3 bg-black px-6 font-mono text-sm text-paper hover:bg-accent hover:text-accent-ink">
                 Write to us
                 <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">
                   →

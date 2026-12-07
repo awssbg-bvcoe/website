@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import { Lockup } from "@/components/brand/Lockup";
 import { GlyphMosaic } from "@/components/builder/GlyphMosaic";
+import { BRIGHT_HEX, BRIGHTS, GLYPHS, type Bright } from "@/components/builder/Glyph";
 import { site } from "@/content/site";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { durationFor, easeInOutCubic } from "@/lib/scroll";
@@ -39,9 +40,34 @@ export function Footer() {
             gsap.delayedCall(0.25, () => skew(0));
           },
         });
+        // Hovering a letter turns it into a glyph tile for a moment (fine pointers)
+        const offs: (() => void)[] = [];
+        if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+          track.querySelectorAll<HTMLElement>(".marquee-ch").forEach((ch) => {
+            if (!ch.textContent?.trim()) return;
+            const enter = () => {
+              if (ch.dataset.tiled) return;
+              ch.dataset.tiled = "1";
+              const tile = document.createElement("span");
+              tile.className = "absolute inset-x-0 top-[12%] bottom-[8%] block";
+              tile.style.background = BRIGHT_HEX[gsap.utils.random(BRIGHTS as unknown as Bright[])];
+              const g = document.createElement("span");
+              g.className = "glyph absolute inset-[8%] block text-black";
+              g.style.setProperty("--glyph", `url("/brand/builder/glyphs/${gsap.utils.random(GLYPHS as unknown as string[])}.svg")`);
+              tile.appendChild(g);
+              ch.appendChild(tile);
+              gsap.fromTo(tile, { scale: 0 }, { scale: 1, duration: 0.18, ease: "steps(3)" });
+              gsap.to(tile, { scale: 0, duration: 0.2, ease: "steps(3)", delay: 0.7, onComplete: () => { tile.remove(); delete ch.dataset.tiled; } });
+            };
+            ch.addEventListener("pointerenter", enter);
+            offs.push(() => ch.removeEventListener("pointerenter", enter));
+          });
+        }
+
         return () => {
           st.kill();
           loop.kill();
+          offs.forEach((o) => o());
         };
       });
       return () => mm.revert();
@@ -71,7 +97,7 @@ export function Footer() {
             <span key={k} className="pr-[0.5em]">
               {/* Each letter steps up and takes the accent when the pointer passes over it */}
               {`${MARQUEE} ${MARQUEE}`.split("").map((ch, i) => (
-                <span key={i} className="marquee-ch inline-block">
+                <span key={i} className="marquee-ch relative inline-block">
                   {ch === " " ? "\u00a0" : ch}
                 </span>
               ))}

@@ -135,6 +135,8 @@ export function Join() {
               <p className="mt-4 text-base leading-snug text-grey-500">Every discipline, every year. No cloud experience needed, just curiosity.</p>
               <a
                 data-burst
+                data-no-burst
+                data-magnet
                 href={site.joinUrl}
                 target="_blank"
                 rel="noreferrer"

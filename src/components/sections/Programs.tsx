@@ -13,8 +13,10 @@ function ProgramCard({ program, index }: { program: Program; index: number }) {
   return (
     <article
       aria-labelledby={`program-${program.id}`}
-      className="relative flex min-h-[min(34rem,76dvh)] w-full flex-col bg-black outline outline-1 outline-grey-700 sm:min-h-[min(40rem,80dvh)]"
+      className="relative isolate flex min-h-[min(34rem,76dvh)] w-full flex-col overflow-hidden bg-black outline outline-1 outline-grey-700 sm:min-h-[min(40rem,80dvh)]"
     >
+      {/* Giant ghost of the card's glyph, turning as the stack scrolls */}
+      <span aria-hidden="true" data-ghost-glyph className="glyph pointer-events-none absolute -right-[12%] -bottom-[22%] -z-10 aspect-square w-[min(34rem,70vw)] opacity-[0.26]" style={{ color: hex, ["--glyph" as string]: `url("/brand/builder/glyphs/${program.glyph}.svg")` }} />
       <header className="flex h-14 items-stretch border-b border-grey-700 sm:h-16">
         <GlyphTile id={program.glyph} color={program.color} className="aspect-square h-full shrink-0" />
         <p className="flex flex-1 items-center border-l border-grey-700 px-4 font-mono text-sm text-paper sm:px-6">{program.label}</p>
@@ -71,6 +73,10 @@ export function Programs() {
               scrollTrigger: { trigger: marks[i], start: "top bottom", end: "top top", scrub: true },
             },
           );
+
+          // The ghost glyph turns a quarter in hard steps as the card travels
+          const ghost = card.querySelector<HTMLElement>("[data-ghost-glyph]");
+          if (ghost) gsap.fromTo(ghost, { rotate: -45 }, { rotate: 135, ease: "steps(8)", scrollTrigger: { trigger: marks[i], start: "top bottom", end: () => `+=${window.innerHeight * 2}`, scrub: true } });
 
           if (i === cards.length - 1) return;
           // Card stays opaque; a shade layer darkens it as the next one covers it

@@ -159,6 +159,7 @@ export function Hero() {
             target="_blank"
             rel="noreferrer"
             data-cursor="Join"
+            data-magnet
             className="pressable group inline-flex h-12 items-center gap-3 bg-paper px-5 font-mono text-sm text-black hover:bg-accent"
           >
             Join the group
@@ -166,7 +167,7 @@ export function Hero() {
               →
             </span>
           </a>
-          <a href="#programs" className="pressable inline-flex h-12 items-center gap-3 border border-paper bg-black px-5 font-mono text-sm text-paper hover:bg-paper hover:text-black">
+          <a href="#programs" data-magnet className="pressable inline-flex h-12 items-center gap-3 border border-paper bg-black px-5 font-mono text-sm text-paper hover:bg-paper hover:text-black">
             <span aria-hidden="true" className="text-[0.7em]">
               ▶
             </span>

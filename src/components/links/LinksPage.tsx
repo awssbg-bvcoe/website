@@ -8,6 +8,7 @@ import { BRIGHT_HEX, BRIGHTS, GLYPHS, GlyphTile, type Bright } from "@/component
 import { GlyphMosaic } from "@/components/builder/GlyphMosaic";
 import { Weave } from "@/components/builder/Weave";
 import { BuilderCursor } from "@/components/motion/BuilderCursor";
+import { SiteBling } from "@/components/motion/SiteBling";
 import { PixelTrail } from "@/components/motion/PixelTrail";
 import { SoundFx } from "@/components/motion/SoundFx";
 import { Music } from "@/components/motion/Music";
@@ -274,7 +275,7 @@ export function LinksPage({ links, qrSvg, pageUrl }: { links: PageLinkCard[] | n
   ];
 
   return (
-    <main ref={root} id="main" onPointerDown={burst} className="relative isolate min-h-[100dvh] overflow-x-clip bg-black text-paper">
+    <main ref={root} id="main" data-no-burst onPointerDown={burst} className="relative isolate min-h-[100dvh] overflow-x-clip bg-black text-paper">
       <header className="relative z-10 flex items-center justify-between gap-4 border-b border-grey-700 px-4 py-4 sm:px-8">
         <Link href="/" className="flex h-12 items-center text-paper">
           <Lockup compact textClassName="max-sm:sr-only" awsClassName="max-sm:hidden" />
@@ -356,6 +357,7 @@ export function LinksPage({ links, qrSvg, pageUrl }: { links: PageLinkCard[] | n
       <div ref={burstLayer} aria-hidden="true" className="pointer-events-none fixed inset-0 z-50" />
       <PixelTrail />
       <BuilderCursor />
+      <SiteBling />
       <SoundFx />
       <div className="fixed right-4 bottom-4 z-40 flex gap-3 sm:right-6 sm:bottom-6">
         <Music />
