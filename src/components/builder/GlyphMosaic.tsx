@@ -156,6 +156,7 @@ export function GlyphMosaic({
                 <div data-pop className="h-full w-full">
                   <span
                     data-face
+                    data-cursor="Flip"
                     data-glyph={t.glyph}
                     data-color={t.color}
                     className="relative block h-full w-full"

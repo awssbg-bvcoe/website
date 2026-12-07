@@ -1,3 +1,4 @@
+import { BuilderCursor } from "@/components/motion/BuilderCursor";
 import { PixelTrail } from "@/components/motion/PixelTrail";
 import { Preloader } from "@/components/motion/Preloader";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
@@ -15,6 +16,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       <SmoothScroll />
       {children}
       <PixelTrail />
+      <BuilderCursor />
       <ThemePicker />
       <SoundFx />
     </>

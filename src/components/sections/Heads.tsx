@@ -211,6 +211,7 @@ export function Heads() {
             <li
               key={member.name}
               data-member
+              data-cursor-drag
               className="w-[78vw] max-w-[19rem] shrink-0 snap-start lg:absolute lg:w-auto lg:max-w-none lg:cursor-grab lg:touch-none lg:active:cursor-grabbing"
               style={{ left: `calc(${CELL}px + (100% - 18rem - ${2 * CELL}px) * ${spots[i % spots.length].x})`, top: spots[i % spots.length].y * CELL }}
             >

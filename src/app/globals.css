@@ -241,3 +241,38 @@ html[data-seen="1"] .preloader {
     scroll-behavior: auto !important;
   }
 }
+
+/* Builder cursor (desktop fine pointers): the system cursor hides except in form fields */
+html.has-builder-cursor,
+html.has-builder-cursor * {
+  cursor: none !important;
+}
+html.has-builder-cursor input,
+html.has-builder-cursor textarea,
+html.has-builder-cursor select,
+html.has-builder-cursor [contenteditable="true"] {
+  cursor: auto !important;
+}
+.builder-cursor .cursor-ring {
+  color: #ffffff;
+  transition: color 150ms ease;
+}
+html[data-cursor-mode="lock"] .builder-cursor .cursor-ring {
+  color: var(--accent);
+}
+html[data-cursor-mode="drag"] .builder-cursor .cursor-fill {
+  background: var(--accent);
+}
+html[data-cursor-mode="view"] .builder-cursor .cursor-ring {
+  color: #ffffff;
+}
+html[data-cursor-mode="view"] .builder-cursor .cursor-fill {
+  outline: 1px solid rgb(255 255 255 / 0.5);
+}
+html[data-cursor-mode="text"] .builder-cursor .cursor-fill {
+  background: var(--accent);
+}
+html[data-cursor-mode="text"] .builder-cursor .cursor-ring > span:not(.cursor-fill) {
+  opacity: 0;
+}
+

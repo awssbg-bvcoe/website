@@ -1,3 +1,4 @@
+import { TileWipe } from "@/components/builder/TileWipe";
 import { About } from "@/components/sections/About";
 import { Advisor } from "@/components/sections/Advisor";
 import { Footer } from "@/components/sections/Footer";
@@ -18,12 +19,16 @@ export default function Home() {
       <Nav />
       <main id="main">
         <Hero />
+        <TileWipe seed={41} />
         <About />
+        <TileWipe seed={7} from="end" />
         <Programs />
         <Team />
         <Heads />
+        <TileWipe seed={19} />
         <Advisor />
         <Join />
+        <TileWipe seed={53} from="end" />
         <Partner />
       </main>
       <Footer />

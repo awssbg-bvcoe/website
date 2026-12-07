@@ -309,7 +309,7 @@ export function Team() {
 
             <div className="grid sm:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] sm:items-stretch">
               <div className="relative border-grey-700 sm:border-r">
-                <div key={active} data-team-photo className="relative aspect-[16/10] overflow-hidden bg-grey-800 sm:aspect-[4/3] [@media(max-height:680px)]:aspect-[2/1] sm:[@media(max-height:680px)]:aspect-[16/10]">
+                <div key={active} data-team-photo data-cursor-view className="relative aspect-[16/10] overflow-hidden bg-grey-800 sm:aspect-[4/3] [@media(max-height:680px)]:aspect-[2/1] sm:[@media(max-height:680px)]:aspect-[16/10]">
                   <Portrait member={head} sizes="(min-width: 1024px) 34rem, (min-width: 640px) 48vw, 92vw" />
                   <span
                     aria-hidden="true"
