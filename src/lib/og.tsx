@@ -125,7 +125,8 @@ export async function renderOg({
         {/* Hairlines: header band, bottom band, gutter column */}
         <div style={{ ...hairline, left: 0, top: U, width: W, height: 1 }} />
         <div style={{ ...hairline, left: 0, top: H - U, width: W, height: 1 }} />
-        <div style={{ ...hairline, left: U, top: 0, width: 1, height: H }} />
+        <div style={{ ...hairline, left: U, top: 0, width: 1, height: H - U }} />
+        <div style={{ ...hairline, left: 2 * U, top: H - U, width: 1, height: U }} />
 
         {/* Header band: a glyph tile in the gutter cell, then the kicker chip */}
         <div style={{ position: "absolute", left: 0, top: 0, width: U, height: U, backgroundColor: a, display: "flex" }}>
@@ -194,15 +195,16 @@ export async function renderOg({
         </div>
 
         {/* Sign-off band: AWS logo cell, weave, label and place */}
-        <div style={{ position: "absolute", left: 0, top: H - U, width: U, height: U, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        {/* The AWS logo gets a two-cell-wide slot so it reads at share-preview sizes */}
+        <div style={{ position: "absolute", left: 0, top: H - U, width: 2 * U, height: U, display: "flex", alignItems: "center", justifyContent: "center" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={aws} alt="AWS" width={58} height={35} />
+          <img src={aws} alt="AWS" width={112} height={67} />
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={weave} alt="" width={U} height={U} style={{ position: "absolute", left: U + 1, top: H - U + 1 }} />
-        <div style={{ position: "absolute", left: 2 * U + 28, top: H - U, height: U, display: "flex", flexDirection: "column", justifyContent: "center", fontFamily: "Ember Modern Mono" }}>
-          <div style={{ display: "flex", fontSize: 24, color: C.paper }}>{footer}</div>
-          <div style={{ display: "flex", fontSize: 18, color: C.grey, marginTop: 4 }}>BVCOE, New Delhi</div>
+        <img src={weave} alt="" width={U} height={U} style={{ position: "absolute", left: 2 * U + 1, top: H - U + 1 }} />
+        <div style={{ position: "absolute", left: 3 * U + 30, top: H - U, height: U, display: "flex", flexDirection: "column", justifyContent: "center", fontFamily: "Ember Modern Mono" }}>
+          <div style={{ display: "flex", fontSize: 38, lineHeight: 1.05, color: C.paper }}>{footer}</div>
+          <div style={{ display: "flex", fontSize: 24, lineHeight: 1.1, color: C.grey, marginTop: 4 }}>BVCOE, New Delhi</div>
         </div>
       </div>
     ),
