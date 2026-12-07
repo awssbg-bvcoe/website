@@ -546,6 +546,15 @@ Template:
 
 ### 17.2 Entries
 
+#### 2026-12-07: AWS Builder rebrand, phase 2: glyph-grid hero
+- Agent/tool: Claude Code (Claude Opus 5.5)
+- Requested by user: full rebuild in the AWS Builder system; hero built around a glyph grid (user's choice over keeping the 3D chip).
+- Files added: `src/components/builder/GlyphMosaic.tsx` (a cluster of glyph tiles from a text map: `t` tile, `a` AWS logo cell, `w` weave cell, `.` empty; tiles pop in after the intro in random order, a random tile turns over every 0.9 to 2s (squash to an edge in `steps(3)`, swap glyph or colour, open in `steps(4)`), a fine pointer flips the tile it touches (with the hover tick), and Pattern / Colours / Glyphs buttons reshuffle the whole cluster like the Builder tool's Glyphs panel (each with a note); desktop columns drift up at different speeds as the hero scrolls away; reduced motion: static, buttons still reshuffle instantly); `src/lib/glyph-pattern.ts` (seeded RNG so server and client match, `makeTiles` with no shared colour or glyph family between neighbours, `otherGlyph`, `otherBright`).
+- Files changed: `src/components/sections/Hero.tsx` (rewritten: kicker "AWS Student Builder Group · BVCOE", headline "Learn. Build. / Deploy. Scale." in Ember Modern Mono that decodes in line by line, body line, white "Join the group →" and outlined "▶ See programs" buttons in the tool's style; desktop mosaic 8 columns by 8 rows on the right under the nav with the AWS logo and weave in its top row, cell `min(5.6vw, (100svh - 9rem) / 8.6)`; phones/tablets: a 7-column band under the copy; the hero sound on repeat visits stays).
+- Files removed: `src/components/three/ChipScene.tsx`, `src/components/hero/Stickers.tsx`, `src/components/hero/CliTicker.tsx` (the old hero scene).
+- Dependencies removed: `three`, `@types/three`.
+- Verified (production build): screenshots at 1440x900, 1905x963 and 390x844 (mosaic beside the headline on desktop, band under the copy on phones); no horizontal overflow; no console warnings; lint and build clean.
+
 #### 2026-12-07: AWS Builder rebrand, phase 1: foundation (tokens, fonts, brand components)
 - Agent/tool: Claude Code (Claude Opus 5.5)
 - Requested by user: "you can see how we have a completely new theme; I need a major rework of our existing website as well; you can look at all the assets" (the official AWS Builder design tool, password-protected; the password is never written anywhere in the repo). Decisions (user, via questions): full rebuild of every page in the new system with the same content and features; a glyph-grid hero replacing the three.js chip; the palette button offers the five Builder brights. User: "i hope we will also have a jet black blackest BG" (yes: `#000000`).
