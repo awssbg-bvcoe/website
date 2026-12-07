@@ -180,7 +180,7 @@ export function Hero() {
         <GlyphMosaic map={DESKTOP_MAP} seed={11} />
       </div>
       {/* Phones and tablets: a band under the copy */}
-      <GlyphMosaic map={MOBILE_MAP} seed={5} controls className="relative z-[1] mt-12 px-4 sm:px-8 lg:hidden" />
+      <GlyphMosaic map={MOBILE_MAP} seed={5} className="relative z-[1] mt-12 px-4 sm:px-8 lg:hidden" />
 
       {/* Takeover layers (desktop): the statement waits under a screen-filling wall of tiles */}
       <div data-statement aria-hidden="true" className="pointer-events-none absolute inset-0 z-[3] hidden flex-col justify-center pl-16 lg:flex">

@@ -12,20 +12,18 @@ import { sfx } from "@/lib/sound";
  * A cluster of Builder glyph tiles on the grid, as on the Builder design tool's home.
  * `map` rows use: `t` tile, `a` AWS logo cell, `w` weave cell, `.` empty.
  * Motion: tiles pop in once the intro is done, single tiles turn over now and then, a fine pointer
- * flips the tile it touches, and the Pattern / Colours / Glyphs buttons reshuffle like the tool's.
+ * flips the tile it touches, and a click reshuffles the whole cluster (pattern, colours or glyphs, like the tool's Glyphs panel).
  */
 export function GlyphMosaic({
   map,
   seed = 7,
   className = "",
-  controls = true,
   drift = false,
   style,
 }: {
   map: string[];
   seed?: number;
   className?: string;
-  controls?: boolean;
   /** Columns drift upward at different speeds while the hero scrolls away (desktop) */
   drift?: boolean;
   style?: CSSProperties;
@@ -145,7 +143,17 @@ export function GlyphMosaic({
 
   return (
     <div ref={root} className={className} style={style}>
-      <div aria-hidden="true" className="grid" style={{ gridTemplateColumns: `repeat(${cols}, var(--cell))`, gridAutoRows: "var(--cell)" }}>
+      {/* Decorative (hidden from assistive tech); a click reshuffles the whole cluster */}
+      <div
+        aria-hidden="true"
+        className="grid"
+        style={{ gridTemplateColumns: `repeat(${cols}, var(--cell))`, gridAutoRows: "var(--cell)" }}
+        onClick={() => {
+          const op = (["pattern", "colours", "glyphs"] as const)[Math.floor(Math.random() * 3)];
+          sfx.palette(Math.floor(Math.random() * 6));
+          ops.current[op]();
+        }}
+      >
         {cells.map(({ c, x, y }) => {
           const key = `${x}-${y}`;
           const pos = { gridColumn: x + 1, gridRow: y + 1 };
@@ -156,7 +164,7 @@ export function GlyphMosaic({
                 <div data-pop className="h-full w-full">
                   <span
                     data-face
-                    data-cursor="Flip"
+                    data-cursor="Shuffle"
                     data-glyph={t.glyph}
                     data-color={t.color}
                     className="relative block h-full w-full"
@@ -187,30 +195,6 @@ export function GlyphMosaic({
           return null;
         })}
       </div>
-      {controls && (
-        <div className="mt-4 flex justify-end gap-2" data-sfx="none">
-          {(
-            [
-              ["Pattern", "pattern", 0],
-              ["Colours", "colours", 2],
-              ["Glyphs", "glyphs", 4],
-            ] as const
-          ).map(([label, op, note]) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => {
-                sfx.palette(note);
-                ops.current[op]();
-              }}
-              className="pressable h-10 border border-grey-500 px-3 font-mono text-xs text-paper hover:border-paper"
-              aria-label={`Shuffle the glyph ${label.toLowerCase()}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

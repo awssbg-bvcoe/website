@@ -331,7 +331,7 @@ User: "can we have an ambient audio always playing as well, following the theme 
 
 ### 9.4 Hero (glyph grid + ASCII field + the takeover)
 
-Static layer (since 2026-12-07; the mosaic maps have no interior gaps: the user read the two empty cells copied from the tool's patterns as missing tiles): kicker "AWS Student Builder Group · BVCOE", the headline "Learn. Build. / Deploy. Scale." in Ember Modern Mono decoding in line by line (an `sr-only` copy carries the name; lines, kicker and body sit on black so they read over the field), white "Join the group →" and outlined "▶ See programs"; the `GlyphMosaic` (8x8 map with the AWS logo and weave in its top row) top-right on desktop with Pattern / Colours / Glyphs buttons, a 7-column band under the copy on phones.
+Static layer (since 2026-12-07; the mosaic maps have no interior gaps: the user read the two empty cells copied from the tool's patterns as missing tiles): kicker "AWS Student Builder Group · BVCOE", the headline "Learn. Build. / Deploy. Scale." in Ember Modern Mono decoding in line by line (an `sr-only` copy carries the name; lines, kicker and body sit on black so they read over the field), white "Join the group →" and outlined "▶ See programs"; the `GlyphMosaic` (8x8 map with the AWS logo and weave in its top row) top-right on desktop, a 7-column band under the copy on phones. No shuffle buttons (removed 2026-12-07, user: "why do we have this pattern colour and random buttons in the hero section?"): clicking the cluster reshuffles its pattern, colours or glyphs at random with a note; hovering flips single tiles; the cursor label on tiles is "Shuffle".
 
 **ASCII field** (2026-12-07, user: "the hero section lost its charm ... crazy animations"): `AsciiField` fills the hero behind everything: a canvas of mono characters (`" .:-=+*#%@"`, 15px cells, 13 on phones, ~30fps, paused off screen and in hidden tabs) whose density sums drifting waves, a big Builder glyph rasterised into the grid (right two thirds on desktop, centred on phones) that morphs to another glyph every 5.2s, a glow round the pointer and expanding ripple rings from pointer moves and presses; characters near the pointer take the accent. An `energy` ref (0..1) brightens and speeds it. Reduced motion: one still frame.
 
@@ -518,6 +518,12 @@ Template:
 ```
 
 ### 17.2 Entries
+
+#### 2026-12-07: Shuffle buttons removed from the glyph mosaics
+- Agent/tool: Claude Code (Claude Opus 5.5)
+- Requested by user: "why do we have this pattern colour and random buttons in the hero section?" (they were a nod to the Builder tool's Glyphs panel and read as stray controls).
+- Files changed: `src/components/builder/GlyphMosaic.tsx` (no `controls` prop or buttons; a click on the cluster runs a random one of pattern/colours/glyphs with `sfx.palette`; tile cursor label "Shuffle"); `src/components/sections/Hero.tsx`, `Footer.tsx`, `src/components/links/LinksPage.tsx` (prop removed).
+- Verified (production build, 1440x900): no buttons left in the hero; a click on a tile changed the cluster's colours/glyphs; lint and build clean.
 
 #### 2026-12-07: Hero text comes back after scrolling to the top; mosaic gaps filled
 - Agent/tool: Claude Code (Claude Opus 5.5)

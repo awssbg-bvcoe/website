@@ -305,9 +305,9 @@ export function LinksPage({ links, qrSvg, pageUrl }: { links: PageLinkCard[] | n
               Every link from the <span className="bg-accent px-1 text-accent-ink">AWS Student Builder Group</span> at BVCOE. One tap away.
             </p>
           </div>
-          <GlyphMosaic map={DESKTOP_MAP} seed={31} controls={false} className="hidden shrink-0 lg:block" />
+          <GlyphMosaic map={DESKTOP_MAP} seed={31} className="hidden shrink-0 lg:block" />
         </div>
-        <GlyphMosaic map={MOBILE_MAP} seed={17} controls={false} className="px-4 pb-8 sm:px-8 lg:hidden" />
+        <GlyphMosaic map={MOBILE_MAP} seed={17} className="px-4 pb-8 sm:px-8 lg:hidden" />
       </section>
 
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-10 pb-16 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:pt-14">

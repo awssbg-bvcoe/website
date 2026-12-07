@@ -62,7 +62,7 @@ export function Footer() {
             <Lockup compact />
           </span>
         </div>
-        <GlyphMosaic map={["ttttt"]} seed={23} controls={false} className="hidden self-stretch [--cell:5.5rem] md:block" />
+        <GlyphMosaic map={["ttttt"]} seed={23} className="hidden self-stretch [--cell:5.5rem] md:block" />
       </div>
 
       <div className="relative mt-12 select-none sm:mt-16" aria-hidden="true">
