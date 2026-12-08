@@ -90,7 +90,6 @@ export const heads: Head[] = [
     tone: "pink",
   },
   {
-    // Photo to come
     name: "Jiya Rawat",
     role: "Outreach Head",
     photo: "/team/jiya-rawat.jpg",
@@ -98,12 +97,11 @@ export const heads: Head[] = [
     tone: "purple",
   },
   {
-    // Not appointed yet (user, 2026-11-26): replace name and focus once decided
-    name: "To be announced",
+    name: "Tejasvi Yadav",
     role: "Social Media Head",
-    focus: "Announced soon.",
+    photo: "/team/tejasvi-yadav.jpg",
+    focus: "Runs the group's socials. Turns every event into posts people share.",
     tone: "green",
-    tbd: true,
   },
 ];
 

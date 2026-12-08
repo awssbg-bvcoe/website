@@ -277,7 +277,7 @@ Photos (supplied 2026-11-11) live in `public/team/<name-slug>.jpg`: 960x720 (the
 
 Core team order (array order in `team.ts`, user-specified; it is the roster and attract-mode order): Samyak, Arya, Pakhshi, Chetna, Tanisha, Aamir.
 
-Heads (user, 2026-11-26; they work under the core team; titles decided with the user): Vansh Tyagi, Event Operations Head (user's "EM + Logistics Head"); Bhumika Rawat, Content & Documentation Head ("CnD"); Gaurangi Chawla, Design Head; Jiya Rawat, Outreach Head; Social Media Head not appointed yet (`tbd: true`: card reads "To be announced" with a "?" monogram; left out of JSON-LD, listed as "to be announced" in `/llms.txt`). Photos `public/team/vansh-tyagi.jpg`, `bhumika-rawat.jpg`, `gaurangi-chawla.jpg` and `jiya-rawat.jpg` (960x720 like the core team; Bhumika's from a 3673px HEIC). Focus lines describe the role only. Never publish phone numbers, emails, addresses or ID numbers from the source PDFs.
+Heads (user, 2026-11-26; they work under the core team; titles decided with the user): Vansh Tyagi, Event Operations Head (user's "EM + Logistics Head"); Bhumika Rawat, Content & Documentation Head ("CnD"); Gaurangi Chawla, Design Head; Jiya Rawat, Outreach Head; Tejasvi Yadav, Social Media Head (user, 2026-12-08; the role was a `tbd` card before). `tbd: true` stays supported for any future unfilled role ("?" monogram, left out of JSON-LD, "to be announced" in `/llms.txt`). Photos `public/team/vansh-tyagi.jpg`, `bhumika-rawat.jpg`, `gaurangi-chawla.jpg`, `jiya-rawat.jpg` and `tejasvi-yadav.jpg` (960x720 like the core team; Bhumika's from a 3673px HEIC). Focus lines describe the role only. Never publish phone numbers, emails, addresses or ID numbers from the source PDFs.
 
 Faculty advisor: **Dr. Yugnanda Puri**. Title "Dean of Research and Development, BVCOE, New Delhi" (`advisor.title`, shown first under her name; user asked 2026-11-24 for the full form, never "R&D"). Role "President, Institute Innovation Cell" with "IIC (AICTE, Ministry of Education)"; credentials Ph.D. in Optical Communication, Dean of Research and Development, Associate Professor. Source: the faculty advisor section of `~/projects/optica-website` (she advises both clubs). By user decision nothing Optica-specific is shown (no "Founded BVP Optica", no Optica bio, no Optica quote; no quote at all until she gives one for this club). Photo `public/team/yugnanda-puri.jpg` (800x1000, 4:5, from the Optica site's `yugnanda_mam.jpg`, metadata stripped).
 
@@ -519,6 +519,13 @@ Template:
 ```
 
 ### 17.2 Entries
+
+#### 2026-12-08: Tejasvi Yadav, Social Media Head
+- Agent/tool: Claude Code (Claude Opus 5.5)
+- Requested by user: "Tejasvi Yadav SM head, social media; crop and use the picture properly" (3024x4032 phone photo).
+- Files added: `public/team/tejasvi-yadav.jpg` (crop 2000x1500 from (586,1399), face at about 35% height, resized to 960x720, metadata stripped, progressive q82, 135 KB).
+- Files changed: `src/content/team.ts` (the `tbd` Social Media Head card replaced by Tejasvi Yadav with photo, focus "Runs the group's socials. Turns every event into posts people share.", tone green; stale "Photo to come" comment on Jiya removed). She now appears in JSON-LD and `/llms.txt` automatically.
+- Verified (production build): crop checked visually; card with photo on the desktop heads board (1440x900) and at the end of the phone pan (390x844), image loaded; `/llms.txt` lists "Tejasvi Yadav, Social Media Head"; lint and build clean.
 
 #### 2026-12-07: Share cards: bigger AWS logo and Student Builder Group label
 - Agent/tool: Claude Code (Claude Opus 5.5)
