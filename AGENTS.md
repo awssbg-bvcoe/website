@@ -520,6 +520,12 @@ Template:
 
 ### 17.2 Entries
 
+#### 2026-12-12: Admin access for arya-404-error and bhumiika05
+- Agent/tool: Claude Code (Claude Opus 5.5)
+- Requested by user: "add access to admin page to these two accounts" (github.com/arya-404-error, github.com/bhumiika05).
+- Config/infra: both usernames appended to `ADMIN_GITHUB_USERS` in `.env.local` (git-ignored; local only). No code change: the allowlist is env-only (`allowedLogins()` in `src/lib/auth/session.ts`, comma-separated, lowercased).
+- Follow-ups (user): add `arya-404-error,bhumiika05` to `ADMIN_GITHUB_USERS` on Vercel (Production) and redeploy; production reads the Vercel value, not `.env.local`.
+
 #### 2026-12-08: Tejasvi Yadav, Social Media Head
 - Agent/tool: Claude Code (Claude Opus 5.5)
 - Requested by user: "Tejasvi Yadav SM head, social media; crop and use the picture properly" (3024x4032 phone photo).
